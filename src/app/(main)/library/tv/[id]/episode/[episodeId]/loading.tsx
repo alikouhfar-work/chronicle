@@ -5,7 +5,7 @@ const EpisodeDetailsLoading = () => (
     id="episode-details-skeleton"
     aria-busy="true"
     aria-label="Loading episode"
-    className="animate-fade-in mx-auto w-full space-y-8 pb-12 font-sans select-none"
+    className="animate-fade-in space-y-8 pb-12 font-sans select-none"
   >
     <div className="flex items-center justify-between border-b border-line pb-3">
       <Skeleton className="h-8 w-32 rounded-pill" />

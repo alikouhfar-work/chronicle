@@ -1,13 +1,14 @@
 import { useCallback } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import type { CreateQueryString, UseQueryStringResult } from '@/shared/types/useQueryString';
 
-export const useQueryString = () => {
+export const useQueryString = (): UseQueryStringResult => {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const createQueryString = useCallback(
-    (name: string | Record<string, string | number>, value?: string | number) => {
+  const createQueryString = useCallback<CreateQueryString>(
+    (name, value) => {
       const params = new URLSearchParams(searchParams.toString());
 
       if (typeof name === 'string') {
@@ -40,5 +41,5 @@ export const useQueryString = () => {
     [pathname, router, searchParams],
   );
 
-  return {searchParams, createQueryString};
-}
+  return { searchParams, createQueryString };
+};

@@ -162,6 +162,43 @@ src/modules/<domain>/
 
 `DATABASE_URL, DATABASE_USER/PASSWORD/DB, DEMO_DATABASE_URL, PRISMA_TARGET=personal|demo, TMDB_BASE_URL, TMDB_IMAGE_BASE_URL, NEXT_PUBLIC_TMDB_IMAGE_BASE_URL, TMDB_ACCESS_TOKEN (single server token; DEMO_TMDB_TOKEN kept as legacy fallback), DEMO_USER_EMAIL, GUEST_LOGIN_ENABLED, AUTH_SECRET, AUTH_TRUST_HOST, AUTH_GOOGLE_ID/SECRET`
 
+## Demo, social graph, spoiler reports, unified search (2026-11-20)
+
+- **One database, one demo account.** `PRISMA_TARGET`, `DEMO_DATABASE_URL` and the
+  password-less `guest` provider are gone. The demo is a normal password user
+  (`DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD`), and `DEMO_LOGIN_ENABLED` only decides
+  whether `/login` arrives pre-filled. `POST /api/reset-demo` (Bearer `CRON_SECRET`,
+  advisory lock 727214, 409 while held, GitHub cron `0 2 * * 1,4`) rebuilds only that
+  user's library + sample reviews and re-hashes the password; it assigns the `guest`
+  handle only when the row has none.
+- **Spoiler reports reuse moderation.** `CommentReportReason.SPOILER` /
+  `COMMENT_SPOILER_REPORT_REASON`; `comments/components/CommentSpoilerReportButton`
+  writes the same `CommentReport` row with `reason: 'spoiler'` and retires itself
+  optimistically. Never your own review; repeats are `alreadyReported`.
+- **Follows are edges, not counters.** `follows` has `@@unique([followerId,
+  followingId])` and a DB CHECK against self-follow; `toggleFollow` reads the edge to
+  decide add-vs-delete. Library access is decided only by `canViewLibrary`
+  (owner → always, `PUBLIC` → anyone, `FOLLOWERS` → a real edge, `PRIVATE` → nobody).
+  `/u/[username]` is the profile page; the owner sees `ProfileVisibilityForm`.
+  Profile settings (`/settings/profile`) summarises the same graph through
+  `user/components/FollowSummary` + `getFollowCounts`, linking to
+  `/u/<handle>#followers` / `#following` (the `FollowList` sections carry those
+  ids); the lists themselves live only on the public profile.
+- **Page width is declared once.** `(main)/layout.tsx` owns
+  `mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8` and the header's inner row
+  repeats that gutter; pages inside it declare no `mx-auto`, `w-full` or
+  `max-w-*` of their own. A new page that adds one double-pads inside the
+  container.
+- **Unified search is composed in the app layer.** `app/(main)/search/_components/
+  SearchResults.tsx` calls `searchMedia` + `searchPeople` (discovery) and
+  `searchUsers` (user) in parallel — a discovery→user import is not in the
+  architecture ratchet and must not be added. `SearchResult` cards need
+  `isTracked` resolved (`TrackedSearchResult`).
+- **Followed mentions are styled server-side.** `listComments` returns
+  `followedHandles` (via `user/services/getFollowedHandles`), which threads through
+  `InitialCommentPage` into chips (`CommentContent.followedHandles`,
+  `data-followed`) and the `?q=` suggestion rows (`isFollowed`).
+
 ## Future / parked (come back later)
 
 - TMDB scale-up (single token is fine into the hundreds of users; limit is ~40 req/s per IP, not per token): DB-backed TMDB response cache (ToS allows up to 6 months TTL), `append_to_response` to collapse season/credit fetches into detail calls, request queue for `addShow` bursts. Per-user BYO token override only if quota ever demands it.
@@ -173,7 +210,7 @@ src/modules/<domain>/
 - DO keep mappers pure and covered by colocated `*.test.ts`; run `npm test` after mapper/tracking changes.
 - DO run `npx prisma migrate dev` + `npx prisma db seed` after schema changes; keep migrations in `prisma/migrations/`.
 - DON'T edit `generated/`, `.next/`, `node_modules/`.
-- DON'T commit `.env*` (only `.env.development` with dev credentials is tracked); DON'T log the server TMDB token or plaintext passwords.
+- DON'T commit `.env*` (only `.env.example` and `.env.vercel.example` are tracked — `.gitignore` un-ignores both); DON'T log the server TMDB token or plaintext passwords.
 - DON'T call TMDB from client components — always through server queries/actions.
 
 ## Verification

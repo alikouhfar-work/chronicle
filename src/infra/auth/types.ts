@@ -5,7 +5,7 @@ export type MobileJwtClaims = JWTPayload & {
   email: string;
 };
 
-export type AuthProviderId = 'google' | 'credentials' | 'guest';
+export type AuthProviderId = 'google' | 'credentials';
 
 export type AvailableProvider = {
   id: AuthProviderId;

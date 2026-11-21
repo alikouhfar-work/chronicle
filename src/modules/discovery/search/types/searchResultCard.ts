@@ -4,7 +4,8 @@ import type { GenreRaw } from '@/modules/discovery/genre';
 export type SearchResultCardProps = {
   id: number;
   name: string;
-  posterPath: string;
+  /** TMDB posters are optional: a title can exist without artwork. */
+  posterPath: string | null;
   mediaType: MediaType;
   year: string;
   rating: number;

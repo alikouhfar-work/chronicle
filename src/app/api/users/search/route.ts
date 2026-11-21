@@ -3,33 +3,11 @@ import { prisma } from '@/infra/db/prisma';
 import { requireUserId } from '@/infra/tmdb/forUser';
 import { logError } from '@/infra/logging/logger';
 import { parseUserSearchQuery } from '@/modules/user/lib/parseUserSearchQuery';
+import { consumeSearchLimit } from '@/modules/user/lib/searchRateLimit';
 
 const MAX_RESULTS = 8;
-const RATE_LIMIT = 30;
-const RATE_WINDOW_MS = 60_000;
 
-const searchWindows = new Map<string, { startedAt: number; count: number }>();
-
-const consumeSearchLimit = (userId: string, now = Date.now()): number | null => {
-  for (const [key, window] of searchWindows) {
-    if (now - window.startedAt >= RATE_WINDOW_MS) searchWindows.delete(key);
-  }
-
-  const current = searchWindows.get(userId);
-  if (!current || now - current.startedAt >= RATE_WINDOW_MS) {
-    searchWindows.set(userId, { startedAt: now, count: 1 });
-    return null;
-  }
-
-  if (current.count >= RATE_LIMIT) {
-    return Math.max(1, Math.ceil((current.startedAt + RATE_WINDOW_MS - now) / 1000));
-  }
-
-  current.count += 1;
-  return null;
-};
-
-export async function GET(request: Request) {
+export const GET = async (request: Request) => {
   let userId: string;
   try {
     userId = await requireUserId();
@@ -59,9 +37,19 @@ export async function GET(request: Request) {
       take: MAX_RESULTS,
     });
 
-    return NextResponse.json({ users });
+    // The popover marks people the viewer already follows. One extra query over
+    // the same rows, not a per-suggestion lookup.
+    const followed = await prisma.follow.findMany({
+      where: { followerId: userId, followingId: { in: users.map((user) => user.id) } },
+      select: { followingId: true },
+    });
+    const followedIds = new Set(followed.map((row) => row.followingId));
+
+    return NextResponse.json({
+      users: users.map((user) => ({ ...user, isFollowed: followedIds.has(user.id) })),
+    });
   } catch (error) {
     logError({ event: 'user.search', route: '/api/users/search', error });
     return NextResponse.json({ error: 'Could not search users.' }, { status: 500 });
   }
-}
+};

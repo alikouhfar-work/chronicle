@@ -1,5 +1,5 @@
 import { AuthShell } from '@/shared/ui/AuthShell';
-import { availableProviders } from '@/infra/auth/auth';
+import { availableProviders, demoLogin } from '@/infra/auth/auth';
 import { LoginForm } from '@/modules/auth/components/LoginForm';
 import type { LoginPageProps } from '@/modules/auth/types/loginPage';
 
@@ -27,6 +27,7 @@ const LoginPage = async ({ searchParams }: LoginPageProps) => {
       <LoginForm
         providers={availableProviders}
         callbackUrl={target}
+        demoLogin={demoLogin}
         authError={error ? (ERROR_MESSAGES[error] ?? 'Something went wrong. Please try again.') : null}
       />
     </AuthShell>

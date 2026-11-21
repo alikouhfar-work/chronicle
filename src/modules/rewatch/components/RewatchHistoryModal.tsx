@@ -1,39 +1,21 @@
 'use client';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { format } from 'date-fns';
-import {
-  IconCalendarPlus,
-  IconCheck,
-  IconHistory,
-  IconLoader2,
-  IconPencil,
-  IconRotateClockwise,
-  IconTrash,
-  IconX,
-} from '@tabler/icons-react';
+import { IconHistory } from '@tabler/icons-react';
 import { useRouter } from 'next/navigation';
 import { addRewatch } from '@/modules/rewatch/actions/addRewatch';
 import { loadRewatchHistory } from '@/modules/rewatch/actions/loadRewatchHistory';
 import { removeRewatch } from '@/modules/rewatch/actions/removeRewatch';
 import { undoUnwatch } from '@/modules/rewatch/actions/undoUnwatch';
 import { updateRewatchLog } from '@/modules/rewatch/actions/updateRewatchLog';
+import { RewatchHistoryFooter } from '@/modules/rewatch/components/RewatchHistoryFooter';
+import { RewatchHistoryList } from '@/modules/rewatch/components/RewatchHistoryList';
+import { toDateTimeInputValue } from '@/modules/rewatch/lib/rewatchDate';
 import type {
   RewatchHistoryEntry,
   RewatchHistoryModalProps,
 } from '@/modules/rewatch/types/rewatch';
 import { toastError, toastSuccess } from '@/shared/lib/toast';
-
-const toDateTimeInputValue = (date: Date = new Date()): string => {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
-};
-
-const formatRewatchedAt = (value: string): string => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return format(date, 'MMM d, yyyy • h:mm a');
-};
 
 export const RewatchHistoryModal = ({
   mediaType,
@@ -55,6 +37,9 @@ export const RewatchHistoryModal = ({
   const [isAdding, startAdd] = useTransition();
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [isDeleting, startDelete] = useTransition();
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState('');
+  const [isSavingEdit, startSaveEdit] = useTransition();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -123,8 +108,8 @@ export const RewatchHistoryModal = ({
       }
 
       setHistory((current) =>
-        [...(current ?? []), { id: result.logId, rewatchedAt: result.rewatchedAt }].sort(
-          (a, b) => a.rewatchedAt.localeCompare(b.rewatchedAt),
+        [...(current ?? []), { id: result.logId, rewatchedAt: result.rewatchedAt }].sort((a, b) =>
+          a.rewatchedAt.localeCompare(b.rewatchedAt),
         ),
       );
       updateCount(result.rewatchCount);
@@ -183,10 +168,6 @@ export const RewatchHistoryModal = ({
     });
   };
 
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState('');
-  const [isSavingEdit, startSaveEdit] = useTransition();
-
   const isPending = isAdding || isDeleting || isSavingEdit;
 
   const beginEdit = (entry: RewatchHistoryEntry) => {
@@ -228,6 +209,7 @@ export const RewatchHistoryModal = ({
       router.refresh();
     });
   };
+
   const reversedHistory = [...(history ?? [])].reverse();
 
   return (
@@ -281,141 +263,31 @@ export const RewatchHistoryModal = ({
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto rounded-card border border-line bg-white/[0.02]">
-            {isLoading ? (
-              <div className="flex items-center justify-center gap-2 py-10 text-xs text-ink-muted">
-                <IconLoader2 size={16} className="animate-spin text-accent-ink" />
-                <span>Loading watches…</span>
-              </div>
-            ) : reversedHistory.length === 0 ? (
-              <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
-                <IconRotateClockwise size={22} className="text-accent-ink/70" />
-                <p className="text-xs text-ink-muted">No watches logged yet.</p>
-              </div>
-            ) : (
-              <ul className="divide-y divide-line">
-                {reversedHistory.map((entry) => (
-                  <li
-                    key={entry.id}
-                    className="flex items-center justify-between gap-3 px-4 py-3"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex size-8 items-center justify-center rounded-pill bg-accent-bright/12 text-accent-ink">
-                        <IconRotateClockwise size={14} />
-                      </span>
-                      <div>
-                        {editingId === entry.id ? (
-                          <input
-                            type="datetime-local"
-                            value={editValue}
-                            onChange={(event) => setEditValue(event.target.value)}
-                            aria-label="Watch date and time"
-                            className="rounded-xs border border-line bg-black/30 px-2 py-1 text-xs text-ink"
-                          />
-                        ) : (
-                          <p className="text-xs font-semibold text-ink-secondary">
-                            {formatRewatchedAt(entry.rewatchedAt)}
-                          </p>
-                        )}
-                        <p className="text-micro text-ink-muted">
-                          {editingId === entry.id ? 'Edit the date' : 'Watch logged'}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {editingId === entry.id ? (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleSaveEdit(entry.id)}
-                            disabled={isPending}
-                            aria-label="Save watch date"
-                            title="Save watch date"
-                            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface-soft text-ink-muted transition-colors hover:bg-accent-bright/20 hover:text-accent-tint disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            {isSavingEdit ? (
-                              <IconLoader2 size={14} className="animate-spin" />
-                            ) : (
-                              <IconCheck size={14} />
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={cancelEdit}
-                            disabled={isPending}
-                            aria-label="Cancel date edit"
-                            title="Cancel date edit"
-                            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface-soft text-ink-muted transition-colors hover:bg-surface-soft-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <IconX size={14} />
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => beginEdit(entry)}
-                            disabled={isPending}
-                            aria-label="Edit watch date"
-                            title="Edit watch date"
-                            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface-soft text-ink-muted transition-colors hover:bg-surface-soft-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            <IconPencil size={14} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDelete(entry.id)}
-                            disabled={isPending}
-                            aria-label="Delete watch entry"
-                            title="Delete watch entry"
-                            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface-soft text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
-                          >
-                            {isDeleting && deletingId === entry.id ? (
-                              <IconLoader2 size={14} className="animate-spin" />
-                            ) : (
-                              <IconTrash size={14} />
-                            )}
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <RewatchHistoryList
+              loading={isLoading}
+              entries={reversedHistory}
+              editingId={editingId}
+              editValue={editValue}
+              onEditValueChange={setEditValue}
+              onBeginEdit={beginEdit}
+              onCancelEdit={cancelEdit}
+              onSaveEdit={handleSaveEdit}
+              onDelete={handleDelete}
+              pending={isPending}
+              saving={isSavingEdit}
+              deletingId={isDeleting ? deletingId : null}
+            />
           </div>
 
-          <div className="space-y-2.5 border-t border-line pt-4">
-            <label
-              htmlFor="watch-date"
-              className="flex items-center gap-1.5 text-xs font-semibold text-ink-secondary"
-            >
-              <IconCalendarPlus size={14} className="text-accent-ink" />
-              <span>Add a watch with a custom date</span>
-            </label>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <input
-                id="watch-date"
-                type="datetime-local"
-                value={customDate}
-                onChange={(event) => setCustomDate(event.target.value)}
-                disabled={isPending}
-                className="min-w-0 flex-1 rounded-control border border-line bg-surface-soft px-3 py-2 text-xs text-ink focus-visible:ring-2 focus:ring-accent/40 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={handleAdd}
-                disabled={isPending || isLoading}
-                className="apple-pill-btn cursor-pointer bg-accent px-4 py-2 text-xs font-bold text-ink shadow-card shadow-accent/25 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isAdding ? 'Adding…' : 'Add Watch'}
-              </button>
-            </div>
-            {error && (
-              <p className="rounded-xs border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger">
-                {error}
-              </p>
-            )}
-          </div>
+          <RewatchHistoryFooter
+            customDate={customDate}
+            onCustomDateChange={setCustomDate}
+            onAdd={handleAdd}
+            disabled={isPending}
+            adding={isAdding}
+            loading={isLoading}
+            error={error}
+          />
         </div>
       </div>
     </dialog>

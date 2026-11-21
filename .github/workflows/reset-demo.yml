@@ -1,10 +1,9 @@
-name: Reset Demo Database
+name: Reset Demo Library
 
 on:
   schedule:
-    # Every Monday and Thursday at 05:30 IRST (02:00 UTC). The old expression
-    # ('30 1 * * 5') disagreed with its own comment: it ran once a week, on
-    # Fridays in Tehran, while the comment promised twice.
+    # Every Monday and Thursday at 05:30 Tehran (02:00 UTC). The route wipes and
+    # re-seeds only the demo user's library on the shared database.
     - cron: '0 2 * * 1,4'
   workflow_dispatch:
 

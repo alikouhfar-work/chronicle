@@ -23,7 +23,7 @@ export const PublicMediaPreview = async ({ mediaType, id }: PublicMediaPreviewPr
   const posterUrl = getTmdbImageUrl(details.posterPath, 'poster', 'w500');
 
   return (
-    <article className="mx-auto space-y-6 px-4 py-8 font-sans">
+    <article className="space-y-6 py-8 font-sans">
       <div className="space-y-4">
         <h1 className="text-2xl font-bold text-ink">
           {details.name}

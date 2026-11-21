@@ -10,6 +10,7 @@ export const REPORT_REASON_TO_DB: Record<CommentReportReason, DbCommentReportRea
   spam: DbCommentReportReason.SPAM,
   abuse: DbCommentReportReason.ABUSE,
   off_topic: DbCommentReportReason.OFF_TOPIC,
+  spoiler: DbCommentReportReason.SPOILER,
   other: DbCommentReportReason.OTHER,
 };
 

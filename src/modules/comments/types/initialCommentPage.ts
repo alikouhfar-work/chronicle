@@ -8,4 +8,6 @@ export type InitialCommentPage = {
   comments: CommentView[];
   hasMore: boolean;
   nextCursor?: CommentCursor;
+  /** Lowercase handles the viewer follows among this page's mentions. */
+  followedHandles?: string[];
 };

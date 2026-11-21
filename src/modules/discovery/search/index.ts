@@ -1,6 +1,6 @@
 export { SearchForm } from './components/SearchForm';
 export { SearchHeader } from './components/SearchHeader';
-export { SearchResultList } from './components/SearchResultList';
+export { UnifiedSearchResults } from './components/UnifiedSearchResults';
 export { SearchResultLoading } from './components/SearchResultLoading';
 
 export { getTitleDetails } from './queries/getTitleDetails';

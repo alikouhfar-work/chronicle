@@ -1,8 +1,10 @@
-export const formatCountryBadge = (countries?: string[]) => {
-  if (countries && countries.length > 0) {
-    if (countries.length === 1) return countries[0];
-    if (countries.length === 2) return countries.join(', ');
-    return `${countries.slice(0, 2).join(', ')} +${countries.length - 2}`;
-  }
-  return null;
+export const formatCountryBadge = (countries?: string[]): string | null => {
+  if (!countries || countries.length === 0) return null;
+
+  const [first, second] = countries;
+  if (!first) return null;
+  if (!second) return first;
+  if (countries.length === 2) return `${first}, ${second}`;
+
+  return `${first}, ${second} +${countries.length - 2}`;
 };

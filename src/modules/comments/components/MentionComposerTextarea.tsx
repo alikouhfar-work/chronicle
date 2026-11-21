@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { clsx } from 'clsx';
 import type {
   ActiveMention,
   MentionComposerTextareaProps,
   MentionSearchPayload as SearchPayload,
+  MentionSuggestion,
 } from '@/modules/comments/types/mentionComposerTextarea';
-import type { PublicUser } from '@/modules/user/types';
 
 const mentionAtCaret = (value: string, caret: number): ActiveMention | null => {
   const beforeCaret = value.slice(0, caret);
@@ -29,7 +30,7 @@ export const MentionComposerTextarea = ({
 }: MentionComposerTextareaProps) => {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [activeMention, setActiveMention] = useState<ActiveMention | null>(null);
-  const [users, setUsers] = useState<PublicUser[]>([]);
+  const [users, setUsers] = useState<MentionSuggestion[]>([]);
   const [loading, setLoading] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const activeQuery = activeMention?.query;
@@ -62,7 +63,7 @@ export const MentionComposerTextarea = ({
     };
   }, [activeQuery]);
 
-  const selectUser = (user: PublicUser) => {
+  const selectUser = (user: MentionSuggestion) => {
     if (!activeMention) return;
     const inserted = `@${user.username} `;
     onChange(
@@ -151,9 +152,14 @@ export const MentionComposerTextarea = ({
                 type="button"
                 role="option"
                 aria-selected={index === activeIndex}
+                data-followed={user.isFollowed ? 'true' : undefined}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => selectUser(user)}
-                className="flex w-full cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-left hover:bg-surface-soft-hover focus:bg-surface-soft-hover focus-visible:ring-2 focus:ring-accent/40 focus:outline-none"
+                className={clsx(
+                  'flex w-full cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-left hover:bg-surface-soft-hover focus:bg-surface-soft-hover focus-visible:ring-2 focus:ring-accent/40 focus:outline-none',
+                  index === activeIndex && 'bg-surface-soft-hover',
+                  user.isFollowed && 'border-l-2 border-accent-ink pl-2.5',
+                )}
               >
                 {user.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -161,12 +167,17 @@ export const MentionComposerTextarea = ({
                 ) : (
                   <span className="size-7 rounded-pill bg-accent-bright/20" aria-hidden="true" />
                 )}
-                <span className="min-w-0">
+                <span className="min-w-0 flex-1">
                   <span className="block truncate text-xs font-semibold text-ink">
                     {user.name || user.username}
                   </span>
                   <span className="block truncate text-micro text-ink-muted">@{user.username}</span>
                 </span>
+                {user.isFollowed && (
+                  <span className="shrink-0 rounded-pill border border-accent-ink bg-accent-bright/20 px-1.5 py-0.5 text-micro font-semibold text-accent-tint">
+                    Following
+                  </span>
+                )}
               </button>
             ))
           )}

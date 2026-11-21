@@ -2,7 +2,7 @@ const PersonDetailsPageLoading = () => {
   return (
     <article
       id="actor-details-skeleton"
-      className="animate-fade-in mx-auto w-full space-y-8 pb-12 font-sans select-none"
+      className="animate-fade-in space-y-8 pb-12 font-sans select-none"
     >
       {/* Navigation Header Skeleton */}
       <div className="flex items-center justify-between border-b border-line pb-3">

@@ -37,7 +37,7 @@ const NotesIndexPage = async ({ searchParams }: NotesIndexPageProps) => {
   const hasQuery = search.length > 0;
 
   return (
-    <article className="animate-fade-in mx-auto w-full max-w-3xl space-y-8 font-sans">
+    <article className="animate-fade-in space-y-8 font-sans">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackButton href="/" label="Back to dashboard" />
         <span className="apple-badge border border-accent-line bg-accent-bright/10 text-micro text-accent-ink">

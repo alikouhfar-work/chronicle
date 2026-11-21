@@ -1,0 +1,107 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { IconLock, IconUsers } from '@tabler/icons-react';
+import { auth } from '@/infra/auth/auth';
+import { getPublicProfile } from '@/modules/user/services/getPublicProfile';
+import { getFollowState } from '@/modules/user/services/getFollowState';
+import { getFollowList } from '@/modules/user/services/getFollowList';
+import { canViewLibrary } from '@/modules/user/services/canViewLibrary';
+import { getProfileLibrary } from '@/modules/user/services/getProfileLibrary';
+import { VISIBILITY_FROM_DB } from '@/modules/user/lib/libraryVisibility';
+import { ProfileCard } from '@/modules/user/components/ProfileCard';
+import { ProfileLibraryTabs } from '@/modules/user/components/ProfileLibraryTabs';
+import { FollowList } from '@/modules/user/components/FollowList';
+import { EmptyState } from '@/shared/ui/EmptyState';
+import { BackButton } from '@/shared/ui/BackButton';
+import type { ProfilePageProps } from '@/modules/user/types/profilePage';
+import type { LibraryAccess } from '@/modules/user/types/profileCard';
+import { PROFILE_DENIED_COPY } from '@/modules/user/constants';
+
+export const dynamic = 'force-dynamic';
+
+export const generateMetadata = async ({ params }: ProfilePageProps): Promise<Metadata> => {
+  const { username } = await params;
+  const profile = await getPublicProfile(username).catch(() => null);
+  if (!profile) return { title: 'Profile not found' };
+
+  const displayName = profile.name?.trim() || profile.username;
+  return {
+    title: displayName,
+    description: `${displayName} on Chronicle — their movies, series and watch progress.`,
+  };
+};
+
+const ProfilePage = async ({ params }: ProfilePageProps) => {
+  const { username } = await params;
+  const profile = await getPublicProfile(username);
+  if (!profile) notFound();
+
+  const session = await auth();
+  const viewerId = session?.user?.id ?? null;
+  const isOwner = viewerId === profile.id;
+  const visibility = VISIBILITY_FROM_DB[profile.libraryVisibility];
+
+  // The graph is public information on a profile: whoever can see the account
+  // can see who follows it and who it follows.
+  const [followState, permitted, followers, following] = await Promise.all([
+    getFollowState(profile.id, viewerId),
+    canViewLibrary(profile.id, profile.libraryVisibility, viewerId),
+    getFollowList(profile.id, 'followers', viewerId),
+    getFollowList(profile.id, 'following', viewerId),
+  ]);
+
+  const libraryAccess: LibraryAccess = permitted
+    ? 'granted'
+    : visibility === 'private'
+      ? 'private'
+      : 'followers-only';
+
+  const library = permitted ? await getProfileLibrary(profile.id) : null;
+  const total = library ? library.movies.length + library.shows.length : 0;
+
+  return (
+    <article className="animate-fade-in space-y-6 font-sans">
+      <BackButton href="/" label="Back to dashboard" />
+
+      <ProfileCard
+        profile={{ ...profile, libraryVisibility: visibility }}
+        followState={followState}
+        isOwner={isOwner}
+        libraryAccess={libraryAccess}
+      />
+
+      {libraryAccess === 'granted' && library ? (
+        <section className="space-y-4" aria-label={`${profile.username}'s library`}>
+          <div className="flex items-baseline justify-between gap-3 border-b border-line pb-3">
+            <h2 className="text-sm font-bold text-ink">
+              {isOwner ? 'Your library' : 'Shared library'}
+            </h2>
+            <span className="text-xs text-ink-muted">
+              {total} {total === 1 ? 'title' : 'titles'}
+            </span>
+          </div>
+          <ProfileLibraryTabs movies={library.movies} shows={library.shows} />
+        </section>
+      ) : (
+        <EmptyState
+          icon={libraryAccess === 'private' ? IconLock : IconUsers}
+          title={libraryAccess === 'private' ? 'Private library' : 'Followers only'}
+          description={
+            isOwner
+              ? 'Your library is hidden from this page. Change who can see it above.'
+              : libraryAccess === 'private'
+                ? PROFILE_DENIED_COPY.private
+                : PROFILE_DENIED_COPY['followers-only']
+          }
+        />
+      )}
+
+      <div className="grid gap-6 border-t border-line pt-6 lg:grid-cols-2">
+        <FollowList kind="followers" entries={followers} isOwner={isOwner} />
+        <FollowList kind="following" entries={following} isOwner={isOwner} />
+      </div>
+    </article>
+  );
+};
+
+export default ProfilePage;

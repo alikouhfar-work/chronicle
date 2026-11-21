@@ -5,7 +5,7 @@ const ProfileSettingsLoading = () => (
     id="profile-settings-skeleton"
     aria-busy="true"
     aria-label="Loading profile settings"
-    className="animate-fade-in mx-auto w-full max-w-2xl space-y-6 font-sans select-none"
+    className="animate-fade-in space-y-6 font-sans select-none"
   >
     <Skeleton className="h-8 w-40 rounded-pill" />
 

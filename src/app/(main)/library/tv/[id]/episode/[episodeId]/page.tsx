@@ -54,7 +54,7 @@ const EpisodePage = async ({ params }: EpisodePageProps) => {
   const notes = viewer ? await listNotes('episode', episode.tmdbId) : null;
 
   return (
-    <article className="animate-fade-in mx-auto w-full max-w-7xl space-y-6 pb-12 font-sans">
+    <article className="animate-fade-in space-y-6 pb-12 font-sans">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackButton href={`/library/tv/${show.tmdbId}`} label={`Back to ${show.name}`} />
         <span className="apple-badge border border-accent-line bg-accent-bright/10 text-micro text-accent-ink">

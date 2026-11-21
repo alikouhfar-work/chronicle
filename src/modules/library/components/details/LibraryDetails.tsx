@@ -62,7 +62,7 @@ export const LibraryDetails = ({
         };
 
   return (
-    <section className="mx-auto flex w-full max-w-7xl min-w-0 flex-1 flex-col gap-y-8 font-sans">
+    <section className="flex w-full min-w-0 flex-1 flex-col gap-y-8 font-sans">
       <LibraryDetailsNavigation
         actions={
           // Mobile: the actions menu lives at the top-right end of the back

@@ -83,6 +83,11 @@ export type ListCommentsResult = {
   comments: CommentView[];
   nextCursor?: CommentCursor;
   hasMore: boolean;
+  /**
+   * Lowercase handles, among the authors in this page, that the viewer follows.
+   * The feed styles their mention chips; it is a styling hint only.
+   */
+  followedHandles?: string[];
 };
 
 export type GetCommentByIdResult = {
@@ -136,3 +141,8 @@ export type ModerationDecisionResult = {
   hidden?: boolean;
   resolvedReports?: number;
 };
+
+export type {
+  UploadedAttachmentPayload,
+  UploadCommentAttachmentsResult,
+} from '@/modules/comments/types/commentUpload';
