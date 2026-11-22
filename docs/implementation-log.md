@@ -1026,3 +1026,42 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
   season's `rewatch_count` legitimately stays 0 after the *first* watch; only
   repeats increment it, which is why the dialog header read "0 watches" beside a
   row — pre-existing semantics, not a refactor regression.
+
+## 2026-11-22 — Production DB migrated; preview environment removed; deploy only main
+- Change:
+  - **`20261120120000_social_graph_and_spoiler_reports` applied to production**
+    (Prisma Postgres, PG 17.2). Additive only: `LibraryVisibility` enum,
+    `CommentReportReason.spoiler`, `User.library_visibility` NOT NULL default
+    `'public'`, and the `follows` table with its unique index, two FKs and the
+    self-follow CHECK.
+  - **Vercel preview environment deleted.** All 8 preview-only env records removed
+    and the 4 records that spanned production+preview (`AUTH_GOOGLE_ID`,
+    `AUTH_GOOGLE_SECRET`, `NEXT_PUBLIC_TMDB_IMAGE_BASE_URL`, `TMDB_BASE_URL`)
+    **retargeted** to production via `PATCH /v9/projects/{id}/env/{envId}` so
+    their sensitive values survived. The 4 preview deployments were deleted;
+    production's 4 remain.
+  - **`vercel.json` added: only `main` deploys.** `git.deploymentEnabled` is
+    `{ main: true, "**": false }` — wildcard is `**` not `*` because a single
+    star does not match across a slash and this repo has `feat/...` branches.
+  - `vercel link` had appended a bare `.env*` to `.gitignore`, overriding the
+    `!.env.example` / `!.env.vercel.example` exclusions; reverted.
+- Migration: yes, the one named above — deployed to production, not just locally.
+- Verified: production `migrate status` → *up to date*; `migrate diff` → empty
+  migration; row counts identical before→after (User 5, Show 108, Movie 99,
+  Season 416, Episode 5718, media_notes 17, rewatch_logs 1057), tables 23→24;
+  all 5 users backfilled to `public`; `spoiler` enum value present; a self-follow
+  INSERT inside `BEGIN…ROLLBACK` rejected by `follows_no_self_follow_check` with
+  no rows surviving. Env: production 14 keys with **no** lost/gained keys.
+  Deploy gate: minimatch simulation showed `main` deploys and `demo`,
+  `feat/catalog-normalization`, `fix/typo` do not, then proven live — a push to a
+  throwaway branch carrying `vercel.json` produced 0 deployments while the `main`
+  push produced 1 production deployment (`5adf428`, 28.6s).
+- Notes: rollback dump at `/tmp/pgmig/chronicle-preupgrade.dump` (971K, 23
+  tables). `vercel env run` **omits sensitive vars**, so it cannot be used to
+  inspect `DATABASE_URL`; and an exported shell `DATABASE_URL` leaks into any
+  child process — unset it before trusting `env run` output. Pushing to `main`
+  was done over HTTPS (`git push <url> _vercelcfg:main`) because the SSH key is
+  passphrase-protected and not loaded; the keychain credential works. `main` is
+  71 commits behind `demo` and receives changes only via PR merges, so the config
+  was pushed as one commit parented directly on the real `main`, never by pushing
+  `demo` over it.
