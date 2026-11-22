@@ -1,4 +1,4 @@
-export const formatBirthInfo = (birthday: string, deathday: string) => {
+export const formatBirthInfo = (birthday: string, deathday: string): string | null => {
   if (!birthday) return null;
   try {
     const bDate = new Date(birthday);

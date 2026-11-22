@@ -1,6 +1,6 @@
 import { differenceInCalendarDays, startOfDay } from 'date-fns';
 
-export const getDaysUntilAirDate = (dateStr: Date | null) => {
+export const getDaysUntilAirDate = (dateStr: Date | null): string | null => {
   if (!dateStr) return null;
 
   const targetDate = new Date(dateStr);

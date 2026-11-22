@@ -1,6 +1,6 @@
 import type { TrackedShow } from '@/modules/show';
 
-export const shouldSyncShow = (show: TrackedShow) => {
+export const shouldSyncShow = (show: TrackedShow): boolean => {
   const now = new Date();
 
   const hasNewlyAiredEpisode = show.seasons.some((season) =>

@@ -1,9 +1,7 @@
-import { env } from '@/infra/env';
 import 'server-only';
 
 import { compare } from 'bcryptjs';
 import { prisma } from '@/infra/db/prisma';
-import { guestEmail } from '@/infra/auth/auth';
 import { signMobileJwt } from '@/infra/auth/mobileJwt';
 import type { ApiSession } from '@/infra/http/types';
 
@@ -16,6 +14,10 @@ const toSession = async (user: {
   user: { id: user.id, email: user.email, name: user.name },
 });
 
+/**
+ * The API's credential check. The same rules as the NextAuth provider — one
+ * account model, and no privileged path for the demo user.
+ */
 export const verifyCredentials = async (
   email: string,
   password: string,
@@ -25,19 +27,5 @@ export const verifyCredentials = async (
   const user = await prisma.user.findUnique({ where: { email: normalized } });
   if (!user?.passwordHash) return null;
   if (!(await compare(password, user.passwordHash))) return null;
-  return toSession(user);
-};
-
-export const signInGuest = async (): Promise<ApiSession | null> => {
-  if (!env.guestLoginEnabled) return null;
-  let user = await prisma.user.findUnique({ where: { email: guestEmail } });
-  if (!user) {
-    try {
-      user = await prisma.user.create({ data: { email: guestEmail, name: 'Guest' } });
-    } catch {
-      user = await prisma.user.findUnique({ where: { email: guestEmail } });
-    }
-  }
-  if (!user) return null;
   return toSession(user);
 };

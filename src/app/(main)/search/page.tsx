@@ -2,16 +2,17 @@ import {
   SearchForm,
   SearchHeader,
   type SearchPageProps,
-  SearchResultList,
   SearchResultLoading,
 } from '@/modules/discovery/search';
+import { SearchResults } from '@/app/(main)/search/_components/SearchResults';
 import { getSearchPreview } from '@/modules/discovery/search/queries/getSearchPreview';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-const DEFAULT_DESCRIPTION = 'Search movies and TV shows to track on Chronicle.';
+const DEFAULT_DESCRIPTION =
+  'Search movies, TV shows, cast and crew — and the people you follow on Chronicle.';
 const FALLBACK_OG_IMAGE = '/icons/logo.png';
 
 export const generateMetadata = async ({
@@ -84,11 +85,11 @@ const SearchPage = async ({ searchParams }: SearchPageProps) => {
   const { query } = await searchParams;
 
   return (
-    <article className="animate-fade-in mx-auto w-full max-w-7xl space-y-8 font-sans">
+    <article className="animate-fade-in space-y-8 font-sans">
       <SearchHeader />
       <SearchForm query={query} />
       <Suspense fallback={<SearchResultLoading />}>
-        <SearchResultList query={query} />
+        <SearchResults query={query ?? ''} />
       </Suspense>
     </article>
   );

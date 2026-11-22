@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { IconAt, IconLogout, IconUser } from '@tabler/icons-react';
+import { IconAt, IconExternalLink, IconLogout, IconUser } from '@tabler/icons-react';
 import { auth } from '@/infra/auth/auth';
 import { SignOutButton, UsernameForm } from '@/modules/user';
 import { getProfileSummary } from '@/modules/user/services/getProfileSummary';
+import { getFollowCounts } from '@/modules/user/services/getFollowState';
+import { FollowSummary } from '@/modules/user/components/FollowSummary';
 import { createMonogram } from '@/shared/lib/createMonogram';
 import { BackButton } from '@/shared/ui/BackButton';
 
@@ -23,11 +26,13 @@ const ProfileSettingsPage = async () => {
 
   if (!user) redirect('/login');
 
+  const followCounts = await getFollowCounts(userId);
+
   const displayName = user.name?.trim() || user.username || 'Your account';
   const monogram = createMonogram(displayName);
 
   return (
-    <article className="animate-fade-in mx-auto w-full max-w-2xl space-y-6 font-sans">
+    <article className="animate-fade-in space-y-6 font-sans">
       <BackButton href="/" label="Back to dashboard" />
 
       <header className="space-y-1">
@@ -36,6 +41,16 @@ const ProfileSettingsPage = async () => {
           Your handle is how other people mention you in public reviews.
         </p>
       </header>
+
+      {user.username && (
+        <Link
+          href={`/u/${user.username}`}
+          className="apple-pill-btn w-full border border-line bg-surface-soft px-4 py-2.5 text-xs font-semibold text-ink-secondary hover:bg-surface-soft-hover"
+        >
+          <IconExternalLink size={14} />
+          View your public profile
+        </Link>
+      )}
 
       <section className="glass-card space-y-6 rounded-card border-line p-6">
         <div className="flex items-center gap-4">
@@ -74,6 +89,8 @@ const ProfileSettingsPage = async () => {
         Your email is never shown on public reviews, mentions, or notifications — only your display
         name, handle, and avatar.
       </p>
+
+      <FollowSummary username={user.username} counts={followCounts} />
 
       <section className="glass-card space-y-4 rounded-card border-line p-6">
         <div className="flex items-center gap-2 text-sm font-semibold text-ink">

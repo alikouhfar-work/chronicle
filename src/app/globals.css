@@ -132,6 +132,13 @@
   border-color: var(--color-line-strong);
   box-shadow: var(--shadow-popover), 0 0 24px -4px color-mix(in srgb, var(--color-accent-bright) 16%, transparent);
 }
+/* Pressed state: the lift reverses into a slight sink so the card answers the
+ * pointer. One rule here covers every interactive card in the app. */
+.glass-card-interactive:active {
+  transform: translateY(0) scale(0.995);
+  border-color: var(--color-line-strong);
+  box-shadow: var(--shadow-card);
+}
 
 .apple-pill-btn {
   border-radius: var(--radius-pill);
@@ -247,6 +254,7 @@ article[id^='comment-']:target {
   }
 
   .glass-card-interactive:hover,
+  .glass-card-interactive:active,
   .apple-pill-btn:hover,
   .apple-pill-btn:active {
     transform: none;

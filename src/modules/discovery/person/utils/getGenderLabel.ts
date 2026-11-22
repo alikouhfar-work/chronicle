@@ -1,4 +1,4 @@
-export const getGenderLabel = (genderId: number) => {
+export const getGenderLabel = (genderId: number): string => {
   switch (genderId) {
     case 1:
       return 'Female';

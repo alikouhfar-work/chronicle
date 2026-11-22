@@ -24,7 +24,7 @@ export const TitleDetailsView = ({
   ].filter((fact): fact is string => Boolean(fact));
 
   return (
-    <article className="animate-fade-in mx-auto w-full max-w-7xl space-y-6 px-3 font-sans sm:px-6 lg:px-8">
+    <article className="animate-fade-in space-y-6 font-sans">
       <BackButton href="/search" label="Back to search" />
 
       <div className="glass-panel relative flex flex-col gap-7 overflow-hidden rounded-card border border-line p-6 shadow-2xl md:flex-row md:p-8">

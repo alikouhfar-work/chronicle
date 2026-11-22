@@ -8,7 +8,7 @@ import type { Season } from '@/modules/episode-season';
  * push the bar past 100%. Counting the stored, non-special episodes keeps the
  * numerator and denominator consistent.
  */
-export const getShowProgress = (seasons: Season[]) => {
+export const getShowProgress = (seasons: Season[]): number => {
   let watchedEpisodes = 0;
   let totalEpisodes = 0;
 

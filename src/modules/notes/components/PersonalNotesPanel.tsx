@@ -2,22 +2,13 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { formatDistanceToNow } from 'date-fns';
-import {
-  IconDeviceTv,
-  IconLoader2,
-  IconLock,
-  IconMessage,
-  IconPencil,
-  IconPlus,
-  IconTrash,
-  IconX,
-} from '@tabler/icons-react';
+import { IconLock, IconMessage, IconPlus } from '@tabler/icons-react';
 import { createNote } from '@/modules/notes/actions/createNote';
 import { deleteNote } from '@/modules/notes/actions/deleteNote';
 import { updateNote } from '@/modules/notes/actions/updateNote';
 import { NoteComposer } from '@/modules/notes/components/NoteComposer';
-import { RatingControl } from '@/modules/notes/components/RatingControl';
+import { NoteRow } from '@/modules/notes/components/NoteRow';
+import { NotesRatingSummary } from '@/modules/notes/components/NotesRatingSummary';
 import { toNoteView } from '@/modules/notes/lib/toNoteView';
 import type { NoteView } from '@/modules/notes/types';
 import type { PersonalNotesPanelProps } from '@/modules/notes/types/personalNotesPanel';
@@ -28,11 +19,6 @@ const STATUS_LABELS: Record<string, string> = {
   WATCHING: 'Watching',
   COMPLETED: 'Completed',
   DROPPED: 'Dropped',
-};
-
-const relativeTime = (value: Date): string => {
-  const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? '' : formatDistanceToNow(date, { addSuffix: true });
 };
 
 /**
@@ -131,40 +117,15 @@ export const PersonalNotesPanel = ({
 
   return (
     <div className="glass-card space-y-5 rounded-card border border-line p-6">
-      <div className="space-y-4 border-b border-line pb-4">
-        <h4 className="flex items-center gap-2 text-xs font-bold tracking-tight text-accent-ink uppercase">
-          <IconDeviceTv size={14} className="text-accent-ink" />
-          <span>Your Rating &amp; Notes</span>
-        </h4>
-
-        {ratingTargetId && (
-          <RatingControl
-            mediaType={mediaType === 'movie' ? 'movie' : 'episode'}
-            targetId={ratingTargetId}
-            value={rating}
-            label="Your rating"
-          />
-        )}
-
-        {mediaType === 'show' && (
-          <dl className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-card border border-line bg-surface-soft p-3">
-              <dt className="text-micro font-semibold tracking-wider text-ink-muted uppercase">
-                Tracking
-              </dt>
-              <dd className="mt-1 text-xs font-bold text-ink-secondary">
-                {statusLabel ?? 'Not tracked'}
-              </dd>
-            </div>
-            <div className="rounded-card border border-line bg-surface-soft p-3">
-              <dt className="text-micro font-semibold tracking-wider text-ink-muted uppercase">
-                Rewatches
-              </dt>
-              <dd className="mt-1 text-xs font-bold text-ink-secondary">{rewatchCount ?? 0}</dd>
-            </div>
-          </dl>
-        )}
-      </div>
+      <NotesRatingSummary
+        canRate={Boolean(ratingTargetId)}
+        mediaType={mediaType}
+        ratingTargetId={ratingTargetId ?? null}
+        rating={rating ?? null}
+        showTracking={mediaType === 'show'}
+        statusLabel={statusLabel}
+        rewatchCount={rewatchCount ?? null}
+      />
 
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
@@ -212,81 +173,24 @@ export const PersonalNotesPanel = ({
           </p>
         ) : (
           <ul className="space-y-2.5" aria-live="polite">
-            {notes.map((note) => {
-              const isEditing = editingId === note.id;
-              const isDeleting = deletingId === note.id;
-              const isConfirming = confirmingId === note.id;
-
-              return (
-                <li
-                  key={note.id}
-                  className={`rounded-card border border-line bg-white/[0.02] p-3.5 ${
-                    note.pending ? 'opacity-70' : ''
-                  }`}
-                >
-                  {isEditing ? (
-                    <NoteComposer
-                      label="Save changes"
-                      initialValue={note.content}
-                      submitting={savingEdit}
-                      onSubmit={(content) => void handleUpdate(note.id, content)}
-                      onCancel={() => setEditingId(null)}
-                    />
-                  ) : (
-                    <>
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="flex-1 text-sm leading-relaxed whitespace-pre-wrap text-ink-secondary">
-                          {note.content}
-                        </p>
-                        <div className="flex shrink-0 items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingId(note.id);
-                              setConfirmingId(null);
-                            }}
-                            aria-label="Edit note"
-                            title="Edit note"
-                            className="flex size-7 cursor-pointer items-center justify-center rounded-xs bg-surface-soft text-ink-secondary hover:bg-surface-soft-hover"
-                          >
-                            <IconPencil size={12} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              isConfirming ? void handleDelete(note.id) : setConfirmingId(note.id)
-                            }
-                            disabled={isDeleting}
-                            aria-label={isConfirming ? 'Confirm delete note' : 'Delete note'}
-                            title={isConfirming ? 'Confirm delete' : 'Delete note'}
-                            className={`flex size-7 cursor-pointer items-center justify-center rounded-xs text-ink-secondary disabled:cursor-wait disabled:opacity-60 ${
-                              isConfirming
-                                ? 'bg-danger/80 text-canvas hover:bg-danger'
-                                : 'bg-surface-soft hover:bg-danger-soft hover:text-danger'
-                            }`}
-                          >
-                            {isDeleting ? (
-                              <IconLoader2
-                                size={12}
-                                className="animate-spin motion-reduce:animate-none"
-                              />
-                            ) : isConfirming ? (
-                              <IconTrash size={12} />
-                            ) : (
-                              <IconX size={12} />
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                      <p className="mt-1.5 text-micro text-ink-muted">
-                        {relativeTime(note.createdAt)}
-                        {note.updatedAt && note.updatedAt > note.createdAt ? ' · edited' : ''}
-                      </p>
-                    </>
-                  )}
-                </li>
-              );
-            })}
+            {notes.map((note) => (
+              <NoteRow
+                key={note.id}
+                note={note}
+                editing={editingId === note.id}
+                deleting={deletingId === note.id}
+                confirming={confirmingId === note.id}
+                saving={savingEdit}
+                onBeginEdit={() => {
+                  setEditingId(note.id);
+                  setConfirmingId(null);
+                }}
+                onCancelEdit={() => setEditingId(null)}
+                onSave={(content) => void handleUpdate(note.id, content)}
+                onDelete={() => void handleDelete(note.id)}
+                onRequestConfirm={() => setConfirmingId(note.id)}
+              />
+            ))}
           </ul>
         )}
       </div>

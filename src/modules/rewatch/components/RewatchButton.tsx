@@ -8,6 +8,7 @@ import dynamic from 'next/dynamic';
 import { addRewatch } from '@/modules/rewatch/actions/addRewatch';
 import type { RewatchButtonProps } from '@/modules/rewatch/types/rewatch';
 import { toastError } from '@/shared/lib/toast';
+import { REWATCH_LONG_PRESS_MS } from '@/modules/rewatch/constants';
 
 // Both dialogs only exist after a click, so they stay out of the page's first-load graph.
 const RewatchHistoryModal = dynamic(
@@ -18,8 +19,6 @@ const WatchActionModal = dynamic(
   () => import('@/modules/rewatch/components/WatchActionModal').then((m) => m.WatchActionModal),
   { ssr: false },
 );
-
-const LONG_PRESS_MS = 550;
 
 export const RewatchButton = ({
   mediaType,
@@ -95,7 +94,7 @@ export const RewatchButton = ({
     longPressTimer.current = setTimeout(() => {
       didLongPress.current = true;
       openHistory();
-    }, LONG_PRESS_MS);
+    }, REWATCH_LONG_PRESS_MS);
   };
 
   const handleClick = () => {

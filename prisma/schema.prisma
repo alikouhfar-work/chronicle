@@ -37,6 +37,14 @@ enum NotificationType {
   COMMENT_MENTION @map("comment_mention")
 }
 
+/// Who may read a user's library. The profile page honours this; the owner
+/// always sees their own library regardless of the value.
+enum LibraryVisibility {
+  PUBLIC    @map("public")
+  FOLLOWERS @map("followers")
+  PRIVATE   @map("private")
+}
+
 model Show {
   id               String        @id @default(uuid())
   tmdbId           Int
@@ -200,16 +208,18 @@ model MediaNote {
 }
 
 model User {
-  id                    String           @id @default(cuid())
+  id                    String            @id @default(cuid())
   name                  String?
-  email                 String           @unique
-  emailVerified         DateTime?        @db.Timestamptz(3)
+  email                 String            @unique
+  emailVerified         DateTime?         @db.Timestamptz(3)
   image                 String?
   passwordHash          String?
-  createdAt             DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt             DateTime         @updatedAt @db.Timestamptz(3)
+  createdAt             DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt             DateTime          @updatedAt @db.Timestamptz(3)
   /// Lowercase handle used for @mentions: 3-32 chars, [a-z0-9_].
-  username              String?          @unique
+  username              String?           @unique
+  /// Read access to this account's library from its public profile.
+  libraryVisibility     LibraryVisibility @default(PUBLIC) @map("library_visibility")
   accounts              Account[]
   sessions              Session[]
   shows                 Show[]
@@ -219,9 +229,28 @@ model User {
   notes                 MediaNote[]
   comments              Comment[]
   mentions              CommentMention[] @relation("MentionsReceived")
-  commentReports        CommentReport[]   @relation("CommentReports")
+  commentReports        CommentReport[]  @relation("CommentReports")
   notificationsReceived Notification[]   @relation("NotificationsReceived")
   notificationsSent     Notification[]   @relation("NotificationsSent")
+  following             Follow[]         @relation("FollowFollower")
+  followers             Follow[]         @relation("FollowTarget")
+}
+
+/// One directional follow edge. A follow is its own row so unfollow is a delete
+/// and the pair stays unique; both directions exist only when two people follow
+/// each other. Self-follow is rejected by a CHECK in the migration.
+model Follow {
+  id          String   @id @default(uuid())
+  followerId  String   @map("follower_id")
+  followingId String   @map("following_id")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  follower  User @relation("FollowFollower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("FollowTarget", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followingId, createdAt])
+  @@map("follows")
 }
 
 /// Invariants enforced by DB CHECK constraints (migration 20261104160000):
@@ -318,6 +347,7 @@ enum CommentReportReason {
   SPAM      @map("spam")
   ABUSE     @map("abuse")
   OFF_TOPIC @map("off_topic")
+  SPOILER   @map("spoiler")
   OTHER     @map("other")
 }
 

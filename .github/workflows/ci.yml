@@ -36,8 +36,7 @@ jobs:
       AUTH_TRUST_HOST: 'true'
       NEXT_PUBLIC_APP_URL: http://localhost:3000
       NEXT_PUBLIC_TMDB_IMAGE_BASE_URL: https://image.tmdb.org/t/p
-      GUEST_LOGIN_ENABLED: 'false'
-      PRISMA_TARGET: personal
+      DEMO_LOGIN_ENABLED: 'false'
 
     steps:
       - uses: actions/checkout@v4
@@ -111,8 +110,7 @@ jobs:
       # The search journey reads TMDB live. Without this secret it skips with a
       # named reason instead of failing the job.
       DEMO_TMDB_TOKEN: ${{ secrets.TMDB_ACCESS_TOKEN }}
-      GUEST_LOGIN_ENABLED: 'false'
-      PRISMA_TARGET: personal
+      DEMO_LOGIN_ENABLED: 'false'
 
     steps:
       - uses: actions/checkout@v4

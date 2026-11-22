@@ -8,3 +8,6 @@ export const MAX_UNREAD_BADGE = 9;
  * one recount and avoids a tag per user.
  */
 export const NOTIFICATIONS_CACHE_TAG = 'notifications';
+
+/** How often the bell re-reads the unread count while the tab is visible. */
+export const NOTIFICATION_POLL_INTERVAL_MS = 60_000;

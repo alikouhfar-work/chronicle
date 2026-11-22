@@ -15,25 +15,23 @@ import {
   IconMail,
   IconSparkles,
 } from '@tabler/icons-react';
-import type { AuthProviderId } from '@/infra/auth/auth';
+import type { AuthProviderId } from '@/infra/auth/types';
 
 const providerIcon = (id: AuthProviderId) => {
   if (id === 'google') return IconBrandGoogle;
-  if (id === 'guest') return IconSparkles;
   return IconMail;
 };
 
-export const LoginForm = ({ providers, callbackUrl, authError }: LoginFormProps) => {
+export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: LoginFormProps) => {
   const router = useRouter();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState(demoLogin?.email ?? '');
+  const [password, setPassword] = useState(demoLogin?.password ?? '');
   const [showPassword, setShowPassword] = useState(false);
   const [pendingProvider, setPendingProvider] = useState<AuthProviderId | null>(null);
   const [error, setError] = useState<string | null>(authError);
 
   const showCredentials = providers.some((p) => p.id === 'credentials');
-  const oauthProviders = providers.filter((p) => p.id !== 'credentials' && p.id !== 'guest');
-  const guestProvider = providers.find((p) => p.id === 'guest');
+  const oauthProviders = providers.filter((p) => p.id !== 'credentials');
   const busy = pendingProvider !== null;
 
   const handleOAuth = (id: AuthProviderId) => {
@@ -177,37 +175,16 @@ export const LoginForm = ({ providers, callbackUrl, authError }: LoginFormProps)
         </>
       )}
 
-      {guestProvider && (
-        <>
-          <div className="flex items-center gap-3 text-micro font-medium tracking-wide text-ink-subtle uppercase">
-            <span className="h-px flex-1 bg-surface-soft" />
-            or try the demo
-            <span className="h-px flex-1 bg-surface-soft" />
-          </div>
-          <div>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => handleOAuth('guest')}
-              className="apple-pill-btn w-full border border-success/30 bg-success-soft px-5 py-2.5 text-sm text-success hover:border-success/40 hover:bg-success-soft disabled:cursor-wait disabled:opacity-60"
-            >
-              {pendingProvider === 'guest' ? (
-                <IconLoader2 size={16} className="animate-spin" />
-              ) : (
-                <IconSparkles size={16} />
-              )}
-              Continue as guest
-            </button>
-            <p className="mt-1.5 text-center text-micro leading-relaxed text-ink-subtle">
-              Shared demo library on its own database. Resets periodically.
-            </p>
-          </div>
-        </>
-      )}
-
-      {providers.length === 0 && (
-        <div className="rounded-control border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-rating">
-          No sign-in providers are configured. Add OAuth credentials or enable development mode.
+      {demoLogin && showCredentials && (
+        <div className="rounded-control border border-accent-line bg-accent-soft px-4 py-3">
+          <p className="flex items-center gap-2 text-xs font-semibold text-accent-tint">
+            <IconSparkles size={14} className="shrink-0" />
+            Demo account is pre-filled
+          </p>
+          <p className="mt-1 text-micro leading-relaxed text-ink-muted">
+            Just press Sign in. The shared library is rebuilt from trending titles every Monday and
+            Thursday.
+          </p>
         </div>
       )}
     </div>

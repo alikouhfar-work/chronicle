@@ -12,14 +12,20 @@ import { logError } from '@/infra/logging/logger';
 export type { AuthProviderId, AvailableProvider } from '@/infra/auth/types';
 
 export const hasGoogle = env.hasGoogle;
-export const hasGuestLogin = env.guestLoginEnabled;
-// Shared demo/guest account — provisioned by seed + demo reset on the demo DB.
-export const guestEmail = env.demoUserEmail;
+
+/**
+ * The demo account is an ordinary user row with a password, so access is the
+ * same credentials flow as every other account. `demoLoginEnabled` only decides
+ * whether the login form offers it pre-filled — there is no separate provider,
+ * no password-less path, and no second database.
+ */
+export const demoLogin = env.demoLoginEnabled
+  ? { email: env.demoUserEmail, password: env.demoUserPassword }
+  : null;
 
 export const availableProviders: AvailableProvider[] = [
   ...(hasGoogle ? [{ id: 'google' as const, name: 'Google' }] : []),
   { id: 'credentials' as const, name: 'Email' },
-  ...(hasGuestLogin ? [{ id: 'guest' as const, name: 'Guest' }] : []),
 ];
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -37,40 +43,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   providers: [
     ...(hasGoogle ? [Google] : []),
-    // Public demo entry: anyone can sign in as the shared guest account.
-    // No password — it only ever resolves to the single guest user.
-    ...(hasGuestLogin
-      ? [
-          Credentials({
-            id: 'guest',
-            name: 'Guest',
-            credentials: {},
-            authorize: async () => {
-              try {
-                let user = await prisma.user.findUnique({ where: { email: guestEmail } });
-                if (!user) {
-                  try {
-                    user = await prisma.user.create({
-                      data: { email: guestEmail, name: 'Guest' },
-                    });
-                  } catch {
-                    // Concurrent first sign-ins: someone else created it.
-                    user = await prisma.user.findUnique({ where: { email: guestEmail } });
-                  }
-                }
-                if (!user) return null;
-                await ensureUsername(user.id).catch((error: unknown) =>
-                  logError({ event: 'auth.guest.username', action: 'authorize', error }),
-                );
-                return { id: user.id, email: user.email, name: user.name };
-              } catch (error) {
-                logError({ event: 'auth.guest.authorize', action: 'authorize', error });
-                return null;
-              }
-            },
-          }),
-        ]
-      : []),
     Credentials({
       credentials: {
         email: { label: 'Email', type: 'email' },

@@ -3,23 +3,17 @@ import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../../../generated/prisma/client';
 
 const resolveConnectionString = (): string => {
-  const isDemo = env.isDemoDatabase;
-  const connectionString = isDemo ? env.demoDatabaseUrl : env.databaseUrl;
+  const connectionString = env.databaseUrl;
 
   if (!connectionString) {
     // `next build` collects route config without a live DB or production env.
     // A placeholder is enough — the real URL is injected at runtime
     // (see Dockerfile builder ARG). Never swallow a missing URL at runtime.
     if (env.isBuildPhase) {
-      console.warn(
-        `[infra/db] Missing ${isDemo ? 'DEMO_DATABASE_URL' : 'DATABASE_URL'} during build — using placeholder.`,
-      );
+      console.warn('[infra/db] Missing DATABASE_URL during build — using placeholder.');
       return 'postgresql://localhost:5434/chronicle_build_placeholder';
     }
-    throw new Error(
-      `[infra/db] Missing database URL. PRISMA_TARGET=${env.prismaTarget ?? '(unset)'}. ` +
-        `Set ${isDemo ? 'DEMO_DATABASE_URL' : 'DATABASE_URL'}.`,
-    );
+    throw new Error('[infra/db] Missing database URL. Set DATABASE_URL.');
   }
 
   return connectionString;

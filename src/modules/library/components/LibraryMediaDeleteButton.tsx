@@ -8,9 +8,7 @@ import type { LibraryMediaDeleteButtonProps } from '@/modules/library/types/libr
 import { deleteMovieFromLibrary } from '@/modules/movie/actions/deleteMovieFromLibrary';
 import { useServerAction } from '@/shared/hooks/useServerAction';
 import { ActionButton } from '@/shared/ui/ActionButton';
-
-// Matches the fade-out animation duration below.
-const CLOSE_ANIMATION_MS = 150;
+import { LIBRARY_DELETE_CLOSE_ANIMATION_MS } from '@/modules/library/constants';
 
 export const LibraryMediaDeleteButton = ({
   mediaId,
@@ -34,7 +32,7 @@ export const LibraryMediaDeleteButton = ({
     closeTimer.current = window.setTimeout(() => {
       setConfirmOpen(false);
       setLeaving(false);
-    }, CLOSE_ANIMATION_MS);
+    }, LIBRARY_DELETE_CLOSE_ANIMATION_MS);
   }, []);
 
   useEffect(

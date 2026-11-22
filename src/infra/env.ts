@@ -19,6 +19,13 @@ const missing = (name: string): never => {
   throw new Error(`[env] ${name} is not set`);
 };
 
+/**
+ * The demo account is public by design, so its password has a known default.
+ * Override `DEMO_USER_PASSWORD` to rotate it; the reset route re-hashes whatever
+ * this resolves to, so the seeded credentials always match the login form.
+ */
+const DEMO_PASSWORD_FALLBACK = 'chronicle-demo';
+
 export const env = {
   /* --- runtime mode ------------------------------------------------------ */
   get isProduction(): boolean {
@@ -32,17 +39,8 @@ export const env = {
   },
 
   /* --- database ---------------------------------------------------------- */
-  get prismaTarget(): string | undefined {
-    return process.env.PRISMA_TARGET;
-  },
-  get isDemoDatabase(): boolean {
-    return process.env.PRISMA_TARGET === 'demo';
-  },
   get databaseUrl(): string {
     return process.env.DATABASE_URL ?? missing('DATABASE_URL');
-  },
-  get demoDatabaseUrl(): string | undefined {
-    return process.env.DEMO_DATABASE_URL;
   },
 
   /* --- auth -------------------------------------------------------------- */
@@ -58,11 +56,19 @@ export const env = {
   get hasGoogle(): boolean {
     return Boolean(process.env.AUTH_GOOGLE_ID && process.env.AUTH_GOOGLE_SECRET);
   },
-  get guestLoginEnabled(): boolean {
-    return process.env.GUEST_LOGIN_ENABLED === 'true';
-  },
   get demoUserEmail(): string {
     return process.env.DEMO_USER_EMAIL ?? 'demo@chronicle.local';
+  },
+  get demoUserPassword(): string {
+    return process.env.DEMO_USER_PASSWORD ?? DEMO_PASSWORD_FALLBACK;
+  },
+  /**
+   * When on, the login form arrives pre-filled with the demo account and the
+   * dashboard advertises it. Off by default: a real deployment must opt in to
+   * publishing a shared password.
+   */
+  get demoLoginEnabled(): boolean {
+    return process.env.DEMO_LOGIN_ENABLED === 'true';
   },
 
   /* --- TMDB (single shared token) ---------------------------------------- */

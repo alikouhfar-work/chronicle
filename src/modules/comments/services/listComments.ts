@@ -3,7 +3,9 @@
 import { prisma } from '@/infra/db/prisma';
 import { auth } from '@/infra/auth/auth';
 import { publicUserSelect } from '@/modules/user/lib/publicUser';
+import { getFollowedHandles } from '@/modules/user/services/getFollowedHandles';
 import { toCommentView } from '@/modules/comments/lib/toCommentView';
+import { extractMentionHandles } from '@/modules/comments/lib/mentions';
 import { PRISMA_MEDIA_TYPE, isCommentMediaType, isTmdbId } from '@/modules/comments/lib/validation';
 import { DEFAULT_COMMENT_LIMIT } from '@/modules/comments/constants';
 import type {
@@ -74,10 +76,18 @@ export const listComments = async (
     const pageRows = hasMore ? commentRows.slice(0, pageSize) : commentRows;
     const lastRow = pageRows.at(-1);
 
+    // Mention handles are what the feed styles, and they live inside the text:
+    // tokenize here rather than shipping a per-comment parse to the client.
+    const mentionedHandles = pageRows.flatMap((row) => extractMentionHandles(row.content));
+    const followed = await getFollowedHandles(viewerId, mentionedHandles).catch(
+      () => new Set<string>(),
+    );
+
     return {
       success: true,
       comments: pageRows.map(toCommentView),
       hasMore,
+      followedHandles: [...followed],
       nextCursor:
         hasMore && lastRow ? { createdAt: lastRow.createdAt, id: lastRow.id } : undefined,
     };

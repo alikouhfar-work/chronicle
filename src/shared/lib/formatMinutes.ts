@@ -1,7 +1,7 @@
 const MINUTES_PER_DAY = 24 * 60;
 const MINUTES_PER_HOUR = 60;
 
-export const formatMinutes = (totalMinutes: number) => {
+export const formatMinutes = (totalMinutes: number): string => {
   if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) {
     return '0m';
   }

@@ -1,6 +1,6 @@
 import type { TrackedShow } from '@/modules/show';
 
-export const getAverageEpisodeRuntime = (show: TrackedShow) => {
+export const getAverageEpisodeRuntime = (show: TrackedShow): number | null => {
   let totalRuntime = 0;
   let runtimeCount = 0;
 

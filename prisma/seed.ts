@@ -1,7 +1,7 @@
 import 'dotenv/config';
+import { hash } from 'bcryptjs';
 import { prisma } from '@/infra/db/prisma';
 import { tmdbFetch } from '@/infra/tmdb/client';
-import { fetchTrendingRaw } from '@/modules/media/queries';
 import { mapTrendingMovies } from '@/modules/movie/mappers/mapTrendingMovies';
 import type { TrendingMovieRaw } from '@/modules/movie/types/trending';
 import { mapTrendingShows } from '@/modules/show/mappers/mapTrendingShows';
@@ -13,6 +13,8 @@ import { addShow } from '@/modules/show/actions/addShow';
 const MAX_MOVIES = 5;
 const MAX_SHOWS = 5;
 const SEED_EMAIL = process.env.SEED_USER_EMAIL ?? 'dev@chronicle.local';
+const SEED_PASSWORD = process.env.SEED_USER_PASSWORD ?? 'chronicle-dev';
+const SEED_USERNAME = 'dev';
 
 const MOVIE_STATUSES = [
   MovieTrackingStatus.PLAN_TO_WATCH,
@@ -27,13 +29,13 @@ const SHOW_STATUSES = [
   ShowTrackingStatus.DROPPED,
 ] as const;
 
-function randomFrom<T>(arr: readonly T[]): T {
+const randomFrom = <T,>(arr: readonly T[]): T => {
   const value = arr[Math.floor(Math.random() * arr.length)];
   if (value === undefined) throw new Error('[seed] randomFrom called with an empty list');
   return value;
-}
+};
 
-function shuffle<T>(arr: readonly T[]): T[] {
+const shuffle = <T,>(arr: readonly T[]): T[] => {
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -45,93 +47,52 @@ function shuffle<T>(arr: readonly T[]): T[] {
     }
   }
   return copy;
-}
+};
 
-async function clearDatabase() {
-  await prisma.episodeTracking.deleteMany();
-  await prisma.showTracking.deleteMany();
-  await prisma.movieTracking.deleteMany();
-  await prisma.episode.deleteMany();
-  await prisma.season.deleteMany();
-  await prisma.show.deleteMany();
-  await prisma.movie.deleteMany();
-  await prisma.genre.deleteMany();
-}
+const clearSeedUserLibrary = async (userId: string) => {
+  await prisma.show.deleteMany({ where: { userId } });
+  await prisma.movie.deleteMany({ where: { userId } });
+  await prisma.comment.deleteMany({ where: { userId } });
+};
 
-async function ensureSeedUser(target: 'demo' | 'personal'): Promise<string> {
-  // Seed runs without a session. Catalogue reads use the single server token
-  // (TMDB_ACCESS_TOKEN), so the seed user is just a plain library owner.
-  const isDemo = target === 'demo';
-  const email = isDemo
-    ? (process.env.DEMO_USER_EMAIL ?? 'demo@chronicle.local')
-    : SEED_EMAIL;
-
+const ensureSeedUser = async (): Promise<string> => {
+  const passwordHash = await hash(SEED_PASSWORD, 10);
   const user = await prisma.user.upsert({
-    where: { email },
-    update: {},
+    where: { email: SEED_EMAIL },
+    update: { passwordHash, username: SEED_USERNAME },
     create: {
-      email,
-      name: isDemo ? 'Guest' : 'Dev',
+      email: SEED_EMAIL,
+      name: 'Dev',
+      username: SEED_USERNAME,
+      passwordHash,
     },
     select: { id: true },
   });
   return user.id;
-}
+};
 
-async function main() {
-  const target = process.env.PRISMA_TARGET === 'demo' ? 'demo' : 'personal';
+const main = async () => {
+  // The seed owns exactly one account's library. Everything else on the
+  // database — the demo user, real accounts — is left alone.
+  const userId = await ensureSeedUser();
+  console.log(`[seed] seed user ready (${SEED_EMAIL})`);
 
-  console.log(`[seed] target: ${target}`);
+  await clearSeedUserLibrary(userId);
+  console.log('[seed] cleared the seed user library');
 
-  // --- 1. Wipe existing data ---------------------------------------------
-  await clearDatabase();
-  console.log('[seed] cleared existing data');
-
-  // --- 2. Provision seed user (server token stored encrypted) ------------
-  const userId = await ensureSeedUser(target);
-  console.log(`[seed] seed user ready (${target === 'demo' ? 'demo/guest' : SEED_EMAIL})`);
-
-  // --- 3. Fetch trending from TMDB with the single server token ---------
-  // (Seed has no session; tmdbFetch resolves TMDB_ACCESS_TOKEN from env.)
+  // No session in a script: catalogue reads use the shared server token.
   const [movieRes, showRes] = await Promise.all([
-    fetchTrendingRaw<TrendingMovieRaw>('movie').catch(() => null),
-    fetchTrendingRaw<TrendingShowRaw>('tv').catch(() => null),
+    tmdbFetch<{ results: TrendingMovieRaw[] }>('trending/movie/week').catch(() => null),
+    tmdbFetch<{ results: TrendingShowRaw[] }>('trending/tv/week').catch(() => null),
   ]);
 
-  // fetchTrendingRaw now resolves the session token; fall back to env fetch.
-  const fetchEnvTrending = async <T>(kind: 'movie' | 'tv') => {
-    const res = await tmdbFetch<{ results: T[] }>(`trending/${kind}/week`);
-    return res.results;
-  };
-
-  let movieRaws: TrendingMovieRaw[] = movieRes?.results ?? [];
-  let showRaws: TrendingShowRaw[] = showRes?.results ?? [];
-  if (movieRaws.length === 0) {
-    try {
-      movieRaws = await fetchEnvTrending<TrendingMovieRaw>('movie');
-    } catch {
-      movieRaws = [];
-    }
-  }
-  if (showRaws.length === 0) {
-    try {
-      showRaws = await fetchEnvTrending<TrendingShowRaw>('tv');
-    } catch {
-      showRaws = [];
-    }
-  }
-
-  const movies = shuffle(
-    mapTrendingMovies(movieRaws, new Map()),
-  ).slice(0, MAX_MOVIES);
-  const shows = shuffle(mapTrendingShows(showRaws, new Map())).slice(0, MAX_SHOWS);
+  const movies = shuffle(mapTrendingMovies(movieRes?.results ?? [], new Map())).slice(0, MAX_MOVIES);
+  const shows = shuffle(mapTrendingShows(showRes?.results ?? [], new Map())).slice(0, MAX_SHOWS);
 
   console.log(`[seed] fetched ${movies.length} movie(s), ${shows.length} show(s)`);
 
-  // --- 4. Seed movies ----------------------------------------------------
   for (const movie of movies) {
     const status = randomFrom(MOVIE_STATUSES);
-
     try {
       await addMovie(movie.id, status, { userId });
       console.log(`[seed] ✓ movie "${movie.name}" → ${status}`);
@@ -143,10 +104,8 @@ async function main() {
     }
   }
 
-  // --- 5. Seed shows -----------------------------------------------------
   for (const show of shows) {
     const status = randomFrom(SHOW_STATUSES);
-
     try {
       await addShow(show.id, status, { userId });
       console.log(`[seed] ✓ show "${show.name}" → ${status}`);
@@ -159,7 +118,7 @@ async function main() {
   }
 
   console.log('[seed] done');
-}
+};
 
 main()
   .catch((e) => {

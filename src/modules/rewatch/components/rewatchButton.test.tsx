@@ -45,7 +45,8 @@ beforeEach(() => {
   addRewatch.mockReset();
   unwatchMedia.mockReset();
   undoUnwatch.mockReset();
-  // jsdom has no modal dialog implementation.
+  // jsdom has no modal dialog implementation. These must stay methods (not
+  // arrows): they read `this` to reach the element instance.
   HTMLDialogElement.prototype.showModal = function showModal(this: HTMLDialogElement) {
     this.open = true;
   };

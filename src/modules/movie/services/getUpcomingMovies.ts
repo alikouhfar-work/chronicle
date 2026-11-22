@@ -6,9 +6,12 @@ import { requireUserId } from '@/infra/tmdb/forUser';
 import type { GetUpcomingMediaOptions } from '@/shared/types/getUpcomingMedia';
 import { mapUpcomingMovies } from '@/modules/movie/mappers/mapUpcomingMovies';
 import { DatabaseError, NotFoundError, ValidationError } from '@/shared/lib/errors';
+import type { MappedUpcomingMovie } from '@/modules/movie/types/upcomingMovie';
 import { parseWindowDays } from '@/shared/lib/validate';
 
-export const getUpcomingMovies = async (options: GetUpcomingMediaOptions = {}) => {
+export const getUpcomingMovies = async (
+  options: GetUpcomingMediaOptions = {},
+): Promise<MappedUpcomingMovie[]> => {
   try {
     const days = parseWindowDays(options.days);
     const now = new Date();

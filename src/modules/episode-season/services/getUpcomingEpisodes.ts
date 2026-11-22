@@ -9,8 +9,11 @@ import { syncStaleTrackedShows } from '@/modules/show/services/syncStaleTrackedS
 import { DatabaseError, NotFoundError, ValidationError } from '@/shared/lib/errors';
 import { parseWindowDays } from '@/shared/lib/validate';
 import { ShowTrackingStatus } from '../../../../generated/prisma/enums';
+import type { MappedUpcomingEpisode } from '@/modules/episode-season/types/upcomingEpisode';
 
-export const getUpcomingEpisodes = async (options: GetUpcomingMediaOptions = {}) => {
+export const getUpcomingEpisodes = async (
+  options: GetUpcomingMediaOptions = {},
+): Promise<MappedUpcomingEpisode[]> => {
   try {
     const days = parseWindowDays(options.days);
 
