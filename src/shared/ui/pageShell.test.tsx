@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { PageShell } from './PageShell';
+
+/**
+ * The page shell's contract. Each assertion here maps to a way the twelve routes
+ * disagreed before it existed: five title sizes, two `h1`s on one page, three
+ * vertical rhythms, and back links that all claimed "Back to dashboard".
+ */
+
+const heading = () => screen.getByRole('heading', { level: 1 });
+
+describe('PageShell', () => {
+  it('renders exactly one h1 from the title prop', () => {
+    render(
+      <PageShell title="Library">
+        <p>body</p>
+      </PageShell>,
+    );
+
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(heading().textContent).toBe('Library');
+  });
+
+  it('refuses a body that contains its own h1', () => {
+    // `/settings/profile` shipped two h1s: "Profile" (the page) and "Guest" (the
+    // identity header). This makes the second one impossible to re-introduce.
+    const consoleError = console.error;
+    console.error = () => {};
+
+    const Broken = () => (
+      <PageShell title="Profile">
+        <h1>Guest</h1>
+      </PageShell>
+    );
+
+    expect(() => render(<Broken />)).toThrow(/must not contain one|h1/i);
+    console.error = consoleError;
+  });
+
+  it('uses the default page rank, not a hero', () => {
+    render(<PageShell title="Notes">body</PageShell>);
+
+    expect(heading().className).toContain('page-title');
+    expect(heading().className).not.toContain('page-title--hero');
+  });
+
+  it('opts into the hero rank only when asked', () => {
+    render(
+      <PageShell title="Track what you love" variant="hero">
+        body
+      </PageShell>,
+    );
+
+    expect(heading().className).toContain('page-title--hero');
+  });
+
+  it('renders no back link unless one is given', () => {
+    render(<PageShell title="Dashboard">body</PageShell>);
+
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('names the destination on the back link', () => {
+    render(
+      <PageShell title="House of the Dragon" back={{ href: '/library/tv/94997', label: 'Back to the show' }}>
+        body
+      </PageShell>,
+    );
+
+    const link = screen.getByRole('link');
+    expect(link.getAttribute('href')).toBe('/library/tv/94997');
+    expect(link.textContent).toContain('Back to the show');
+  });
+
+  it('renders the eyebrow and description when given', () => {
+    render(
+      <PageShell title="Search" eyebrow="Discover" description="Find a title.">
+        body
+      </PageShell>,
+    );
+
+    expect(screen.getByText('Discover')).toBeTruthy();
+    expect(screen.getByText('Find a title.')).toBeTruthy();
+  });
+
+  it('owns the entry transition so pages cannot set their own', () => {
+    const { container } = render(<PageShell title="Notes">body</PageShell>);
+
+    expect(container.querySelector('article')?.className).toContain('animate-fade-in');
+  });
+
+  it('caps prose width by default and runs full width when asked', () => {
+    const { container, unmount } = render(<PageShell title="Notes">body</PageShell>);
+    expect(container.querySelector('article')?.className).toContain('max-w-4xl');
+    unmount();
+
+    const wide = render(
+      <PageShell title="Library" width="wide">
+        body
+      </PageShell>,
+    );
+    expect(wide.container.querySelector('article')?.className).not.toContain('max-w-4xl');
+  });
+
+  it('does not declare its own horizontal padding', () => {
+    // The app frame in `(main)/layout.tsx` owns the gutter. A shell that adds its
+    // own `px-*` or `mx-auto` double-pads and desynchronises from the header.
+    const { container } = render(<PageShell title="Notes">body</PageShell>);
+    const className = container.querySelector('article')?.className ?? '';
+
+    expect(className).not.toMatch(/\b(?:px|mx)-/);
+  });
+});

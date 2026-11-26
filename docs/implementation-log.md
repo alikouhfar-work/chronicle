@@ -1314,3 +1314,40 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
 - Definition of aligned is a table: every route identical on `h1` count, title
   size, and first-gap px at 1440/390, differing only on the two things allowed to
   differ (dashboard hero size, each page's real parent link).
+
+## 2026-11-26 — Phase 0: PageShell, the missing page primitive
+- Change:
+  - **`src/shared/ui/PageShell.tsx`** — the page shell every route will render
+    through. Owns the page's only `h1`, the title rank, the vertical rhythm
+    (`space-y-6` mobile / `space-y-8` desktop), and the entry transition. Optional
+    `eyebrow`, `description`, `back`, `actions`; `variant: 'default' | 'hero'`;
+    `width: 'default' | 'wide'` (prose measure vs full grid width).
+  - **`src/shared/types/pageShell.ts`** — prop types.
+  - **`src/shared/lib/countHeadings.ts`** — counts `h1` elements in a body without
+    invoking components (invoking them would run hooks outside React and fire side
+    effects). Known blind spot: an `h1` buried inside a component passed as
+    children is not counted; `src/pageContract.test.ts` (Phase 5) and
+    `npm run design:audit` cover those.
+  - **`src/shared/lib/pageBackLink.ts`** — real parents per route
+    (`pageBackLink.show(tmdbId, name)` → "Back to House of the Dragon"), replacing
+    five back links that all claimed "Back to dashboard".
+  - **`globals.css`** — `--text-page` (24→30px) and `--text-hero` (36→48px) plus
+    `.page-title` / `.page-title--hero`, because a static `@theme` token cannot be
+    responsive. The responsive step had to live in a class.
+  - `docs/design-system.md` §2 gained a Page rank table; sheets regenerated
+    (76 tokens, 16 type specimens).
+- Design: the shell does NOT own horizontal padding or the app max width — that is
+  `(main)/layout.tsx`, declared once. A shell that added its own `px-*`/`mx-auto`
+  would double-pad and desynchronise from the header. A test asserts the shell
+  declares neither.
+- Migration: none — no route renders `PageShell` yet, so Phase 0 cannot regress a
+  page. Phases 1–4 are mechanical swaps.
+- Verified: `npx tsc --noEmit` clean; `npm run lint` clean; `npm test` 457 passed /
+  44 skipped (87 files, +10 shell assertions); `npm run build` compiles. Live probe
+  of the rendered scale: `.page-title` = 30px/800/−0.02em at 1440 and 24px at 390;
+  `.page-title--hero` = 48px at 1440 and 36px at 390. The heading guard was proven
+  by negative control (guard disabled → "refuses a body that contains its own h1"
+  fails).
+- Note: an unconditional guard replaced a `NODE_ENV`-gated one — `architecture.test.ts`
+  confines `process.env` to the env modules, and a guard that only runs in one
+  environment is a guard that ships the defect from the other.

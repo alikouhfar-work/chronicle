@@ -156,14 +156,27 @@ change). `JetBrains Mono` is for episode codes, dates and counts only.
 | `text-base` | 16px | 1.5 | — | body, form inputs (prevents iOS zoom) |
 | `text-lg` | 18px | 1.56 | — | section lead |
 | `text-xl` | 20px | 1.4 | — | card titles |
-| `text-2xl` | 24px | 1.33 | −0.02em | page titles |
+| `text-2xl` | 24px | 1.33 | −0.02em | sub-sections |
 | `text-3xl` | 30px | 1.2 | −0.02em | profile and detail headings |
 | `text-4xl` | 36px | 1.11 | −0.02em | display lines |
 | `text-5xl` | 48px | 1 | −0.02em | the one hero on a Decide surface |
 
-`text-micro` is the **only** custom size — 11px exists because 9/10/11/13px were
-in use across 97 sites. Every other step is stock Tailwind, deliberately: there
-is no `type-display` role class to reach for.
+`text-micro` is the **only** custom *utility* size — 11px exists because
+9/10/11/13px were in use across 97 sites. Every other step is stock Tailwind.
+
+### Page rank
+
+Two tokens own the page title, and they are consumed only through `PageShell`:
+
+| Token | Size | At ≥640px | At ≥768px | Use |
+|---|---|---|---|---|
+| `text-page` | 24px | 30px | — | every route's `h1` |
+| `text-hero` | 36px | — | 48px | the dashboard only |
+
+Applied by the `.page-title` / `.page-title--hero` classes in `globals.css`,
+because a static `@theme` token cannot change at a breakpoint. Before these
+existed the app used **five** sizes for this one rank (48 / 30 / 24 / none), and
+`/library` had no `h1` at all.
 
 ### Named registers
 
