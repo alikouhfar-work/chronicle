@@ -5,8 +5,8 @@ import { IconNotes, IconSearch, IconSearchOff } from '@tabler/icons-react';
 import { auth } from '@/infra/auth/auth';
 import { NoteTimestamp } from '@/modules/notes/components/NoteTimestamp';
 import { listNotesForUser } from '@/modules/notes/services/listNotesForUser';
-import { NOTE_PAGE_SIZE } from '@/modules/notes/constants';
-import { BackButton } from '@/shared/ui/BackButton';
+import { NOTES_PAGE_COPY, NOTE_PAGE_SIZE } from '@/modules/notes/constants';
+import { PageShell } from '@/shared/ui/PageShell';
 import { EmptyState } from '@/shared/ui/EmptyState';
 
 export const dynamic = 'force-dynamic';
@@ -37,25 +37,18 @@ const NotesIndexPage = async ({ searchParams }: NotesIndexPageProps) => {
   const hasQuery = search.length > 0;
 
   return (
-    <article className="animate-fade-in space-y-8 font-sans">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <BackButton href="/" label="Back to dashboard" />
+    <PageShell
+      eyebrow={NOTES_PAGE_COPY.eyebrow}
+      title={NOTES_PAGE_COPY.title}
+      description={NOTES_PAGE_COPY.description}
+      back={{ href: '/', label: 'Back to dashboard' }}
+      actions={
         <span className="apple-badge border border-accent-line bg-accent-bright/10 text-micro text-accent-ink">
           {notes.length}
           {notes.length === NOTE_PAGE_SIZE ? '+' : ''} {notes.length === 1 ? 'note' : 'notes'}
         </span>
-      </div>
-
-      <header className="space-y-2">
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-ink">
-          <IconNotes size={22} className="text-accent-ink" aria-hidden />
-          Your notes
-        </h1>
-        <p className="text-sm text-ink-muted">
-          Private to you — ratings live on each title, and notes are never shared or shown to
-          anyone else.
-        </p>
-      </header>
+      }
+    >
 
       <form action="/notes" method="GET" role="search" className="relative flex items-center">
         <input
@@ -150,7 +143,7 @@ const NotesIndexPage = async ({ searchParams }: NotesIndexPageProps) => {
           Showing the {NOTE_PAGE_SIZE} most recent notes.
         </p>
       )}
-    </article>
+    </PageShell>
   );
 };
 

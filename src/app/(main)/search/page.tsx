@@ -1,6 +1,6 @@
 import {
+  SEARCH_PAGE_COPY,
   SearchForm,
-  SearchHeader,
   type SearchPageProps,
   SearchResultLoading,
 } from '@/modules/discovery/search';
@@ -9,11 +9,11 @@ import { getSearchPreview } from '@/modules/discovery/search/queries/getSearchPr
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';
 import { DEFAULT_OG_IMAGE_SIZE, defaultOgImageUrl } from '@/shared/lib/ogImage';
+import { PageShell } from '@/shared/ui/PageShell';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-const DEFAULT_DESCRIPTION =
-  'Search movies, TV shows, cast and crew — and the people you follow on Chronicle.';
+const DEFAULT_DESCRIPTION = SEARCH_PAGE_COPY.description;
 const DEFAULT_TITLE = 'Search movies and TV shows';
 
 export const generateMetadata = async ({
@@ -101,13 +101,17 @@ const SearchPage = async ({ searchParams }: SearchPageProps) => {
   const { query } = await searchParams;
 
   return (
-    <article className="animate-fade-in space-y-8 font-sans">
-      <SearchHeader />
+    <PageShell
+      width="wide"
+      eyebrow={SEARCH_PAGE_COPY.eyebrow}
+      title={SEARCH_PAGE_COPY.title}
+      description={SEARCH_PAGE_COPY.description}
+    >
       <SearchForm query={query} />
       <Suspense fallback={<SearchResultLoading />}>
         <SearchResults query={query ?? ''} />
       </Suspense>
-    </article>
+    </PageShell>
   );
 };
 

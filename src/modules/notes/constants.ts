@@ -6,3 +6,11 @@ export const NOTE_PAGE_SIZE = 50;
 
 /** The rating scale is 1-5 everywhere; the control and its tests share this. */
 export const RATING_STARS = [1, 2, 3, 4, 5] as const;
+
+/** Page header copy. Owned here so the route and its shell cannot disagree. */
+export const NOTES_PAGE_COPY = {
+  eyebrow: 'Private to you',
+  title: 'Your notes',
+  description:
+    'Ratings live on each title; notes are never shared or shown to anyone else.',
+} as const;

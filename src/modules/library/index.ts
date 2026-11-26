@@ -1,4 +1,4 @@
-export { LibraryHeader } from './components/LibraryHeader';
+export { LIBRARY_PAGE_COPY } from './constants';
 export { LibraryFilters } from './components/LibraryFilters';
 export { LibraryShows } from './components/shows/LibraryShows';
 export { LibraryMovies } from './components/movies/LibraryMovies';

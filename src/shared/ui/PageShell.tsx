@@ -52,11 +52,7 @@ export const PageShell = ({
         width === 'wide' ? 'w-full' : 'w-full max-w-4xl'
       }`}
     >
-      {back && (
-        <div className="-mb-2">
-          <BackButton href={back.href} label={back.label} />
-        </div>
-      )}
+      {back && <BackButton href={back.href} label={back.label} />}
 
       {hasHeader && (
         <header className="space-y-2">

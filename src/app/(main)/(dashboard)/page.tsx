@@ -1,4 +1,6 @@
+import { PageShell } from '@/shared/ui/PageShell';
 import { DashboardHeader } from '@/modules/dashboard/components/DashboardHeader';
+import { DASHBOARD_PAGE_COPY } from '@/modules/dashboard/constants';
 import {
   TrendingMovieList,
   TrendingShowList,
@@ -11,7 +13,13 @@ export const dynamic = 'force-dynamic';
 
 const DashboardPage = async () => {
   return (
-    <article className="animate-fade-in space-y-10 font-sans">
+    <PageShell
+      variant="hero"
+      width="wide"
+      eyebrow={DASHBOARD_PAGE_COPY.eyebrow}
+      title={DASHBOARD_PAGE_COPY.title}
+      description={DASHBOARD_PAGE_COPY.description}
+    >
       <DashboardHeader />
       <UpNextEpisodesSection />
 
@@ -26,7 +34,7 @@ const DashboardPage = async () => {
           <UpcomingMovieList />
         </div>
       </section>
-    </article>
+    </PageShell>
   );
 };
 

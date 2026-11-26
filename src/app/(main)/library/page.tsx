@@ -1,6 +1,7 @@
+import { PageShell } from '@/shared/ui/PageShell';
 import {
+  LIBRARY_PAGE_COPY,
   LibraryFilters,
-  LibraryHeader,
   LibraryMediaTypeSwitch,
   LibraryMovies,
   type LibraryPageProps,
@@ -15,8 +16,12 @@ const LibraryPage = async ({ searchParams }: LibraryPageProps) => {
   const showMovie = type === 'movie' && status !== 'dropped';
 
   return (
-    <article className="animate-fade-in space-y-8 font-sans">
-      <LibraryHeader />
+    <PageShell
+      width="wide"
+      eyebrow={LIBRARY_PAGE_COPY.eyebrow}
+      title={LIBRARY_PAGE_COPY.title}
+      description={LIBRARY_PAGE_COPY.description}
+    >
       <LibraryFilters />
       <LibraryMediaTypeSwitch activeType={showTv ? 'tv' : 'movie'} status={status} sort={sort} search={search} />
       {showTv && (
@@ -29,7 +34,7 @@ const LibraryPage = async ({ searchParams }: LibraryPageProps) => {
           <LibraryMovies sort={sort} status={status} search={search} />
         </Suspense>
       )}
-    </article>
+    </PageShell>
   );
 };
 

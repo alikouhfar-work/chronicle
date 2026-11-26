@@ -1351,3 +1351,36 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
 - Note: an unconditional guard replaced a `NODE_ENV`-gated one — `architecture.test.ts`
   confines `process.env` to the env modules, and a guard that only runs in one
   environment is a guard that ships the defect from the other.
+
+## 2026-11-26 — Phase 1: the five list pages render through PageShell
+- Change: `/`, `/library`, `/search`, `/notes` and `/person/[id]` now render
+  through `PageShell`. Their page titles moved out of module components and into
+  the shell; page copy moved to `constants.ts` per module
+  (`DASHBOARD_PAGE_COPY`, `LIBRARY_PAGE_COPY`, `SEARCH_PAGE_COPY`,
+  `NOTES_PAGE_COPY`), so a route and its shell cannot disagree.
+  - **`LibraryHeader.tsx` and `SearchHeader.tsx` deleted** — they existed only to
+    render a title and an eyebrow, both of which the shell now owns. Their module
+    exports went with them.
+  - **`DashboardHeader`** lost its `h2` and its gradient-clipped `"effortlessly."`
+    span; what remains is the identity band plus the watch-stats widget it fetches
+    for. The dashboard title is now the shell's `variant="hero"`.
+  - **`PersonDetailsHero`** lost its duplicate name heading and the department
+    badge (both moved to the shell's `eyebrow`/`title`); `PersonDetails` wraps in
+    the shell with `back` → Search.
+  - `/notes` keeps its note count as the shell's `actions` slot.
+- Fixed a self-inflicted defect: the shell rendered the back link inside a
+  `-mb-2` wrapper, which fought the shell's own `space-y` and produced a **-8px
+  gap** between the back link and the header on `/notes` and `/person`. Removed;
+  the stack now measures a flat 32px/24px on every page.
+- Decision recorded: `/notes` keeps "Back to dashboard" → `/`. Notes is only
+  reachable from the header nav, which sits on every page including the dashboard,
+  so `/` is the honest parent. Same for `/settings/profile` in Phase 3.
+- Migration: none.
+- Verified: `npx tsc --noEmit` clean; `npm run lint` clean; `npm test` 457 passed /
+  44 skipped; `npm run build` compiles. Live audit at 1440 and 390 against
+  `next start` — every one of the five reports exactly **one `h1`**, title 48px
+  (dashboard) / 30px (rest) at 1440 and 36/24 at 390, and **identical stack gaps**
+  of 32px at 1440 / 24px at 390. Back links now read "Back to Search" on the person
+  page instead of the old dashboard default. No horizontal overflow on any of the
+  five (dashboard's 752 "overflowing" nodes are an intentional horizontal rail; the
+  document itself is 1432 = 1432).

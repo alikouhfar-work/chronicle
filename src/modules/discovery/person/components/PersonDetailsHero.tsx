@@ -60,18 +60,6 @@ export const PersonDetailsHero = ({ person, combinedCreditsCount }: PersonDetail
       {/* Personal Details Information */}
       <div className="relative z-10 flex flex-1 flex-col justify-between space-y-5">
         <div className="space-y-4">
-          {/* Name and Department Tag */}
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-baseline gap-3">
-              <h2 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
-                {person.name}
-              </h2>
-              <span className="apple-badge border border-accent-line bg-accent-bright/20 text-xs font-semibold text-accent-ink">
-                {person.knownForDepartment}
-              </span>
-            </div>
-          </div>
-
           {/* Quick Meta Badges */}
           <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
             {formattedBirthInfo && (

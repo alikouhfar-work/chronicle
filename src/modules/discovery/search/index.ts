@@ -1,5 +1,5 @@
+export { SEARCH_PAGE_COPY } from './constants';
 export { SearchForm } from './components/SearchForm';
-export { SearchHeader } from './components/SearchHeader';
 export { UnifiedSearchResults } from './components/UnifiedSearchResults';
 export { SearchResultLoading } from './components/SearchResultLoading';
 
