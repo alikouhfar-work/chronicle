@@ -1066,7 +1066,7 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
   was pushed as one commit parented directly on the real `main`, never by pushing
   `demo` over it.
 
-## 2026-11-26 — Profile redesign: Inspect-surface public profile, `/u` → `/user`, settings rebuilt (commit 5e598d5)
+## 2026-11-26 — Profile redesign: Inspect-surface public profile, `/u` → `/user`, settings rebuilt (commit 588e815)
 - Change:
   - **Route renamed** `/u/[username]` → `/user/[username]` via `git mv`; `next.config.ts`
     gains a `redirects()` entry (`/u/:username` → `/user/:username`, permanent 308) so
