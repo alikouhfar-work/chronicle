@@ -1,12 +1,12 @@
 
 export const LibraryDetailsHeaderSkeleton = () => {
   return (
-    <section className="glass-panel relative flex flex-col gap-7 overflow-hidden rounded-card border border-line p-6 shadow-2xl md:flex-row md:p-8">
+    <section className="glass-panel relative flex flex-col gap-7 overflow-hidden rounded-card border border-line p-6 md:flex-row md:p-8">
       <div className="pointer-events-none absolute top-0 right-1/4 h-80 w-80 rounded-pill bg-accent-bright/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 left-10 h-72 w-72 rounded-pill bg-info-soft blur-3xl" />
 
       {/* Poster Skeleton */}
-      <div className="relative mx-auto flex aspect-2/3 w-full max-w-65 shrink-0 animate-pulse flex-col justify-between overflow-hidden rounded-card border border-line bg-surface-raised/90 p-4 shadow-2xl select-none sm:max-w-72 md:mx-0 md:w-56 md:max-w-none">
+      <div className="relative mx-auto flex aspect-2/3 w-full max-w-65 shrink-0 animate-pulse flex-col justify-between overflow-hidden rounded-card border border-line bg-surface-raised/90 p-4 shadow-panel select-none sm:max-w-72 md:mx-0 md:w-56 md:max-w-none">
         <div className="flex items-start justify-between gap-2">
           <div className="h-5 w-16 rounded-pill bg-surface-soft-hover" />
           <div className="h-5 w-12 rounded-pill bg-surface-soft-hover" />
@@ -53,7 +53,7 @@ export const LibraryDetailsHeaderSkeleton = () => {
         <div className="flex flex-col items-start justify-between gap-5 border-t border-line pt-4 sm:flex-row sm:items-end">
           <div className="space-y-2">
             <div className="h-3 w-24 animate-pulse rounded-xs bg-surface-strong" />
-            <div className="flex flex-wrap gap-1 rounded-[20px] md:rounded-pill border border-line bg-surface-raised/90 p-1">
+            <div className="flex flex-wrap gap-1 rounded-control md:rounded-pill border border-line bg-surface-raised/90 p-1">
               {[1, 2, 3, 4].map((idx) => (
                 <div key={idx} className="h-7 w-20 animate-pulse rounded-pill bg-surface-soft" />
               ))}

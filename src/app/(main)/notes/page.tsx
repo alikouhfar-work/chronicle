@@ -64,12 +64,12 @@ const NotesIndexPage = async ({ searchParams }: NotesIndexPageProps) => {
           defaultValue={search}
           aria-label="Search your notes"
           placeholder="Search your notes"
-          className="w-full rounded-pill border border-line-control bg-surface-soft px-5 py-3 pl-11 text-sm font-medium text-ink placeholder:text-ink-subtle shadow-lg transition-all hover:border-line-strong focus:border-accent-ink focus-visible:ring-2 focus:ring-accent/40 focus:outline-none"
+          className="w-full rounded-pill border border-line-control bg-surface-soft px-5 py-3 pl-11 text-sm font-medium text-ink placeholder:text-ink-subtle shadow-card transition-all hover:border-line-strong focus:border-accent-ink focus-visible:ring-2 focus:ring-accent/40 focus:outline-none"
         />
         <IconSearch aria-hidden className="absolute left-4 text-ink-muted" size={16} />
         <button
           type="submit"
-          className="apple-pill-btn absolute right-1.5 cursor-pointer bg-accent px-4 py-2 text-xs font-bold text-ink shadow-card shadow-accent/25 transition-all hover:bg-accent-strong"
+          className="apple-pill-btn absolute right-1.5 cursor-pointer bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-glow transition-all hover:bg-accent-strong"
         >
           Search
         </button>
@@ -112,7 +112,7 @@ const NotesIndexPage = async ({ searchParams }: NotesIndexPageProps) => {
           {notes.map((note) => (
             <li
               key={note.id}
-              className="glass-card space-y-2 rounded-card border border-line p-4 shadow-lg"
+              className="glass-card space-y-2 rounded-card border border-line p-4"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0 space-y-0.5">

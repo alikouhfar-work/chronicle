@@ -23,12 +23,12 @@ export const LibraryDetailsHeader = ({
 
   // overflow-visible so the actions-menu dropdown can extend past the panel
   return (
-    <div className="glass-panel relative flex flex-col gap-7 overflow-visible rounded-card border border-line p-6 shadow-2xl md:flex-row md:p-8">
+    <div className="glass-panel relative flex flex-col gap-7 overflow-visible rounded-card border border-line p-6 md:flex-row md:p-8">
       {/* Decorative ambient glows inside hero */}
       <div className="pointer-events-none absolute top-0 right-1/4 h-80 w-80 rounded-pill bg-accent-bright/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 left-10 h-72 w-72 rounded-pill bg-info-soft blur-3xl" />
 
-      <div className="group relative mx-auto aspect-2/3 w-full max-w-65 shrink-0 overflow-hidden rounded-card border border-line shadow-2xl select-none sm:max-w-72 md:mx-0 md:w-56 md:max-w-none">
+      <div className="group relative mx-auto aspect-2/3 w-full max-w-65 shrink-0 overflow-hidden rounded-card border border-line shadow-panel select-none sm:max-w-72 md:mx-0 md:w-56 md:max-w-none">
         <MediaPosterImage title={media.name} path={media.posterPath} alt={media.name} size="w500" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(139,92,246,0.15),transparent_50%)]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_35%,rgba(12,13,18,0.95)_100%)]" />
@@ -37,7 +37,7 @@ export const LibraryDetailsHeader = ({
 
         <div className="absolute inset-0 z-10 flex flex-col justify-between p-4">
           <div className="flex items-start justify-between gap-2">
-            <span className="apple-badge border border-line bg-black/60 text-micro text-ink-secondary backdrop-blur-md">
+            <span className="apple-badge border border-line bg-scrim text-micro text-ink-secondary backdrop-blur-md">
               {show ? (
                 <IconDeviceTv size={10} className="mr-1 text-accent-ink" />
               ) : (
@@ -45,7 +45,7 @@ export const LibraryDetailsHeader = ({
               )}
               <span>{show ? 'Series' : 'Movie'}</span>
             </span>
-            <span className="rounded-pill border border-line bg-black/60 px-2 py-0.5 text-micro font-bold text-ink-secondary backdrop-blur-md">
+            <span className="rounded-pill border border-line bg-scrim px-2 py-0.5 text-micro font-bold text-ink-secondary backdrop-blur-md">
               {show ? show.firstAirDate?.getFullYear() : movie?.releaseDate?.getFullYear()}
             </span>
           </div>

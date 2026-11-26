@@ -60,7 +60,7 @@ export const LibraryFilters = () => {
   }, [searchQuery, urlSearch, createQueryString]);
 
   return (
-    <div className="glass-card flex flex-col gap-4 rounded-card border border-line p-5 shadow-xl md:p-6">
+    <div className="glass-card flex flex-col gap-4 rounded-card border border-line p-5 md:p-6">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
         <div className="group relative flex-1">
           <input
@@ -101,7 +101,7 @@ export const LibraryFilters = () => {
               value={sortFilter}
               onChange={(e) => createQueryString('sort', e.target.value)}
               aria-label="Sort library"
-              className="cursor-pointer appearance-none rounded-pill border border-line bg-surface-soft px-3.5 py-2 pr-7 text-base font-medium text-ink-secondary transition-colors hover:border-line-strong focus-visible:ring-2 focus:ring-accent/40 focus:outline-none sm:text-xs"
+              className="cursor-pointer appearance-none rounded-pill border border-line-control bg-surface-soft px-3.5 py-2 pr-7 text-base font-medium text-ink-secondary transition-colors hover:border-ink-subtle focus-visible:ring-2 focus:ring-accent/40 focus:outline-none sm:text-xs"
             >
               <option value="recent" className="bg-surface-raised text-ink">
                 Recently Added
@@ -136,7 +136,7 @@ export const LibraryFilters = () => {
 
         <div className="flex flex-wrap items-center gap-1.5 self-start sm:self-auto">
           <span className="mr-1 text-xs font-medium text-ink-muted">Status:</span>
-          <div className="flex flex-wrap gap-1 rounded-[20px] border border-line bg-surface-raised/90 p-1 sm:rounded-pill">
+          <div className="flex flex-wrap gap-1 rounded-control border border-line bg-surface-raised/90 p-1 sm:rounded-pill">
             {statusFilters.map((status) => {
               const isSelected = optimisticStatus === status.id;
 
@@ -147,7 +147,7 @@ export const LibraryFilters = () => {
                   aria-pressed={isSelected}
                   className={`apple-pill-btn flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs transition-all duration-150 ${
                     isSelected
-                      ? 'bg-white font-bold text-canvas shadow-card'
+                      ? 'bg-selected font-bold text-on-selected shadow-card'
                       : 'text-ink-muted hover:bg-surface-soft hover:text-ink'
                   }`}
                 >

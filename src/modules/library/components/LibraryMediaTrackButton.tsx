@@ -32,7 +32,7 @@ export const LibraryMediaTrackButton = ({
         'hover:scale-[1.03] aria-busy:cursor-wait aria-busy:opacity-80',
         'flex cursor-pointer items-center justify-center gap-1 rounded-pill',
         !unstyled &&
-          'cursor-pointer rounded-pill border border-accent-line bg-accent px-3.5 py-1.5 text-xs font-bold text-ink shadow-card shadow-accent/20 hover:bg-accent-strong',
+          'cursor-pointer rounded-pill border border-accent-line bg-accent px-3.5 py-1.5 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong',
         className,
       )}
     >

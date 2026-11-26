@@ -133,7 +133,7 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
             className={`w-full rounded-control border bg-surface-raised/80 px-4 py-2.5 text-base text-ink placeholder:text-ink-subtle focus-visible:ring-2 focus:ring-accent/40 focus:outline-none ${
               mismatch
                 ? 'border-danger/30 focus:border-danger/30 focus-visible:ring-2 focus:ring-danger/30'
-                : 'border-line focus:border-accent-ink focus-visible:ring-2 focus:ring-accent/40'
+                : 'border-line-control focus:border-accent-ink focus-visible:ring-2 focus:ring-accent/40'
             }`}
           />
           {mismatch ? (
@@ -153,7 +153,7 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="apple-pill-btn w-full bg-accent px-5 py-2.5 text-sm text-ink shadow-lg shadow-accent/25 hover:bg-accent-strong disabled:cursor-wait disabled:opacity-60"
+          className="apple-pill-btn w-full bg-accent px-5 py-2.5 text-sm text-on-accent shadow-glow hover:bg-accent-strong disabled:cursor-wait disabled:opacity-60"
         >
           {pending ? (
             <IconLoader2 size={16} className="animate-spin" />

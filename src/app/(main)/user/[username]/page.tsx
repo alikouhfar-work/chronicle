@@ -10,6 +10,8 @@ import { getProfileLibrary } from '@/modules/user/services/getProfileLibrary';
 import { getProfileStats } from '@/modules/user/services/getProfileStats';
 import { VISIBILITY_FROM_DB } from '@/modules/user/lib/libraryVisibility';
 import { buildProfileStatCells } from '@/modules/user/lib/profileStats';
+import { getAppBaseUrl } from '@/shared/lib/appUrl';
+import { DEFAULT_OG_IMAGE_SIZE, defaultOgImageUrl } from '@/shared/lib/ogImage';
 import { ProfileIdentity } from '@/modules/user/components/ProfileIdentity';
 import { ProfileStatStrip } from '@/modules/user/components/ProfileStatStrip';
 import { ProfileLibraryTabs } from '@/modules/user/components/ProfileLibraryTabs';
@@ -28,9 +30,35 @@ export const generateMetadata = async ({ params }: ProfilePageProps): Promise<Me
   if (!profile) return { title: 'Profile not found' };
 
   const displayName = profile.name?.trim() || profile.username;
+  const baseUrl = await getAppBaseUrl();
+  const description = `${displayName} on Chronicle — their movies, series and watch progress.`;
+  const url = `${baseUrl}/user/${profile.username}`;
+  const ogImage = defaultOgImageUrl(baseUrl);
+
+  // No per-user portrait here on purpose: an avatar is an arbitrary remote image
+  // that may be missing or 404 by share time, and a card with a broken portrait
+  // is worse than the product card. The image is the default card, referenced
+  // explicitly because declaring `openGraph` stops the root file convention from
+  // injecting it.
   return {
+    metadataBase: new URL(baseUrl),
     title: displayName,
-    description: `${displayName} on Chronicle — their movies, series and watch progress.`,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'profile',
+      siteName: 'Chronicle',
+      title: displayName,
+      description,
+      url,
+      images: [{ url: ogImage, ...DEFAULT_OG_IMAGE_SIZE }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: displayName,
+      description,
+      images: [ogImage],
+    },
   };
 };
 

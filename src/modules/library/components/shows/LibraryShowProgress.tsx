@@ -47,7 +47,7 @@ export const LibraryShowProgress = ({
     ? COMPLETED_ENDED_HEADLINE
     : (statusHeadline ??
       (nextLabel ? `Next up · ${nextLabel}` : isEnded ? 'Sweet finale 🏁' : 'All caught up & cozy'));
-  const fill = isDropped ? 'bg-danger' : 'bg-secondary';
+  const fill = isDropped ? 'bg-danger' : 'bg-accent-strong';
 
   return (
     <div className="space-y-1 border-t border-line pt-1.5">

@@ -62,7 +62,7 @@ export const CommentImageGrid = ({ attachments }: CommentImageGridProps) => {
         <dialog
           open
           onClose={closeLightbox}
-          className="backdrop:bg-black/60"
+          className="backdrop:bg-scrim"
           style={{
             position: 'fixed',
             inset: 0,
@@ -83,7 +83,7 @@ export const CommentImageGrid = ({ attachments }: CommentImageGridProps) => {
               type="button"
               onClick={closeLightbox}
               aria-label="Close lightbox"
-              className="absolute top-4 right-4 rounded-pill bg-black/50 p-2 text-ink transition hover:bg-black/70"
+              className="absolute top-4 right-4 rounded-pill bg-scrim p-2 text-ink transition hover:bg-scrim-strong"
             >
               <IconX size={20} />
             </button>

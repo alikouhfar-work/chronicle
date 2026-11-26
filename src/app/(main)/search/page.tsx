@@ -8,12 +8,13 @@ import { SearchResults } from '@/app/(main)/search/_components/SearchResults';
 import { getSearchPreview } from '@/modules/discovery/search/queries/getSearchPreview';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';
+import { DEFAULT_OG_IMAGE_SIZE, defaultOgImageUrl } from '@/shared/lib/ogImage';
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 const DEFAULT_DESCRIPTION =
   'Search movies, TV shows, cast and crew — and the people you follow on Chronicle.';
-const FALLBACK_OG_IMAGE = '/icons/logo.png';
+const DEFAULT_TITLE = 'Search movies and TV shows';
 
 export const generateMetadata = async ({
   searchParams,
@@ -22,18 +23,30 @@ export const generateMetadata = async ({
   const trimmed = query?.trim() ?? '';
   const baseUrl = await getAppBaseUrl();
 
+  // The no-query branch points at the default card explicitly. Setting
+  // `openGraph` here means the root file convention no longer injects an image
+  // (a declared block replaces the inherited one rather than merging), so
+  // omitting `images` would ship this route with no preview picture at all.
   if (!trimmed) {
+    const ogImage = defaultOgImageUrl(baseUrl);
     return {
       metadataBase: new URL(baseUrl),
       title: 'Search',
       description: DEFAULT_DESCRIPTION,
+      alternates: { canonical: `${baseUrl}/search` },
       openGraph: {
         type: 'website',
         siteName: 'Chronicle',
-        title: 'Search movies and TV shows',
+        title: DEFAULT_TITLE,
         description: DEFAULT_DESCRIPTION,
         url: `${baseUrl}/search`,
-        images: [{ url: `${baseUrl}${FALLBACK_OG_IMAGE}`, width: 1024, height: 1024 }],
+        images: [{ url: ogImage, ...DEFAULT_OG_IMAGE_SIZE }],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: DEFAULT_TITLE,
+        description: DEFAULT_DESCRIPTION,
+        images: [ogImage],
       },
     };
   }
@@ -46,11 +59,21 @@ export const generateMetadata = async ({
   const shareUrl = `${baseUrl}/search?query=${encodeURIComponent(trimmed)}`;
   const title = preview ? preview.name : `${trimmed} — Search`;
   const description = preview?.overview ?? `Search results for ${trimmed} on Chronicle.`;
-  const isPoster = Boolean(posterUrl);
-  // Telegram needs an absolute, publicly reachable image. Fall back to the
-  // app logo when TMDB has no poster (or the lookup failed) so a preview is
-  // always available.
-  const ogImage = posterUrl ?? `${baseUrl}${FALLBACK_OG_IMAGE}`;
+  // When TMDB has no poster, set no image at all and let the root
+  // `opengraph-image` file convention supply the 1200×630 card. Pointing at
+  // `/icons/logo.png` here produced a square that every consumer letterboxes —
+  // and because an explicit `images` entry overrides the file convention, it
+  // would have shadowed the new card on exactly the routes that need it.
+  const ogImages = posterUrl
+    ? [
+        {
+          url: posterUrl,
+          width: 500,
+          height: 750,
+          alt: preview?.name ?? trimmed,
+        },
+      ]
+    : undefined;
 
   return {
     metadataBase: new URL(baseUrl),
@@ -63,20 +86,13 @@ export const generateMetadata = async ({
       title,
       description,
       url: shareUrl,
-      images: [
-        {
-          url: ogImage,
-          width: isPoster ? 500 : 1024,
-          height: isPoster ? 750 : 1024,
-          alt: preview?.name ?? trimmed,
-        },
-      ],
+      ...(ogImages ? { images: ogImages } : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [ogImage],
+      ...(posterUrl ? { images: [posterUrl] } : {}),
     },
   };
 };

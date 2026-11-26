@@ -22,7 +22,7 @@ export const NoteRow = ({
   onRequestConfirm,
 }: NoteRowProps) => (
   <li
-    className={`rounded-card border border-line bg-white/[0.02] p-3.5 ${
+    className={`rounded-card border border-line bg-surface-soft p-3.5 ${
       note.pending ? 'opacity-70' : ''
     }`}
   >

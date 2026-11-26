@@ -7,7 +7,7 @@ export const LibraryDetailsNavigationSkeleton = () => {
       </div>
       {/* Mobile actions menu trigger (sm:hidden on the live row) */}
       <div className="shrink-0 sm:hidden">
-        <div className="h-8 w-8 animate-pulse rounded-pill border border-line bg-white/[0.04]" />
+        <div className="h-8 w-8 animate-pulse rounded-pill border border-line bg-surface-soft" />
       </div>
     </div>
   );

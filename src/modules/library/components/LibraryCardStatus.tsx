@@ -8,7 +8,7 @@ export const LibraryCardStatus = ({ status }: LibraryCardStatusProps) => {
 
   return (
     <span
-      className={`apple-badge border bg-black/60 text-micro font-bold tracking-tight backdrop-blur-md ${statusConfig.colors}`}
+      className={`apple-badge border bg-scrim text-micro font-bold tracking-tight backdrop-blur-md ${statusConfig.colors}`}
     >
       {statusConfig.title}
     </span>

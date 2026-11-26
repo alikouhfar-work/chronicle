@@ -17,13 +17,13 @@ export const PersonDetailsHero = ({ person, combinedCreditsCount }: PersonDetail
   const genderLabel = getGenderLabel(person.gender);
 
   return (
-    <div className="glass-panel relative flex flex-col gap-8 overflow-hidden rounded-card border border-line p-6 shadow-2xl sm:p-8 md:flex-row">
+    <div className="glass-panel relative flex flex-col gap-8 overflow-hidden rounded-card border border-line p-6 sm:p-8 md:flex-row">
       {/* Ambient Radial Lights */}
       <div className="pointer-events-none absolute top-0 right-1/4 h-80 w-80 rounded-pill bg-accent-bright/10 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 left-10 h-72 w-72 rounded-pill bg-info-soft blur-3xl" />
 
       {/* Profile Image */}
-      <div className="group relative aspect-2/3 w-full shrink-0 overflow-hidden rounded-card border border-line bg-surface-sunken shadow-2xl select-none md:w-60">
+      <div className="group relative aspect-2/3 w-full shrink-0 overflow-hidden rounded-card border border-line bg-surface-sunken shadow-panel select-none md:w-60">
         {person.profilePath ? (
           <Image
             fill
@@ -34,7 +34,7 @@ export const PersonDetailsHero = ({ person, combinedCreditsCount }: PersonDetail
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center bg-linear-to-br from-surface-strong via-surface-raised to-accent/30 p-6 text-center">
-            <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-pill border border-accent-line bg-accent-bright/20 text-2xl font-bold text-accent-ink shadow-lg">
+            <div className="mb-3 flex h-20 w-20 items-center justify-center rounded-pill border border-accent-line bg-accent-bright/20 text-2xl font-bold text-accent-ink shadow-card">
               {person.name
                 .split(' ')
                 .map((w) => w[0])
@@ -49,7 +49,7 @@ export const PersonDetailsHero = ({ person, combinedCreditsCount }: PersonDetail
         <div className="from-canvas/90 pointer-events-none absolute inset-0 bg-linear-to-t via-transparent to-transparent" />
 
         {/* Quick overlay pill */}
-        <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-pill border border-line bg-black/60 px-3 py-1.5 text-micro font-medium text-ink-secondary backdrop-blur-md">
+        <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex items-center justify-between rounded-pill border border-line bg-scrim px-3 py-1.5 text-micro font-medium text-ink-secondary backdrop-blur-md">
           <span>{genderLabel}</span>
           {combinedCreditsCount > 0 && (
             <span className="font-semibold text-accent-ink">{combinedCreditsCount} Credits</span>

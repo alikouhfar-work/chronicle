@@ -56,7 +56,7 @@ export const LibraryDetailsSeasons = ({ show }: LibraryDetailsSeasonsProps) => {
                 aria-current={activeSeasonId === season.id}
                 className={`group/season relative flex items-center justify-between gap-2 rounded-card border px-4 py-3 text-left text-xs font-semibold whitespace-nowrap transition-all duration-150 not-disabled:cursor-pointer disabled:opacity-50 md:whitespace-normal ${
                   activeSeasonId === season.id
-                    ? 'border-white bg-white font-bold text-canvas shadow-lg'
+                    ? 'border-selected bg-selected font-bold text-on-selected shadow-card'
                     : 'glass-card text-ink-muted not-disabled:hover:border-line-strong not-disabled:hover:text-ink'
                 }`}
               >
@@ -75,10 +75,10 @@ export const LibraryDetailsSeasons = ({ show }: LibraryDetailsSeasonsProps) => {
                       ? 'border-accent-ink bg-accent-strong/5 font-bold text-accent-ink/70'
                       : isCompleted
                         ? activeSeasonId === season.id
-                          ? 'bg-black/20 text-canvas'
+                          ? 'bg-canvas/20 text-canvas'
                           : 'border border-accent-line bg-accent-bright/20 text-accent-ink'
                         : activeSeasonId === season.id
-                          ? 'bg-black/20 text-canvas'
+                          ? 'bg-canvas/20 text-canvas'
                           : 'bg-surface-soft text-ink-muted',
                   )}
                 >

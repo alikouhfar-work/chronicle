@@ -26,13 +26,13 @@ export const RewatchHistoryFooter = ({
         value={customDate}
         onChange={(event) => onCustomDateChange(event.target.value)}
         disabled={disabled}
-        className="min-w-0 flex-1 rounded-control border border-line bg-surface-soft px-3 py-2 text-xs text-ink focus-visible:ring-2 focus:ring-accent/40 focus:outline-none"
+        className="min-w-0 flex-1 rounded-control border border-line-control bg-surface-soft px-3 py-2 text-xs text-ink focus-visible:ring-2 focus:ring-accent/40 focus:outline-none"
       />
       <button
         type="button"
         onClick={onAdd}
         disabled={disabled || loading}
-        className="apple-pill-btn cursor-pointer bg-accent px-4 py-2 text-xs font-bold text-ink shadow-card shadow-accent/25 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
+        className="apple-pill-btn cursor-pointer bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
       >
         {adding ? 'Adding…' : 'Add Watch'}
       </button>

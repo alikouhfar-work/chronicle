@@ -85,7 +85,7 @@ export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: Logi
             type="button"
             disabled={busy}
             onClick={() => handleOAuth(provider.id)}
-            className="apple-pill-btn w-full border border-line bg-white/[0.04] px-5 py-2.5 text-sm text-ink hover:border-line-strong hover:bg-white/[0.07] disabled:cursor-wait disabled:opacity-60"
+            className="apple-pill-btn w-full border border-line bg-surface-soft px-5 py-2.5 text-sm text-ink hover:border-line-strong hover:bg-surface-soft-hover disabled:cursor-wait disabled:opacity-60"
           >
             {pending ? <IconLoader2 size={16} className="animate-spin" /> : <Icon size={16} />}
             Continue with {provider.name}
@@ -153,7 +153,7 @@ export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: Logi
             <button
               type="submit"
               disabled={busy || email.trim().length === 0 || password.length === 0}
-              className="apple-pill-btn w-full bg-accent px-5 py-2.5 text-sm text-ink shadow-lg shadow-accent/25 hover:bg-accent-strong disabled:cursor-wait disabled:opacity-60"
+              className="apple-pill-btn w-full bg-accent px-5 py-2.5 text-sm text-on-accent shadow-glow hover:bg-accent-strong disabled:cursor-wait disabled:opacity-60"
             >
               {pendingProvider === 'credentials' ? (
                 <IconLoader2 size={16} className="animate-spin" />

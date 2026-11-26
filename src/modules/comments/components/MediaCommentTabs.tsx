@@ -117,7 +117,7 @@ export const MediaCommentTabs = ({
               onClick={() => selectTab(tab)}
               className={`rounded-pill px-4 py-2 text-xs font-bold transition-colors motion-reduce:transition-none ${
                 isActive
-                  ? 'bg-accent text-ink shadow-lg shadow-accent/25'
+                  ? 'bg-accent text-on-accent shadow-glow'
                   : 'text-ink-muted hover:bg-surface-soft hover:text-ink'
               }`}
             >

@@ -57,7 +57,7 @@ export const NoteComposer = ({
           <button
             type="submit"
             disabled={!canSave}
-            className="apple-pill-btn cursor-pointer bg-accent px-4 py-2 text-xs font-bold text-ink shadow-card shadow-accent/25 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
+            className="apple-pill-btn cursor-pointer bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? (
               <IconLoader2 size={13} className="animate-spin motion-reduce:animate-none" />

@@ -41,7 +41,7 @@ export const LibraryMediaTypeSwitch = ({
               aria-current={isActive ? 'page' : undefined}
               className={`apple-pill-btn flex cursor-pointer items-center gap-2 px-5 py-2 text-xs font-semibold tracking-tight transition-all duration-150 ${
                 isActive
-                  ? 'bg-white font-bold text-canvas shadow-card'
+                  ? 'bg-selected font-bold text-on-selected shadow-card'
                   : 'text-ink-muted hover:bg-surface-soft hover:text-ink'
               }`}
             >

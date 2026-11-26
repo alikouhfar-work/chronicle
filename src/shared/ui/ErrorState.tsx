@@ -42,7 +42,7 @@ export const ErrorState = ({
           id="error-try-again-btn"
           type="button"
           onClick={onRetry}
-          className="apple-pill-btn cursor-pointer bg-accent px-5 py-2.5 text-sm font-bold text-on-accent shadow-lg shadow-accent/25 hover:bg-accent-bright"
+          className="apple-pill-btn cursor-pointer bg-accent px-5 py-2.5 text-sm font-bold text-on-accent shadow-glow hover:bg-accent-bright"
         >
           <IconRefresh size={16} />
           <span>Try again</span>

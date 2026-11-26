@@ -101,7 +101,7 @@ export const LibraryDetailsShareButton = ({
         'apple-pill-btn shrink-0 cursor-pointer border px-3.5 py-1.5 text-xs disabled:cursor-wait',
         state === 'copied'
           ? 'border-success/40 bg-success-soft font-semibold text-success'
-          : 'border-line bg-white/[0.04] font-semibold text-ink-secondary hover:border-line-strong hover:bg-white/[0.08] hover:text-ink',
+          : 'border-line bg-surface-soft font-semibold text-ink-secondary hover:border-line-strong hover:bg-surface-soft-hover hover:text-ink',
       )}
     >
       {state === 'sharing' ? (

@@ -26,6 +26,15 @@ const isPublicMediaPath = (pathname: string): boolean =>
 const isPublicPreviewPath = (pathname: string): boolean =>
   pathname === '/search' || pathname.startsWith('/search/');
 
+/**
+ * Social crawlers fetch `og:image` unauthenticated, so an auth-gated image URL
+ * produces a broken card. Every metadata image route Next generates lives at
+ * `/opengraph-image*` or `/twitter-image*` (with a hashed suffix in some builds),
+ * so the whole prefix stays readable — it is a generated bitmap, not user data.
+ */
+const isPublicMetadataImage = (pathname: string): boolean =>
+  pathname.startsWith('/opengraph-image') || pathname.startsWith('/twitter-image');
+
 const loginRedirect = (req: Parameters<Parameters<typeof auth>[0]>[0], pathname: string) => {
   const loginUrl = new URL('/login', req.url);
   loginUrl.searchParams.set('callbackUrl', pathname);
@@ -50,7 +59,9 @@ export default auth(async (req) => {
     const isRead = req.method === 'GET' || req.method === 'HEAD';
     if (
       isRead &&
-      (isPublicMediaPath(pathname) || (isPublicPreviewPath(pathname) && isPreviewCrawler(req)))
+      (isPublicMediaPath(pathname) ||
+        isPublicMetadataImage(pathname) ||
+        (isPublicPreviewPath(pathname) && isPreviewCrawler(req)))
     ) {
       return NextResponse.next();
     }

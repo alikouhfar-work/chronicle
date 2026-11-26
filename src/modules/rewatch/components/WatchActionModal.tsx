@@ -161,7 +161,7 @@ export const WatchActionModal = ({
         color: 'inherit',
         overflow: 'hidden',
       }}
-      className="backdrop:bg-black/20 backdrop:backdrop-blur-md"
+      className="backdrop:bg-scrim-soft backdrop:backdrop-blur-md"
     >
       <div
         className="flex h-full w-full items-center justify-center p-4"
@@ -172,7 +172,7 @@ export const WatchActionModal = ({
         <div
           role="document"
           aria-labelledby="watch-options-title"
-          className="glass-card animate-fade-in w-full max-w-sm space-y-5 rounded-card border-line bg-surface-sunken/90 p-6 shadow-2xl"
+          className="glass-card animate-fade-in w-full max-w-sm space-y-5 rounded-card border-line bg-surface-sunken/90 p-6"
         >
           <div className="space-y-1">
             <h3

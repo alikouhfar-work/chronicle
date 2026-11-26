@@ -233,7 +233,7 @@ export const RewatchHistoryModal = ({
         color: 'inherit',
         overflow: 'hidden',
       }}
-      className="backdrop:bg-black/20 backdrop:backdrop-blur-md"
+      className="backdrop:bg-scrim-soft backdrop:backdrop-blur-md"
     >
       <div
         className="flex h-full w-full items-center justify-center p-4"
@@ -241,7 +241,7 @@ export const RewatchHistoryModal = ({
           if (event.target === event.currentTarget && !isPending) dialogRef.current?.close();
         }}
       >
-        <div className="glass-card flex max-h-[90vh] w-full max-w-lg flex-col gap-5 overflow-hidden rounded-card border-line bg-surface-sunken/90 p-6 shadow-2xl">
+        <div className="glass-card flex max-h-[90vh] w-full max-w-lg flex-col gap-5 overflow-hidden rounded-card border-line bg-surface-sunken/90 p-6">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="flex items-center gap-2 text-base font-bold text-ink">
@@ -262,7 +262,7 @@ export const RewatchHistoryModal = ({
             </button>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-card border border-line bg-white/[0.02]">
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-card border border-line bg-surface-soft">
             <RewatchHistoryList
               loading={isLoading}
               entries={reversedHistory}

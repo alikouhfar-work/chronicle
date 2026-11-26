@@ -11,7 +11,7 @@ export const DashboardHeaderWatchStats = ({
     computeWatchStats(trackedShows, trackedMovies);
 
   return (
-    <div className="glass-card space-y-4 rounded-card border border-line p-6 shadow-2xl">
+    <div className="glass-card space-y-4 rounded-card border border-line p-6">
       <div className="flex items-center justify-between border-b border-line pb-3">
         <span className="flex items-center gap-2 text-xs font-semibold tracking-tight text-ink-secondary">
           <IconClock size={15} className="text-accent-ink" />
@@ -67,7 +67,7 @@ export const DashboardHeaderWatchStats = ({
         </div>
         <div className="h-2 w-full overflow-hidden rounded-pill bg-surface-strong/80">
           <div
-            className="h-full rounded-pill bg-linear-to-r from-accent-strong to-secondary shadow-sm transition-all duration-500"
+            className="h-full rounded-pill bg-linear-to-r from-accent-strong to-accent-bright shadow-card transition-all duration-500"
             style={{ width: `${completionRatePercent}%` }}
           />
         </div>

@@ -3,6 +3,7 @@ import { JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/goog
 import './globals.css';
 import type { ReactNode } from 'react';
 import { ServiceWorkerRegistration } from '@/shared/ui/ServiceWorkerRegistration';
+import { publicEnv } from '@/shared/lib/publicEnv';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   display: 'swap',
@@ -33,6 +34,24 @@ export const metadata: Metadata = {
   applicationName: 'Chronicle',
   description:
     'Your ultimate personal movie and TV show tracker. Track watched episodes, movies, and log statistics.',
+  // Without this, a relative `openGraph.images` path is a build error and a
+  // missing `og:image` falls back to `localhost` in the emitted tag. Set once
+  // here so every segment inherits a real origin.
+  metadataBase: new URL(publicEnv.appUrl),
+  openGraph: {
+    type: 'website',
+    siteName: 'Chronicle',
+    title: 'Chronicle',
+    description:
+      'Your ultimate personal movie and TV show tracker. Track watched episodes, movies, and log statistics.',
+    url: '/',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Chronicle',
+    description:
+      'Your ultimate personal movie and TV show tracker. Track watched episodes, movies, and log statistics.',
+  },
 };
 
 export const viewport: Viewport = {

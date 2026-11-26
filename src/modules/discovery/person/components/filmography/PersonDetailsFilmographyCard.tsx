@@ -12,7 +12,7 @@ export const PersonDetailsFilmographyCard = ({
   const year = releaseDate ? releaseDate.substring(0, 4) : '—';
 
   return (
-    <li className="group glass-card flex flex-col justify-between overflow-hidden rounded-card border border-line transition-all duration-300 hover:border-accent-line hover:shadow-xl hover:shadow-accent/20">
+    <li className="group glass-card flex flex-col justify-between overflow-hidden rounded-card border border-line transition-colors duration-300 hover:border-accent-line">
       <div className="relative aspect-2/3 w-full shrink-0 overflow-hidden border-b border-line bg-surface-sunken select-none">
         {combinedCredit.posterPath ? (
           <Image
@@ -36,19 +36,19 @@ export const PersonDetailsFilmographyCard = ({
         <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/80 via-transparent to-transparent" />
 
         <div className="absolute top-2 left-2 z-10 flex items-center gap-1">
-          <span className="apple-badge border border-line bg-black/60 text-micro text-ink-secondary backdrop-blur-md">
+          <span className="apple-badge border border-line bg-scrim text-micro text-ink-secondary backdrop-blur-md">
             {combinedCredit.mediaType === 'movie' ? 'Film' : 'Series'}
           </span>
         </div>
 
         <div className="absolute top-2 right-2 z-10 flex items-center gap-1">
-          <span className="rounded-pill border border-line bg-black/60 px-1.5 py-0.5 text-micro font-bold text-ink-secondary backdrop-blur-md">
+          <span className="rounded-pill border border-line bg-scrim px-1.5 py-0.5 text-micro font-bold text-ink-secondary backdrop-blur-md">
             {year}
           </span>
         </div>
 
         {combinedCredit.rating > 0 && (
-          <div className="absolute right-2 bottom-2 z-10 flex items-center gap-1 rounded-pill border border-line bg-black/70 px-2 py-0.5 text-micro font-bold text-rating backdrop-blur-md">
+          <div className="absolute right-2 bottom-2 z-10 flex items-center gap-1 rounded-pill border border-line bg-scrim-strong px-2 py-0.5 text-micro font-bold text-rating backdrop-blur-md">
             <IconStar size={10} className="fill-rating text-rating" />
             <span>{combinedCredit.rating.toFixed(1)}</span>
           </div>
@@ -85,7 +85,7 @@ export const PersonDetailsFilmographyCard = ({
               unstyled
               tmdbId={combinedCredit.id}
               mediaType={combinedCredit.mediaType}
-              className="w-full border border-line bg-surface-soft py-1.5 text-micro font-semibold text-ink-secondary shadow-sm transition-all hover:bg-accent-bright hover:text-ink"
+              className="w-full border border-line bg-surface-soft py-1.5 text-micro font-semibold text-ink-secondary shadow-card transition-all hover:bg-accent-bright hover:text-ink"
             />
           )}
         </div>

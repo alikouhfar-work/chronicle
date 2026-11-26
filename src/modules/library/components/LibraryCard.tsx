@@ -9,7 +9,7 @@ import { getShowLifecycle } from '@/modules/show/lib/showLifecycle';
 
 export const LibraryCard = ({ media, mediaType }: LibraryCardProps) => {
   return (
-    <li className="group glass-card glass-card-interactive relative aspect-2/3 w-full cursor-pointer overflow-hidden rounded-card border border-line shadow-xl transition-all duration-300 select-none hover:scale-[1.02] hover:border-line-strong hover:shadow-2xl">
+    <li className="group glass-card glass-card-interactive relative aspect-2/3 w-full cursor-pointer overflow-hidden rounded-card border border-line transition-colors duration-300 select-none hover:border-line-strong">
       <Link href={`/library/${mediaType}/${media.tmdbId}`}>
         <MediaPosterImage
           title={media.name}

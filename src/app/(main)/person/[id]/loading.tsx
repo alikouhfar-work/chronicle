@@ -11,12 +11,12 @@ const PersonDetailsPageLoading = () => {
       </div>
 
       {/* Hero Glass Panel */}
-      <div className="glass-panel relative flex flex-col gap-8 overflow-hidden rounded-card border border-line p-6 shadow-2xl sm:p-8 md:flex-row">
+      <div className="glass-panel relative flex flex-col gap-8 overflow-hidden rounded-card border border-line p-6 sm:p-8 md:flex-row">
         <div className="pointer-events-none absolute top-0 right-1/4 h-80 w-80 rounded-pill bg-accent-bright/10 blur-3xl" />
         <div className="pointer-events-none absolute bottom-0 left-10 h-72 w-72 rounded-pill bg-info-soft blur-3xl" />
 
         {/* Profile Image Skeleton */}
-        <div className="relative flex aspect-2/3 w-full shrink-0 animate-pulse flex-col justify-between overflow-hidden rounded-card border border-line bg-surface-raised/90 p-4 shadow-2xl md:w-60">
+        <div className="relative flex aspect-2/3 w-full shrink-0 animate-pulse flex-col justify-between overflow-hidden rounded-card border border-line bg-surface-raised/90 p-4 shadow-panel md:w-60">
           <div className="flex items-start justify-between gap-2">
             <div className="h-5 w-16 rounded-pill bg-surface-soft-hover" />
             <div className="h-5 w-12 rounded-pill bg-surface-soft-hover" />

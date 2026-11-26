@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import type { MediaType } from '@/shared/types/media';
 import { parseTmdbId } from '@/shared/lib/validate';
 import { getTitleDetails } from '@/modules/discovery/search/queries/getTitleDetails';
+import { getTmdbImageUrl } from '@/infra/tmdb/images';
+import { getAppBaseUrl } from '@/shared/lib/appUrl';
 import type { TitleDetailsPageProps } from '@/modules/discovery/search/types/titleDetails';
 import { TitleDetailsView } from '@/modules/discovery/search/components/TitleDetailsView';
 import { getMovieCredits } from '@/modules/movie/queries/getMovieCredits';
@@ -23,9 +25,44 @@ export const generateMetadata = async ({
   const details = await getTitleDetails(mediaType, id);
   if (!details) return {};
 
+  // This page IS reachable by crawlers (`isPublicPreviewPath` lets `/search/*`
+  // through for link previews), but it used to set only a title and description,
+  // so a shared search result unfurled with no image at all. Same no-session
+  // rule as the library page: TMDB details only, never a viewer-scoped query.
+  const baseUrl = await getAppBaseUrl();
+  const title = `${details.name} (${details.year})`;
+  const description = details.overview || `Details for ${details.name}.`;
+  const posterUrl =
+    getTmdbImageUrl(details.posterPath, 'poster', 'w500') ?? `${baseUrl}/icons/logo.png`;
+  const isPoster = Boolean(details.posterPath);
+  const url = `${baseUrl}/search/${mediaType}/${id}`;
+
   return {
-    title: `${details.name} (${details.year})`,
-    description: details.overview || `Details for ${details.name}.`,
+    metadataBase: new URL(baseUrl),
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: 'website',
+      siteName: 'Chronicle',
+      title,
+      description,
+      url,
+      images: [
+        {
+          url: posterUrl,
+          width: isPoster ? 500 : 1024,
+          height: isPoster ? 750 : 1024,
+          alt: details.name,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [posterUrl],
+    },
   };
 };
 

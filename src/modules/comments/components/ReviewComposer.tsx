@@ -109,7 +109,7 @@ export const ReviewComposer = ({
           <button
             type="submit"
             disabled={!canSubmit}
-            className="apple-pill-btn cursor-pointer bg-accent px-5 py-2.5 text-xs font-bold text-ink shadow-lg shadow-accent/25 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+            className="apple-pill-btn cursor-pointer bg-accent px-5 py-2.5 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
           >
             {submitting ? (
               <IconLoader2 size={15} className="animate-spin motion-reduce:animate-none" />
@@ -121,7 +121,7 @@ export const ReviewComposer = ({
         ) : (
           <Link
             href={signInHref}
-            className="apple-pill-btn bg-accent px-5 py-2.5 text-xs font-bold text-ink shadow-lg shadow-accent/25 hover:bg-accent-strong sm:text-sm"
+            className="apple-pill-btn bg-accent px-5 py-2.5 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong sm:text-sm"
           >
             <IconLock size={14} />
             Sign in to post

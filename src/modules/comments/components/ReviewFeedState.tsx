@@ -52,7 +52,7 @@ export const ReviewFeedState = ({
       {!viewerSignedIn && (
         <Link
           href={signInHref}
-          className="apple-pill-btn bg-accent px-4 py-2 text-xs font-bold text-ink shadow-card shadow-accent/25 hover:bg-accent-strong"
+          className="apple-pill-btn bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong"
         >
           Sign in to review
         </Link>

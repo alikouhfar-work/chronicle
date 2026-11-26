@@ -25,7 +25,7 @@ export const UpNextEpisodeCard = ({ episode }: UpNextEpisodeCardProps) => {
           <div className="line-clamp-2 text-micro leading-tight font-bold tracking-tight text-ink">
             {episode.showName}
           </div>
-          <div className="h-1 w-full overflow-hidden rounded-pill bg-black/40">
+          <div className="h-1 w-full overflow-hidden rounded-pill bg-surface-strong">
             <div className="h-full w-3/4 rounded-pill bg-accent-strong" />
           </div>
         </div>

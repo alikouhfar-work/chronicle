@@ -56,7 +56,7 @@ export const UpcomingMediaCard = <T extends MappedUpcomingEpisode | MappedUpcomi
               <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-black/10" />
 
               {isBatch && (
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-black/70 py-0.5 text-micro font-bold text-accent-ink backdrop-blur-sm">
+                <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-scrim-strong py-0.5 text-micro font-bold text-accent-ink backdrop-blur-sm">
                   <IconStack size={9} />×{episodes.length}
                 </div>
               )}
@@ -126,7 +126,7 @@ export const UpcomingMediaCard = <T extends MappedUpcomingEpisode | MappedUpcomi
                   {episodes.map((episode) => (
                     <li
                       key={episode.id}
-                      className="flex items-center gap-2.5 rounded-control border border-line bg-black/30 px-2.5 py-2 transition-colors hover:border-accent-line hover:bg-accent-bright/5"
+                      className="flex items-center gap-2.5 rounded-control border border-line bg-surface-soft px-2.5 py-2 transition-colors hover:border-accent-line hover:bg-accent-bright/5"
                     >
                       <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-xs border border-accent-line bg-accent-bright/15 text-micro font-extrabold text-accent-tint select-none">
                         {episode.episodeNumber}

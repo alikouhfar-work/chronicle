@@ -35,7 +35,7 @@ export const AppToast = ({ tone, title, message, action }: AppToastProps) => {
   return (
     <div
       className={clsx(
-        'animate-fade-in flex w-[calc(100vw-2rem)] max-w-sm items-center gap-3 rounded-card border bg-surface-sunken/95 p-4 font-sans shadow-2xl shadow-black/90 backdrop-blur-2xl',
+        'animate-fade-in flex w-[calc(100vw-2rem)] max-w-sm items-center gap-3 rounded-card border bg-surface-sunken/95 p-4 font-sans shadow-panel shadow-black/90 backdrop-blur-2xl',
         frame,
       )}
     >

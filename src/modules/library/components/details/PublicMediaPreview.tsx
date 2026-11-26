@@ -43,7 +43,7 @@ export const PublicMediaPreview = async ({ mediaType, id }: PublicMediaPreviewPr
         )}
         <Link
           href={`/search?query=${encodeURIComponent(details.name)}`}
-          className="inline-flex rounded-pill bg-accent px-4 py-2 text-xs font-semibold text-ink"
+          className="inline-flex rounded-pill bg-accent px-4 py-2 text-xs font-semibold text-on-accent"
         >
           Open in Chronicle
         </Link>

@@ -23,7 +23,7 @@ export const SearchResultCard = ({
   const detailsHref = `/search/${mediaType}/${id}`;
 
   return (
-    <li className="group glass-card glass-card-interactive flex h-full w-full flex-col overflow-hidden rounded-card border border-line shadow-xl transition-all duration-300">
+    <li className="group glass-card glass-card-interactive flex h-full w-full flex-col overflow-hidden rounded-card border border-line transition-all duration-300">
       <Link
         href={detailsHref}
         aria-label={`View details for ${name}`}
@@ -48,23 +48,23 @@ export const SearchResultCard = ({
         {/* Badges Overlay */}
         <div className="absolute top-2.5 left-2.5 z-10 flex max-w-[80%] flex-wrap items-center gap-1.5">
           {isMovie ? (
-            <span className="apple-badge border border-line bg-black/60 text-micro text-ink-secondary backdrop-blur-md">
+            <span className="apple-badge border border-line bg-scrim text-micro text-ink-secondary backdrop-blur-md">
               <IconMovie size={10} className="text-accent-ink" />
               <span>Movie</span>
             </span>
           ) : (
-            <span className="apple-badge border border-line bg-black/60 text-micro text-ink-secondary backdrop-blur-md">
+            <span className="apple-badge border border-line bg-scrim text-micro text-ink-secondary backdrop-blur-md">
               <IconDeviceTv size={10} className="text-accent-ink" />
               <span>Series</span>
             </span>
           )}
-          <span className="rounded-pill border border-line bg-black/60 px-2 py-0.5 text-micro font-semibold text-ink-secondary backdrop-blur-md">
+          <span className="rounded-pill border border-line bg-scrim px-2 py-0.5 text-micro font-semibold text-ink-secondary backdrop-blur-md">
             {year}
           </span>
         </div>
 
         {/* Rating Badge */}
-        <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 rounded-pill border border-line bg-black/60 px-2 py-0.5 text-micro font-bold text-rating backdrop-blur-md">
+        <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 rounded-pill border border-line bg-scrim px-2 py-0.5 text-micro font-bold text-rating backdrop-blur-md">
           <IconStar size={10} className="fill-rating text-rating" />
           <span>{rating ? rating.toFixed(1) : 'N/A'}</span>
         </div>

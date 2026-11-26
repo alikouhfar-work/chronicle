@@ -136,7 +136,7 @@ export const MentionComposerTextarea = ({
           id="mention-suggestions"
           role="listbox"
           aria-label="Mention suggestions"
-          className="absolute top-full left-0 z-30 mt-2 max-h-56 w-full max-w-sm overflow-y-auto rounded-card border border-line bg-surface-sunken/95 p-1.5 shadow-2xl backdrop-blur-xl"
+          className="absolute top-full left-0 z-30 mt-2 max-h-56 w-full max-w-sm overflow-y-auto rounded-card border border-line bg-surface-sunken/95 p-1.5 shadow-panel backdrop-blur-xl"
         >
           {activeMention.query.length < 2 ? (
             <p className="px-3 py-2 text-xs text-ink-muted">Type at least 2 characters to search.</p>

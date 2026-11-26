@@ -52,7 +52,7 @@ export const PersonalNotesPanel = ({
         <p className="text-sm text-ink-muted">Sign in to see your personal notes.</p>
         <Link
           href={signInHref}
-          className="apple-pill-btn bg-accent px-4 py-2 text-xs font-bold text-ink shadow-card shadow-accent/25 hover:bg-accent-strong"
+          className="apple-pill-btn bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong"
         >
           Sign In
         </Link>
@@ -141,7 +141,7 @@ export const PersonalNotesPanel = ({
                 setComposerOpen(true);
                 setEditingId(null);
               }}
-              className="apple-pill-btn cursor-pointer bg-accent px-3.5 py-2 text-xs font-bold text-ink shadow-card shadow-accent/25 hover:bg-accent-strong"
+              className="apple-pill-btn cursor-pointer bg-accent px-3.5 py-2 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong"
             >
               <IconPlus size={13} />
               Add note

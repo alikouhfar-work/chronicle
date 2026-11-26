@@ -18,7 +18,7 @@ export const SimilarMediaCarousel = ({ similarMedia }: SimilarMediaCarouselProps
         {similarMedia.map((similar) => (
           <li
             key={similar.id}
-            className="group/sim glass-card flex min-w-52.5 flex-col justify-between overflow-hidden rounded-card border border-line shadow-lg transition-all duration-200 hover:scale-[1.02]"
+            className="group/sim glass-card flex min-w-52.5 flex-col justify-between overflow-hidden rounded-card border border-line transition-all duration-200 hover:scale-[1.02]"
           >
             <div className="relative h-24 w-full shrink-0 overflow-hidden border-b border-line select-none">
               <MediaPosterImage
@@ -31,10 +31,10 @@ export const SimilarMediaCarousel = ({ similarMedia }: SimilarMediaCarouselProps
 
               <div className="absolute inset-0 z-10 flex flex-col justify-between p-2.5">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="apple-badge border border-line bg-black/60 text-micro text-ink-secondary backdrop-blur-md">
+                  <span className="apple-badge border border-line bg-scrim text-micro text-ink-secondary backdrop-blur-md">
                     {similar.mediaType === 'tv' ? 'Series' : 'Film'}
                   </span>
-                  <span className="rounded-pill border border-line bg-black/60 px-1.5 py-0.5 text-micro font-bold text-ink-secondary backdrop-blur-md">
+                  <span className="rounded-pill border border-line bg-scrim px-1.5 py-0.5 text-micro font-bold text-ink-secondary backdrop-blur-md">
                     {similar.releaseDate.substring(0, 4) ?? 'N/A'}
                   </span>
                 </div>

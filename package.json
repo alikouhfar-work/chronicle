@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "design:sheets": "node scripts/buildDesignSheets.mjs"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",

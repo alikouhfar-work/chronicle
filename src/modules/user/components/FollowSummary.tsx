@@ -10,6 +10,12 @@ import type { FollowSummaryProps } from '@/modules/user/types/followSummary';
  *
  * Two rows on one hairline-divided plate, not two nested cards inside a card —
  * the numbers are the content, so the box around them should be quiet.
+ *
+ * The link is the profile, not `#followers`. A cross-page fragment is applied
+ * before a `force-dynamic` route streams its content, so `/user/me#followers`
+ * landed at scroll position 0 with the list still 1500px below the fold: a
+ * fragment that did nothing but dirty the URL. Same-page anchors (the counts in
+ * `ProfileIdentity`) do work and stay.
  */
 export const FollowSummary = ({ username, counts }: FollowSummaryProps) => {
   return (
@@ -33,8 +39,8 @@ export const FollowSummary = ({ username, counts }: FollowSummaryProps) => {
         return username ? (
           <Link
             key={row.id}
-            href={`/user/${username}#${row.id}`}
-            aria-label={`${count} ${row.label.toLowerCase()} — open the list on your profile`}
+            href={`/user/${username}`}
+            aria-label={`${count} ${row.label.toLowerCase()} — open your profile`}
             className="flex min-h-14 items-center justify-between gap-3 rounded-card border border-line bg-surface px-3.5 py-2.5 transition-colors hover:border-line-control hover:bg-surface-raised"
           >
             {body}

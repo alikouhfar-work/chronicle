@@ -35,7 +35,7 @@ export const LibraryStatusChangeButton = ({
         'apple-pill-btn px-3.5 py-1.5 text-xs transition-all duration-150',
         !disabled && !isActive && 'cursor-pointer hover:text-ink-secondary',
         isActive
-          ? 'bg-white font-bold text-canvas shadow-card'
+          ? 'bg-selected font-bold text-on-selected shadow-card'
           : 'text-ink-muted hover:bg-surface-soft hover:text-ink',
       )}
     >

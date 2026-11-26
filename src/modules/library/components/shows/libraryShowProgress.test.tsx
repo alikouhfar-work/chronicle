@@ -24,7 +24,7 @@ describe('LibraryShowProgress', () => {
     expect(screen.getByText('75%')).toHaveClass('text-info');
     const segments = container.querySelectorAll('[role="progressbar"] > div');
     expect(segments).toHaveLength(2);
-    expect(segments[0]!.firstChild).toHaveClass('bg-secondary');
+    expect(segments[0]!.firstChild).toHaveClass('bg-accent-strong');
     expect(screen.getByRole('progressbar')).toHaveAttribute(
       'aria-label',
       'Next up · S2 E2, 75 percent, show is continuing',
@@ -42,7 +42,7 @@ describe('LibraryShowProgress', () => {
     expect(screen.getByText('Sweet finale 🏁')).toBeInTheDocument();
     expect(screen.getByText('100%')).toHaveClass('text-info');
     expect(container.querySelector('[role="progressbar"] > div')?.firstChild).toHaveClass(
-      'bg-secondary',
+      'bg-accent-strong',
     );
   });
 

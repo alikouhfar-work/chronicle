@@ -17,7 +17,7 @@ export const AuthShell = ({
         className={`animate-fade-in relative z-10 w-full ${width === 'md' ? 'max-w-md' : 'max-w-sm'}`}
       >
         <div className="mb-6 flex flex-col items-center text-center">
-          <div className="group mb-4 flex h-12 w-12 items-center justify-center overflow-hidden rounded-control border border-line bg-surface-raised p-1 shadow-lg shadow-black/40">
+          <div className="group mb-4 flex h-12 w-12 items-center justify-center overflow-hidden rounded-control border border-line bg-surface-raised p-1 shadow-card shadow-black/40">
             <Image width={44} height={44} alt="Chronicle Logo" src="/icons/logo.png" />
           </div>
           <div className="apple-badge mb-3 border border-accent-line bg-accent-bright/15 text-micro text-accent-ink">

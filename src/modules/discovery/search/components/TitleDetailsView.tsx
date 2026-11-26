@@ -27,11 +27,11 @@ export const TitleDetailsView = ({
     <article className="animate-fade-in space-y-6 font-sans">
       <BackButton href="/search" label="Back to search" />
 
-      <div className="glass-panel relative flex flex-col gap-7 overflow-hidden rounded-card border border-line p-6 shadow-2xl md:flex-row md:p-8">
+      <div className="glass-panel relative flex flex-col gap-7 overflow-hidden rounded-card border border-line p-6 md:flex-row md:p-8">
         <div className="pointer-events-none absolute top-0 right-1/4 h-80 w-80 rounded-pill bg-accent-bright/10 blur-3xl" />
         <div className="pointer-events-none absolute bottom-0 left-10 h-72 w-72 rounded-pill bg-info-soft blur-3xl" />
 
-        <div className="group relative aspect-2/3 w-full shrink-0 overflow-hidden rounded-card border border-line shadow-2xl select-none md:w-56">
+        <div className="group relative aspect-2/3 w-full shrink-0 overflow-hidden rounded-card border border-line shadow-panel select-none md:w-56">
           <MediaPosterImage
             title={details.name}
             path={details.posterPath}
@@ -42,7 +42,7 @@ export const TitleDetailsView = ({
 
           <div className="absolute inset-0 z-10 flex flex-col justify-between p-4">
             <div className="flex items-start justify-between gap-2">
-              <span className="apple-badge border border-line bg-black/60 text-micro text-ink-secondary backdrop-blur-md">
+              <span className="apple-badge border border-line bg-scrim text-micro text-ink-secondary backdrop-blur-md">
                 {isMovie ? (
                   <IconMovie size={10} className="mr-1 text-accent-ink" />
                 ) : (
@@ -51,7 +51,7 @@ export const TitleDetailsView = ({
                 <span>{isMovie ? 'Movie' : 'Series'}</span>
               </span>
               {details.rating !== null && (
-                <span className="flex items-center gap-1 rounded-pill border border-line bg-black/60 px-2 py-0.5 text-micro font-bold text-rating backdrop-blur-md">
+                <span className="flex items-center gap-1 rounded-pill border border-line bg-scrim px-2 py-0.5 text-micro font-bold text-rating backdrop-blur-md">
                   <IconStar size={10} className="fill-rating text-rating" />
                   <span>{details.rating.toFixed(1)}</span>
                 </span>

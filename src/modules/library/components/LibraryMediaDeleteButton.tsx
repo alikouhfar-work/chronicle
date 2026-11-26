@@ -83,7 +83,7 @@ export const LibraryMediaDeleteButton = ({
         aria-label="Remove from library"
         aria-haspopup="dialog"
         title="Remove from library"
-        className="cursor-pointer rounded-pill border border-line bg-black/60 p-2 text-ink-muted backdrop-blur-md transition-all duration-200 hover:bg-danger/90/30 hover:text-danger aria-busy:cursor-wait aria-busy:opacity-80"
+        className="cursor-pointer rounded-pill border border-line bg-scrim p-2 text-ink-muted backdrop-blur-md transition-all duration-200 hover:bg-danger/90/30 hover:text-danger aria-busy:cursor-wait aria-busy:opacity-80"
       />
 
       {confirmOpen &&
@@ -104,9 +104,9 @@ export const LibraryMediaDeleteButton = ({
               close();
             }}
           >
-            <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
+            <div className="absolute inset-0 bg-scrim-strong backdrop-blur-sm" />
             <div
-              className="glass-card relative w-full max-w-xs space-y-4 rounded-card border border-line p-5 shadow-2xl"
+              className="glass-card relative w-full max-w-xs space-y-4 rounded-card border border-line p-5"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="space-y-1">

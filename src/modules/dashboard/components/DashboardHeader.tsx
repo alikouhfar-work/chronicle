@@ -7,7 +7,7 @@ export const DashboardHeader = async () => {
   const [trackedShows, trackedMovies] = await Promise.all([getTrackedShows(), getTrackedMovies()]);
 
   return (
-    <section className="glass-panel relative overflow-hidden rounded-card border border-line p-6 shadow-2xl sm:p-8 md:p-10">
+    <section className="glass-panel relative overflow-hidden rounded-card border border-line p-6 sm:p-8 md:p-10">
       {/* Soft Ambient Colorful Radial Glows */}
       <div className="pointer-events-none absolute top-0 right-1/4 h-96 w-96 rounded-pill bg-accent-bright/10 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-10 left-10 h-80 w-80 rounded-pill bg-info-soft blur-3xl" />
@@ -23,7 +23,7 @@ export const DashboardHeader = async () => {
 
           <h2 className="text-3xl leading-[1.1] font-extrabold tracking-tight text-ink sm:text-4xl md:text-5xl">
             Track what you love, <br />
-            <span className="bg-gradient-to-r from-accent-strong via-accent-tint to-secondary bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-accent-strong via-accent-tint to-accent-bright bg-clip-text text-transparent">
               effortlessly.
             </span>
           </h2>

@@ -33,6 +33,18 @@
   --color-surface-soft-hover: rgb(255 255 255 / 0.12);
   --color-surface-strong: #2a2a33; /* media placeholders, progress tracks */
 
+  /* Selected control: the one place a control may invert to near-white.
+     A selected chip is a *state*, not a substrate — do not reuse it as one. */
+  --color-selected: #f4f4f5;
+  --color-on-selected: #0c0d12; /* 17.7:1 on selected */
+
+  /* Scrim: a darkening fill for anywhere the pixel behind is not a known
+     surface — poster artwork, backdrops, dialog backplates. Three steps replace
+     the six ad-hoc alphas (0.20/0.30/0.40/0.50/0.60/0.70) that were in use. */
+  --color-scrim-soft: rgb(0 0 0 / 0.22); /* dialog backdrops, the lightest wash */
+  --color-scrim: rgb(0 0 0 / 0.6); /* badges and icon buttons over a poster */
+  --color-scrim-strong: rgb(0 0 0 / 0.75); /* primary controls over artwork */
+
   /* ── Hairlines ────────────────────────────────────────────────────────────── */
   --color-line: rgb(255 255 255 / 0.1); /* decorative separation */
   --color-line-strong: rgb(255 255 255 / 0.18); /* hover / emphasis */
@@ -75,6 +87,25 @@
   --text-micro--line-height: 1.15;
   --text-micro--letter-spacing: 0.02em;
 
+  /* Line heights: Tailwind ships `leading-tight/snug/normal/relaxed/loose`;
+     these two name the only pair the product actually uses. */
+  --leading-heading: 1.1; /* display lines, one per screen */
+  --leading-body: 1.7; /* paragraphs that must be read */
+
+  /* Tracking: three named steps for the values Tailwind does not already own.
+     `tracking-tight` (-0.025em) stays Tailwind's; these add the display and
+     label registers the product actually uses. */
+  --tracking-display: -0.02em; /* headings 24px and up */
+  --tracking-compact: -0.01em; /* compact labels, pills */
+  --tracking-label: 0.08em; /* uppercase micro labels */
+
+  /* ── Spacing ──────────────────────────────────────────────────────────────── */
+  /* The base rhythm is Tailwind's 4px scale; these name the semantic gutters so
+     a page, a section and a card cannot drift to three different paddings. */
+  --spacing-gutter: 1.5rem; /* 24px — between sections on a page */
+  --spacing-stack: 0.75rem; /* 12px — between items in a list or stack */
+  --spacing-inset: 1.25rem; /* 20px — inside a card, one step off the 16px grid */
+
   /* ── Radii ────────────────────────────────────────────────────────────────── */
   --radius-xs: 0.5rem; /* 8px — inner tiles, inputs inside cards */
   --radius-control: 0.75rem; /* 12px — buttons, inputs, selects */
@@ -82,22 +113,27 @@
   --radius-pill: 9999px; /* badges, pills, avatars */
 
   /* ── Elevation ────────────────────────────────────────────────────────────── */
+  /* Three steps, one job each. A surface never carries two of them: `.glass-card`
+     and `.glass-panel` already include `card`/`panel`, so a `shadow-*` utility
+     next to them is dead weight (the unlayered class wins the cascade). */
   --shadow-card: 0 10px 30px -10px rgb(0 0 0 / 0.6), inset 0 1px 0 0 rgb(255 255 255 / 0.06);
   --shadow-panel: 0 20px 50px rgb(0 0 0 / 0.5), inset 0 1px 0 0 rgb(255 255 255 / 0.1);
   --shadow-popover: 0 24px 48px -12px rgb(0 0 0 / 0.75);
+
+  /* The accent is a light source, so a filled primary control casts a violet
+     glow rather than a neutral drop. One token replaces the
+     `shadow-lg shadow-accent/25` pair that 12 call sites retyped. */
+  --shadow-glow: 0 8px 24px -8px rgb(124 58 237 / 0.45);
+
+  /* Control heights. The 44px step is the touch floor; `sm` is mouse-only. */
+  --size-control-sm: 2rem; /* 32px — dense toolbars, icon buttons */
+  --size-control: 2.5rem; /* 40px — desktop buttons and inputs */
+  --size-control-lg: 2.75rem; /* 44px — the touch minimum, used on mobile */
 
   /* ── Motion ───────────────────────────────────────────────────────────────── */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-fast: 150ms;
   --duration-base: 250ms;
-
-  /* ── Deprecated aliases ───────────────────────────────────────────────────── */
-  /* Older modules still reference these; map, don't duplicate. Remove when the
-     last usage is migrated (tracked by the ratchet in src/design.test.ts). */
-  --color-primary: var(--color-accent);
-  --color-primary-dark: #6d28d9;
-  --color-secondary: #6366f1;
-  --color-secondary-dark: #4f46e5;
 }
 
 /* Keyboard focus is always visible; pointers keep the clean look. */
@@ -169,12 +205,14 @@
   line-height: 1;
 }
 
-/* Ambient Radial Lighting - Violet & Indigo */
+/* Ambient lighting: one hue, two stops. Mixed from the accent only — the
+   indigo `--color-secondary` that used to supply the second stop is not part
+   of the palette. */
 .ambient-glow {
   background: radial-gradient(
     circle at 50% 0%,
     color-mix(in srgb, var(--color-accent-bright) 12%, transparent) 0%,
-    color-mix(in srgb, var(--color-secondary) 6%, transparent) 40%,
+    color-mix(in srgb, var(--color-accent) 6%, transparent) 40%,
     transparent 70%
   );
 }

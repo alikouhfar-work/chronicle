@@ -35,7 +35,7 @@ export const RewatchHistoryRow = ({
             value={editValue}
             onChange={(event) => onEditValueChange(event.target.value)}
             aria-label="Watch date and time"
-            className="rounded-xs border border-line bg-black/30 px-2 py-1 text-xs text-ink"
+            className="rounded-xs border border-line-control bg-surface-sunken px-2 py-1 text-xs text-ink"
           />
         ) : (
           <p className="text-xs font-semibold text-ink-secondary">

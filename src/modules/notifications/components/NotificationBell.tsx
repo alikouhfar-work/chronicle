@@ -158,7 +158,7 @@ export const NotificationBell = () => {
         {unreadCount > 0 && (
           <span
             aria-live="polite"
-            className="absolute -top-1 -right-1 flex min-h-5 min-w-5 items-center justify-center rounded-pill border border-accent-line bg-accent px-1 text-micro font-bold text-ink shadow-card shadow-accent/20"
+            className="absolute -top-1 -right-1 flex min-h-5 min-w-5 items-center justify-center rounded-pill border border-accent-line bg-accent px-1 text-micro font-bold text-on-accent shadow-glow"
           >
             {formatUnreadBadge(unreadCount)}
           </span>
@@ -169,7 +169,7 @@ export const NotificationBell = () => {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="absolute top-full right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-line bg-surface-sunken/95 shadow-2xl backdrop-blur-xl sm:w-96"
+          className="absolute top-full right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-line bg-surface-sunken/95 shadow-panel backdrop-blur-xl sm:w-96"
         >
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <span className="text-xs font-bold tracking-tight text-ink uppercase">

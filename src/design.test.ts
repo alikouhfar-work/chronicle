@@ -3,7 +3,7 @@ import { join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Design-system guardrails (`docs/design-audit.md`).
+ * Design-system guardrails (`docs/design-system.md`).
  *
  * The palette and the type scale drifted because nothing stopped them: by the time
  * the audit ran there were 97 arbitrary font sizes (9/10/11/13px), five radius
@@ -18,6 +18,10 @@ import { describe, expect, it } from 'vitest';
  *   4. Radii come from the scale (xs / control / card / pill).
  *   5. Removing the focus ring requires a replacement: `focus:outline-none` must be
  *      paired with `focus-visible:` (or a `focus-within:` ring on the wrapper).
+ *   6. No raw `black`/`white` fills — `bg-scrim*` and `bg-selected` own those jobs.
+ *   7. Elevation comes from the scale (card / panel / popover / glow).
+ *   8. No deprecated `primary`/`secondary` aliases — they were removed.
+ *   9. A control boundary uses `border-line-control`, never a decorative hairline.
  */
 
 const SRC_ROOT = join(process.cwd(), 'src');
@@ -71,9 +75,14 @@ describe('design tokens', () => {
   it('keeps raw hex values out of components', () => {
     const offenders = componentFiles
       // themeColor / background_color are PWA manifest values read by the OS shell.
+      // ogPalette mirrors `@theme` for Satori, which cannot resolve `var(--…)`.
       .filter((file) => {
         const path = toRepoPath(file);
-        return path !== 'src/app/layout.tsx' && path !== 'src/app/manifest.ts';
+        return (
+          path !== 'src/app/layout.tsx' &&
+          path !== 'src/app/manifest.ts' &&
+          path !== 'src/shared/constants/ogPalette.ts'
+        );
       })
       .filter((file) => /#[0-9a-fA-F]{6}\b/.test(read(file)))
       .map(toRepoPath);
@@ -103,6 +112,75 @@ describe('design tokens', () => {
           line.includes('focus-visible:') || window.includes('focus-within:ring');
         return hasReplacement ? [] : [`${toRepoPath(file)}:${index + 1}`];
       });
+    });
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('uses the scrim and selected tokens instead of raw black/white fills', () => {
+    // `bg-white` and `bg-black/60` were 66 sites: they re-invented the selected
+    // state and the artwork scrim on every card. The raw keyword is now reserved
+    // for the two files the guardrail already exempts (PWA manifest values).
+    const pattern = /\b(?:bg|border|ring)-(?:black|white)(?:\/\d+|\[\d*\.?\d+\])?(?![\w-])/;
+    const offenders = componentFiles
+      .filter((file) => !POSTER_FALLBACK_ALLOWED.includes(toRepoPath(file)))
+      .filter((file) => pattern.test(read(file)))
+      .map(toRepoPath)
+      .sort();
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('takes elevation from the scale, never a Tailwind shadow step', () => {
+    // `shadow-2xl` was 29 sites and silently lost to `.glass-card`'s unlayered
+    // box-shadow on 23 of them — dead classes that made the scale look used.
+    const pattern = /\bshadow-(?:2xl|xl|lg|md|sm|inner)(?![\w-])/;
+    const offenders = componentFiles
+      .filter((file) => !POSTER_FALLBACK_ALLOWED.includes(toRepoPath(file)))
+      .filter((file) => pattern.test(read(file)))
+      .map(toRepoPath)
+      .sort();
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('does not reference the removed primary/secondary aliases', () => {
+    const pattern = /\b(?:bg|text|border|ring|from|via|to|fill|stroke|shadow)-(?:primary|secondary)(?:-dark)?(?![\w-])/;
+    const offenders = componentFiles
+      .filter((file) => pattern.test(read(file)))
+      .map(toRepoPath)
+      .sort();
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('keeps a control boundary on line-control, not a decorative hairline', () => {
+    // WCAG 1.4.11: the boundary of an input must clear 3:1. `line` is a 10%
+    // hairline (~1.1:1) and is for separation only. A form element styled with
+    // `border-line` is indistinguishable from a card and fails the check.
+    //
+    // The className trails the tag by several lines (value, onChange, …), so the
+    // slice runs from the tag to the *next* element rather than a fixed window.
+    // Two earlier versions passed while the control was broken; both were caught
+    // by the negative control below, which is why it exists.
+    const offenders = componentFiles.flatMap((file) => {
+      const source = read(file);
+      const tag = /<(?:input|select|textarea)\b/g;
+      const found: string[] = [];
+
+      for (const match of source.matchAll(tag)) {
+        const start = match.index ?? 0;
+        const nextElement = source.indexOf('<', start + 1);
+        const tagSource = source.slice(start, nextElement === -1 ? undefined : nextElement);
+        const usesHairline = /\bborder-line(?!-)/.test(tagSource);
+        const usesControl = /\bborder-line-control\b/.test(tagSource);
+        if (usesHairline && !usesControl) {
+          const line = source.slice(0, start).split('\n').length;
+          found.push(`${toRepoPath(file)}:${line}`);
+        }
+      }
+
+      return found;
     });
 
     expect(offenders).toEqual([]);

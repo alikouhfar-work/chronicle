@@ -13,10 +13,20 @@ describe('FollowSummary', () => {
 
     const links = screen.getAllByRole('link');
     expect(links).toHaveLength(2);
+    // No `#fragment`: a cross-page hash is applied before a force-dynamic route
+    // streams, so it landed at scroll 0 with the list still far below the fold.
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/user/demo#followers',
-      '/user/demo#following',
+      '/user/demo',
+      '/user/demo',
     ]);
+  });
+
+  it('never puts a fragment in the link', () => {
+    render(<FollowSummary username="demo" counts={{ followers: 3, following: 2 }} />);
+
+    for (const link of screen.getAllByRole('link')) {
+      expect(link.getAttribute('href')).not.toContain('#');
+    }
   });
 
   it('renders plain rows while the account has no handle to link to', () => {

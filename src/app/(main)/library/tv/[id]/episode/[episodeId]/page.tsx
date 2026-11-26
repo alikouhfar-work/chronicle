@@ -15,6 +15,7 @@ import { toInitialCommentPage } from '@/modules/comments/lib/toInitialCommentPag
 import { DEFAULT_COMMENT_LIMIT } from '@/modules/comments/constants';
 import { listNotes } from '@/modules/notes/services/listNotes';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
+import { getAppBaseUrl } from '@/shared/lib/appUrl';
 import { formatMinutes } from '@/shared/lib/formatMinutes';
 import { BackButton } from '@/shared/ui/BackButton';
 
@@ -27,9 +28,47 @@ export const generateMetadata = async ({ params }: EpisodePageProps): Promise<Me
     const { id, episodeId } = await params;
     const details = await getEpisodeDetails(id, episodeId);
     if (!details) return {};
+
+    // Crawlers arrive unauthenticated, so this must not depend on the viewer's
+    // session — same rule as the library title page. Before this, an episode
+    // page was publicly readable but shipped no `og:` tag at all, so every
+    // shared episode link unfurled as a bare URL.
+    const baseUrl = await getAppBaseUrl();
+    const name = `${details.episode.name} · ${details.show.name}`;
+    const description =
+      details.episode.overview ||
+      `${details.show.name} — episode discussion, reviews and notes on Chronicle.`;
+    const posterUrl =
+      getTmdbImageUrl(details.show.posterPath, 'poster', 'w500') ?? `${baseUrl}/icons/logo.png`;
+    const isPoster = Boolean(details.show.posterPath);
+    const url = `${baseUrl}/library/tv/${id}/episode/${episodeId}`;
+
     return {
-      title: `${details.episode.name} · ${details.show.name}`,
-      description: details.episode.overview || `Episode discussion for ${details.show.name}.`,
+      metadataBase: new URL(baseUrl),
+      title: name,
+      description,
+      alternates: { canonical: url },
+      openGraph: {
+        type: 'website',
+        siteName: 'Chronicle',
+        title: name,
+        description,
+        url,
+        images: [
+          {
+            url: posterUrl,
+            width: isPoster ? 500 : 1024,
+            height: isPoster ? 750 : 1024,
+            alt: name,
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: name,
+        description,
+        images: [posterUrl],
+      },
     };
   } catch {
     return {};
@@ -82,7 +121,7 @@ const EpisodePage = async ({ params }: EpisodePageProps) => {
               alt={show.name}
               width={120}
               height={180}
-              className="hidden shrink-0 rounded-card border border-line object-cover shadow-2xl sm:block"
+              className="hidden shrink-0 rounded-card border border-line object-cover shadow-panel sm:block"
             />
           )}
 
