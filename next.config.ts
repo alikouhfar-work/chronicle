@@ -20,6 +20,20 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/(.*)', headers: buildSecurityHeaders() }];
   },
+  /**
+   * The public profile moved from `/u/<handle>` to `/user/<handle>`. Old links
+   * (shared reviews, mentions, bookmarks) keep working through a permanent
+   * redirect, hash fragment preserved by the browser.
+   */
+  async redirects() {
+    return [
+      {
+        source: '/u/:username',
+        destination: '/user/:username',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

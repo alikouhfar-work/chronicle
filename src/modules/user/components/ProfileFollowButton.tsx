@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { IconUserMinus, IconUserPlus } from '@tabler/icons-react';
+import { IconUserCheck, IconUserMinus, IconUserPlus } from '@tabler/icons-react';
 import { toggleFollow } from '@/modules/user/actions/toggleFollow';
 import type { ProfileFollowButtonProps } from '@/modules/user/types/profileFollowButton';
 import { toastError } from '@/shared/lib/toast';
@@ -11,16 +11,18 @@ import { toastError } from '@/shared/lib/toast';
  * One follow control. The button reflects the result the server returned rather
  * than the click that was made, so a double tap or a failed request can never
  * leave the label disagreeing with the edge that exists.
+ *
+ * The follower count deliberately does not live in here: the identity line above
+ * renders it, and the `router.refresh()` that follows a successful toggle
+ * re-renders that number from the server. Two copies of one count drift.
  */
 export const ProfileFollowButton = ({
   targetUserId,
   username,
   initialFollowing,
-  initialFollowers,
 }: ProfileFollowButtonProps) => {
   const router = useRouter();
   const [following, setFollowing] = useState(initialFollowing);
-  const [followers, setFollowers] = useState(initialFollowers);
   const [pending, startTransition] = useTransition();
 
   const toggle = () => {
@@ -33,7 +35,6 @@ export const ProfileFollowButton = ({
       }
 
       setFollowing(result.following);
-      if (typeof result.followers === 'number') setFollowers(result.followers);
       // A followers-only library unlocks on this same page, so the server
       // branch has to re-render: the button's own state is not the access gate.
       router.refresh();
@@ -47,15 +48,24 @@ export const ProfileFollowButton = ({
       disabled={pending}
       aria-busy={pending}
       aria-pressed={following}
-      className={`apple-pill-btn cursor-pointer px-4 py-2 text-xs font-bold disabled:cursor-wait disabled:opacity-60 ${
+      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control px-5 text-xs font-bold transition-colors disabled:cursor-wait disabled:opacity-60 ${
         following
-          ? 'border border-line bg-surface-soft text-ink-secondary hover:border-danger/30 hover:bg-danger-soft hover:text-danger'
-          : 'bg-accent text-on-accent shadow-card shadow-accent/25 hover:bg-accent-bright'
+          ? 'border border-line-control bg-transparent text-ink-secondary hover:border-danger/40 hover:bg-danger-soft hover:text-danger'
+          : 'bg-accent text-on-accent hover:bg-accent-bright'
       }`}
     >
-      {following ? <IconUserMinus size={14} /> : <IconUserPlus size={14} />}
+      {following ? (
+        <IconUserCheck size={14} aria-hidden />
+      ) : (
+        <IconUserPlus size={14} aria-hidden />
+      )}
       {following ? 'Following' : 'Follow'}
-      <span className="text-micro font-semibold opacity-70">{followers}</span>
+      {following && (
+        <span className="hidden items-center gap-1 border-l border-line pl-2 text-micro font-medium opacity-70 sm:inline-flex">
+          <IconUserMinus size={10} aria-hidden />
+          Unfollow
+        </span>
+      )}
     </button>
   );
 };

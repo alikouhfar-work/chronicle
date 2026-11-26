@@ -1065,3 +1065,68 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
   71 commits behind `demo` and receives changes only via PR merges, so the config
   was pushed as one commit parented directly on the real `main`, never by pushing
   `demo` over it.
+
+## 2026-11-26 — Profile redesign: Inspect-surface public profile, `/u` → `/user`, settings rebuilt (commit 5e598d5)
+- Change:
+  - **Route renamed** `/u/[username]` → `/user/[username]` via `git mv`; `next.config.ts`
+    gains a `redirects()` entry (`/u/:username` → `/user/:username`, permanent 308) so
+    shared reviews, mentions and bookmarks keep resolving. Every internal link updated:
+    `FollowList`, `FollowSummary`, `SearchUserCard`, `ProfileSettingsHeader`.
+  - **`ProfileCard` replaced by `ProfileIdentity`** (`user/components/ProfileIdentity.tsx`);
+    `types/profileCard.ts` deleted, `LibraryAccess` moved to its own
+    `types/libraryAccess.ts`. The identity block is no longer a card: portrait,
+    display name, `@handle · Joined Nov 2026 · Library shared`, and the two follower
+    counts as **anchors** into `#followers`/`#following` (previously inert text).
+  - **New `ProfileStatStrip`** — four hairline-divided cells (Films / Series /
+    Episodes / Watched) fed by `user/services/getProfileStats.ts`, a new aggregate
+    service (`groupBy` on both tracking tables, `aggregate` for episode and
+    completed-film runtimes, `aggregate._avg` for film ratings). Pure formatting in
+    `user/lib/profileStats.ts` (`buildProfileStatCells`), rows in `PROFILE_STAT_ROWS`.
+    Watched time follows the project rule: episode runtimes + completed-film runtimes,
+    never rewatch counts.
+  - **Shelf rebuilt**: `ProfileLibraryCard` moved the caption *below* the poster
+    (titles were unreadable over bright artwork), dropped `glass-card`/`shadow-xl`/
+    hover-lift, and gave the progress rail a scrim to a fixed dark. `ProfileLibraryTabs`
+    is now an underline tab row plus a native `ProfileLibrarySortSelect`
+    (Recently added / Highest rated / Title A–Z) over the new pure
+    `user/lib/sortProfileLibrary.ts`. Active tab was a white pill — the brightest
+    object on the page — and is now an accent underline.
+  - **`FollowList`** renders one hairline-divided panel instead of N individual
+    glass cards; rows are 56px, so the graph reads as a list.
+  - **Settings page rebuilt** around `ProfileSettingsHeader` + four
+    `ProfileSettingsSection` bands (handle, visibility, graph, session) divided by
+    hairlines instead of four stacked glass cards. Visibility now has a `variant`
+    prop (`cards` on settings, `segmented` on the owner's own profile) so one write
+    path serves both surfaces. `getProfileSummary` now returns the mapped app
+    visibility value, so the page needs no `VISIBILITY_FROM_DB` lookup.
+  - **Both `loading.tsx` files rewritten** to the new box models (ledger strip, tab
+    row, 10 poster placeholders; settings sections), and the stale
+    `settings/profile/loading.tsx` glass-card skeleton removed.
+  - Touch targets: every interactive element on both pages is now ≥44px tall at 390
+    (follow/following anchors, edit, visibility segments, sort select, save handle,
+    sign out, view-public-profile). Only the shared `BackButton` remains 32px — it is
+    rendered by six unmigrated routes, so restyling it here was out of scope.
+  - `ProfileFollowButton` no longer owns a follower count (the identity line renders
+    the one count from the server after `router.refresh()`); the follow state now
+    shows an explicit "Unfollow" affordance instead of relying on hover.
+- Migration: none.
+- Verified: `npx tsc --noEmit` clean; `npm run lint` clean; `npm test` 416 passed / 44
+  skipped (83 files, includes the architecture and design guardrails; 3 new suites:
+  `sortProfileLibrary.test.ts`, `profileStats.test.ts`, `formatJoinedLabel.test.ts`);
+  `npm run build` exits 0 with `✓ Compiled successfully` and `/user/[username]` in the
+  route table. Live (demo account, dev server on :3000): `/user/demo` renders the
+  strip 7/6/63/1d 17h 9m matching `psql` counts; tab switch, all three sorts and the
+  `#followers` anchor work; `/u/demo` 308-redirects to `/user/demo`; the
+  followers-only/private refusal renders no strip and no cards (checked by flipping
+  `alikouhfarwork` to `followers` then `private` in the dev DB, then restoring it to
+  `public`); geometry clean at 390 and 1440 (`scrollWidth === clientWidth`, no element
+  escaping the article box). PNG exports (2×) at
+  `/Users/alikouhfar/Desktop/chronicle-profile-redesign/`.
+- Notes: the stat strip is gated on library access — the counts describe the shelf, so
+  publishing them on a refused shelf would leak what the gate protects (found by
+  seeding a `followers` library and looking at the rendered page, not by reading the
+  code). The remaining `bg-linear-to-br from-zinc-*/via-zinc-900` hits on the page are
+  `MediaPosterImage`'s poster placeholders, which the design guardrail explicitly
+  allows. `theme-marquee`/`themes.css` does **not** exist in the tree despite the
+  scoped-theming reference describing it; the redesign stays on the shipped violet
+  token set as requested, so no theme layer was added.

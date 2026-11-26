@@ -4,11 +4,7 @@ import { useActionState, useState } from 'react';
 import { IconAlertCircle, IconCheck, IconLoader2 } from '@tabler/icons-react';
 import { updateUsername } from '@/modules/user/actions/updateUsername';
 import type { UsernameState } from '@/modules/user/types';
-import {
-  isValidUsername,
-  USERNAME_MAX_LENGTH,
-  USERNAME_MIN_LENGTH,
-} from '@/shared/lib/username';
+import { isValidUsername, USERNAME_MAX_LENGTH } from '@/shared/lib/username';
 
 import type { UsernameFormProps } from '@/modules/user/types/usernameForm';
 
@@ -49,12 +45,12 @@ export const UsernameForm = ({ initialUsername }: UsernameFormProps) => {
             placeholder="your_handle"
             aria-invalid={state.error ? true : undefined}
             aria-describedby="username-hint"
-            className="w-full bg-transparent px-2 py-2.5 pr-3.5 text-base text-ink placeholder:text-ink-subtle focus:outline-none sm:text-sm"
+            className="min-h-11 w-full bg-transparent px-2 py-2.5 pr-3.5 text-base text-ink placeholder:text-ink-subtle focus:outline-none sm:text-sm"
           />
         </div>
         <p id="username-hint" className="mt-1.5 text-xs text-ink-muted">
-          {USERNAME_MIN_LENGTH}–{USERNAME_MAX_LENGTH} characters: lowercase letters, numbers, and
-          underscores. People can mention you with @{trimmed || 'handle'}.
+          People can mention you with{' '}
+          <span className="font-semibold text-ink-secondary">@{trimmed || 'handle'}</span>.
         </p>
       </div>
 
@@ -81,7 +77,7 @@ export const UsernameForm = ({ initialUsername }: UsernameFormProps) => {
       <button
         type="submit"
         disabled={!isValid || isPending}
-        className="apple-pill-btn inline-flex items-center gap-2 bg-accent px-5 py-2.5 text-sm text-ink shadow-lg shadow-accent/25 hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-11 items-center gap-2 rounded-control bg-accent px-5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-bright disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isPending ? (
           <IconLoader2 size={16} className="animate-spin" />

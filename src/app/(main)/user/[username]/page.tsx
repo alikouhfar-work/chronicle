@@ -7,14 +7,17 @@ import { getFollowState } from '@/modules/user/services/getFollowState';
 import { getFollowList } from '@/modules/user/services/getFollowList';
 import { canViewLibrary } from '@/modules/user/services/canViewLibrary';
 import { getProfileLibrary } from '@/modules/user/services/getProfileLibrary';
+import { getProfileStats } from '@/modules/user/services/getProfileStats';
 import { VISIBILITY_FROM_DB } from '@/modules/user/lib/libraryVisibility';
-import { ProfileCard } from '@/modules/user/components/ProfileCard';
+import { buildProfileStatCells } from '@/modules/user/lib/profileStats';
+import { ProfileIdentity } from '@/modules/user/components/ProfileIdentity';
+import { ProfileStatStrip } from '@/modules/user/components/ProfileStatStrip';
 import { ProfileLibraryTabs } from '@/modules/user/components/ProfileLibraryTabs';
 import { FollowList } from '@/modules/user/components/FollowList';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { BackButton } from '@/shared/ui/BackButton';
 import type { ProfilePageProps } from '@/modules/user/types/profilePage';
-import type { LibraryAccess } from '@/modules/user/types/profileCard';
+import type { LibraryAccess } from '@/modules/user/types/libraryAccess';
 import { PROFILE_DENIED_COPY } from '@/modules/user/constants';
 
 export const dynamic = 'force-dynamic';
@@ -42,12 +45,15 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
   const visibility = VISIBILITY_FROM_DB[profile.libraryVisibility];
 
   // The graph is public information on a profile: whoever can see the account
-  // can see who follows it and who it follows.
-  const [followState, permitted, followers, following] = await Promise.all([
+  // can see who follows it and who it follows. The stats are aggregated from
+  // the same library the shelf shows, so a refused shelf refuses them too —
+  // otherwise the counts would disclose what the gate is protecting.
+  const [followState, permitted, followers, following, stats] = await Promise.all([
     getFollowState(profile.id, viewerId),
     canViewLibrary(profile.id, profile.libraryVisibility, viewerId),
     getFollowList(profile.id, 'followers', viewerId),
     getFollowList(profile.id, 'following', viewerId),
+    getProfileStats(profile.id),
   ]);
 
   const libraryAccess: LibraryAccess = permitted
@@ -58,45 +64,51 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
 
   const library = permitted ? await getProfileLibrary(profile.id) : null;
   const total = library ? library.movies.length + library.shows.length : 0;
+  const displayName = profile.name?.trim() || profile.username;
 
   return (
-    <article className="animate-fade-in space-y-6 font-sans">
+    <article className="animate-fade-in space-y-8 font-sans">
       <BackButton href="/" label="Back to dashboard" />
 
-      <ProfileCard
+      <ProfileIdentity
         profile={{ ...profile, libraryVisibility: visibility }}
         followState={followState}
         isOwner={isOwner}
         libraryAccess={libraryAccess}
       />
 
-      {libraryAccess === 'granted' && library ? (
-        <section className="space-y-4" aria-label={`${profile.username}'s library`}>
-          <div className="flex items-baseline justify-between gap-3 border-b border-line pb-3">
-            <h2 className="text-sm font-bold text-ink">
-              {isOwner ? 'Your library' : 'Shared library'}
-            </h2>
-            <span className="text-xs text-ink-muted">
+      {libraryAccess === 'granted' && <ProfileStatStrip cells={buildProfileStatCells(stats)} />}
+
+      <section className="space-y-5" aria-labelledby="profile-shelf-heading">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <h2 id="profile-shelf-heading" className="text-base font-bold text-ink">
+            {isOwner ? 'Your shelf' : `${displayName}'s shelf`}
+          </h2>
+          {libraryAccess === 'granted' && (
+            <span className="text-xs text-ink-muted tabular-nums">
               {total} {total === 1 ? 'title' : 'titles'}
             </span>
-          </div>
-          <ProfileLibraryTabs movies={library.movies} shows={library.shows} />
-        </section>
-      ) : (
-        <EmptyState
-          icon={libraryAccess === 'private' ? IconLock : IconUsers}
-          title={libraryAccess === 'private' ? 'Private library' : 'Followers only'}
-          description={
-            isOwner
-              ? 'Your library is hidden from this page. Change who can see it above.'
-              : libraryAccess === 'private'
-                ? PROFILE_DENIED_COPY.private
-                : PROFILE_DENIED_COPY['followers-only']
-          }
-        />
-      )}
+          )}
+        </div>
 
-      <div className="grid gap-6 border-t border-line pt-6 lg:grid-cols-2">
+        {libraryAccess === 'granted' && library ? (
+          <ProfileLibraryTabs movies={library.movies} shows={library.shows} />
+        ) : (
+          <EmptyState
+            icon={libraryAccess === 'private' ? IconLock : IconUsers}
+            title={libraryAccess === 'private' ? 'Private library' : 'Followers only'}
+            description={
+              isOwner
+                ? 'Your library is hidden from this page. Change who can see it above.'
+                : libraryAccess === 'private'
+                  ? PROFILE_DENIED_COPY.private
+                  : PROFILE_DENIED_COPY['followers-only']
+            }
+          />
+        )}
+      </section>
+
+      <div className="grid gap-8 border-t border-line pt-8 lg:grid-cols-2">
         <FollowList kind="followers" entries={followers} isOwner={isOwner} />
         <FollowList kind="following" entries={following} isOwner={isOwner} />
       </div>

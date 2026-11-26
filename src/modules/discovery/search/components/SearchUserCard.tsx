@@ -7,7 +7,7 @@ import type { SearchUserCardProps } from '@/modules/discovery/search/types/searc
 export const SearchUserCard = ({ user }: SearchUserCardProps) => (
   <li className="group glass-card glass-card-interactive overflow-hidden rounded-card border border-line">
     <Link
-      href={`/u/${user.username}`}
+      href={`/user/${user.username}`}
       className="flex items-center gap-3 p-3"
       aria-label={`View @${user.username}`}
     >

@@ -30,7 +30,7 @@ describe('FollowList', () => {
 
     const badges = screen.getAllByText('Following');
     expect(badges).toHaveLength(1);
-    expect(badges[0]?.closest('a')?.getAttribute('href')).toBe('/u/user1');
+    expect(badges[0]?.closest('a')?.getAttribute('href')).toBe('/user/user1');
   });
 
   it('drops the tautological badge on your own following list', () => {

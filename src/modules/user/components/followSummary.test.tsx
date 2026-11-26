@@ -14,8 +14,8 @@ describe('FollowSummary', () => {
     const links = screen.getAllByRole('link');
     expect(links).toHaveLength(2);
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/u/demo#followers',
-      '/u/demo#following',
+      '/user/demo#followers',
+      '/user/demo#following',
     ]);
   });
 
@@ -23,6 +23,7 @@ describe('FollowSummary', () => {
     render(<FollowSummary username={null} counts={{ followers: 0, following: 0 }} />);
 
     expect(screen.queryAllByRole('link')).toHaveLength(0);
-    expect(screen.getByText(/Set a public handle above/)).toBeTruthy();
+    expect(screen.getByText('Followers')).toBeTruthy();
+    expect(screen.getByText('Following')).toBeTruthy();
   });
 });

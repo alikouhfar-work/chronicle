@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { IconAt, IconExternalLink, IconLogout, IconUser } from '@tabler/icons-react';
 import { auth } from '@/infra/auth/auth';
 import { SignOutButton, UsernameForm } from '@/modules/user';
 import { getProfileSummary } from '@/modules/user/services/getProfileSummary';
 import { getFollowCounts } from '@/modules/user/services/getFollowState';
 import { FollowSummary } from '@/modules/user/components/FollowSummary';
-import { createMonogram } from '@/shared/lib/createMonogram';
+import { ProfileSettingsHeader } from '@/modules/user/components/ProfileSettingsHeader';
+import { ProfileSettingsSection } from '@/modules/user/components/ProfileSettingsSection';
+import { ProfileVisibilityForm } from '@/modules/user/components/ProfileVisibilityForm';
 import { BackButton } from '@/shared/ui/BackButton';
+import { PROFILE_SETTINGS_COPY } from '@/modules/user/constants';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,79 +30,69 @@ const ProfileSettingsPage = async () => {
   const followCounts = await getFollowCounts(userId);
 
   const displayName = user.name?.trim() || user.username || 'Your account';
-  const monogram = createMonogram(displayName);
 
   return (
-    <article className="animate-fade-in space-y-6 font-sans">
+    <article className="animate-fade-in space-y-8 font-sans">
       <BackButton href="/" label="Back to dashboard" />
 
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-ink">Profile</h1>
-        <p className="text-sm text-ink-muted">
-          Your handle is how other people mention you in public reviews.
+      <div className="space-y-1">
+        <h1 className="text-2xl font-extrabold tracking-tight text-ink">
+          {PROFILE_SETTINGS_COPY.pageTitle}
+        </h1>
+        <p className="max-w-2xl text-sm leading-relaxed text-ink-muted">
+          {PROFILE_SETTINGS_COPY.pageDescription}
         </p>
-      </header>
+      </div>
 
-      {user.username && (
-        <Link
-          href={`/u/${user.username}`}
-          className="apple-pill-btn w-full border border-line bg-surface-soft px-4 py-2.5 text-xs font-semibold text-ink-secondary hover:bg-surface-soft-hover"
-        >
-          <IconExternalLink size={14} />
-          View your public profile
-        </Link>
-      )}
+      <ProfileSettingsHeader
+        displayName={displayName}
+        email={user.email}
+        username={user.username}
+        image={user.image}
+        visibility={user.libraryVisibility}
+      />
 
-      <section className="glass-card space-y-6 rounded-card border-line p-6">
-        <div className="flex items-center gap-4">
-          {user.image ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={user.image}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="size-14 shrink-0 rounded-card border border-line object-cover"
-            />
-          ) : (
-            <div
-              aria-hidden
-              className="flex size-14 shrink-0 items-center justify-center rounded-card border border-accent-line bg-accent-bright/15 text-lg font-bold text-accent-ink"
-            >
-              {monogram || <IconUser size={20} />}
-            </div>
-          )}
-          <div className="min-w-0">
-            <p className="truncate text-base font-bold text-ink">{displayName}</p>
-            <p className="truncate text-xs text-ink-muted">{user.email}</p>
-          </div>
+      <ProfileSettingsSection
+        id="handle"
+        title="Public handle"
+        description="3–32 lowercase letters, numbers and underscores. People mention you with @handle."
+      >
+        <UsernameForm initialUsername={user.username} />
+      </ProfileSettingsSection>
+
+      <ProfileSettingsSection
+        id="visibility"
+        title="Who can see your library"
+        description="Changing this saves immediately — there is nothing to submit."
+      >
+        <ProfileVisibilityForm value={user.libraryVisibility} />
+      </ProfileSettingsSection>
+
+      <ProfileSettingsSection
+        id="graph"
+        title="Followers & following"
+        description="Both lists are public on your profile, where you can open every account."
+        aside={
+          !user.username ? (
+            <span className="text-micro text-ink-muted">Set a handle to enable the links</span>
+          ) : undefined
+        }
+      >
+        <FollowSummary username={user.username} counts={followCounts} />
+      </ProfileSettingsSection>
+
+      <ProfileSettingsSection
+        id="session"
+        title="Session"
+        description="Signing out ends the session on this device. Your library and reviews stay untouched."
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-xl text-xs leading-relaxed text-ink-muted">
+            {PROFILE_SETTINGS_COPY.emailNote}
+          </p>
+          <SignOutButton />
         </div>
-
-        <div className="border-t border-line pt-6">
-          <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-ink">
-            <IconAt size={16} className="text-accent-ink" />
-            Public handle
-          </div>
-          <UsernameForm initialUsername={user.username} />
-        </div>
-      </section>
-
-      <p className="text-xs text-ink-muted">
-        Your email is never shown on public reviews, mentions, or notifications — only your display
-        name, handle, and avatar.
-      </p>
-
-      <FollowSummary username={user.username} counts={followCounts} />
-
-      <section className="glass-card space-y-4 rounded-card border-line p-6">
-        <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-          <IconLogout size={16} className="text-danger" />
-          Session
-        </div>
-        <p className="text-xs text-ink-muted">
-          Signing out ends the session on this device. Your library and reviews stay untouched.
-        </p>
-        <SignOutButton />
-      </section>
+      </ProfileSettingsSection>
     </article>
   );
 };

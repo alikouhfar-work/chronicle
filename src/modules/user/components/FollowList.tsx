@@ -12,6 +12,10 @@ import type { FollowListProps } from '@/modules/user/types/followList';
  * One direction of the follow graph as a compact list. Deliberately read-only:
  * the profile header owns the follow action, so a row here cannot start an
  * unintended follow/unfollow from a mis-click.
+ *
+ * Rows are divided by hairlines inside one panel instead of each being its own
+ * card — twenty cards make twenty equal-weight objects, and the graph is a list,
+ * not a collection of destinations.
  */
 export const FollowList = ({ kind, entries, isOwner = false }: FollowListProps) => {
   const [expanded, setExpanded] = useState(false);
@@ -23,11 +27,11 @@ export const FollowList = ({ kind, entries, isOwner = false }: FollowListProps) 
 
   return (
     <section id={kind} className="scroll-mt-24 space-y-3" aria-label={copy.label}>
-      <div className="flex items-baseline justify-between gap-3 border-b border-line pb-2.5">
-        <h2 className="text-xs font-bold tracking-wide text-ink-secondary uppercase">
-          {copy.label}
-        </h2>
-        <span className="text-micro font-semibold text-ink-muted">{entries.length}</span>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-sm font-bold text-ink">{copy.label}</h2>
+        <span className="text-micro font-semibold text-ink-muted tabular-nums">
+          {entries.length}
+        </span>
       </div>
 
       {entries.length === 0 ? (
@@ -39,12 +43,12 @@ export const FollowList = ({ kind, entries, isOwner = false }: FollowListProps) 
         />
       ) : (
         <>
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
             {visible.map((entry) => (
               <li key={entry.id}>
                 <Link
-                  href={`/u/${entry.username}`}
-                  className="glass-card glass-card-interactive flex items-center gap-3 rounded-card border border-line p-3"
+                  href={`/user/${entry.username}`}
+                  className="flex min-h-14 items-center gap-3 px-3.5 py-2.5 transition-colors hover:bg-surface-soft-hover"
                 >
                   <Avatar name={entry.name || entry.username} image={entry.image} size="md" />
                   <span className="min-w-0 flex-1">
@@ -56,8 +60,8 @@ export const FollowList = ({ kind, entries, isOwner = false }: FollowListProps) 
                     </span>
                   </span>
                   {showBadge && entry.isFollowed && (
-                    <span className="flex shrink-0 items-center gap-1 rounded-pill border border-accent-ink bg-accent-bright/20 px-2 py-0.5 text-micro font-semibold text-accent-tint">
-                      <IconUserCheck size={10} />
+                    <span className="flex shrink-0 items-center gap-1 rounded-pill border border-accent-line bg-accent-soft px-2 py-0.5 text-micro font-semibold text-accent-ink">
+                      <IconUserCheck size={10} aria-hidden />
                       Following
                     </span>
                   )}
@@ -70,7 +74,7 @@ export const FollowList = ({ kind, entries, isOwner = false }: FollowListProps) 
             <button
               type="button"
               onClick={() => setExpanded(true)}
-              className="apple-pill-btn w-full cursor-pointer rounded-pill bg-surface-soft px-4 py-2 text-xs font-semibold text-ink-secondary hover:bg-surface-soft-hover"
+              className="min-h-11 w-full cursor-pointer rounded-control border border-line bg-surface-soft px-4 text-xs font-semibold text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface-soft-hover hover:text-ink"
             >
               Show all {entries.length}
             </button>

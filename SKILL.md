@@ -179,11 +179,20 @@ src/modules/<domain>/
   followingId])` and a DB CHECK against self-follow; `toggleFollow` reads the edge to
   decide add-vs-delete. Library access is decided only by `canViewLibrary`
   (owner → always, `PUBLIC` → anyone, `FOLLOWERS` → a real edge, `PRIVATE` → nobody).
-  `/u/[username]` is the profile page; the owner sees `ProfileVisibilityForm`.
-  Profile settings (`/settings/profile`) summarises the same graph through
-  `user/components/FollowSummary` + `getFollowCounts`, linking to
-  `/u/<handle>#followers` / `#following` (the `FollowList` sections carry those
-  ids); the lists themselves live only on the public profile.
+  `/user/[username]` is the profile page (renamed from `/u/[username]`; `next.config.ts`
+  keeps a permanent `/u/:username` → `/user/:username` redirect for old links). The
+  page is an **Inspect** surface: `ProfileIdentity` (not a card — portrait, name,
+  `@handle · Joined · access`, follower counts as `#followers`/`#following` anchors),
+  `ProfileStatStrip` (Films/Series/Episodes/Watched from `getProfileStats` — **gated on
+  library access**, because the counts describe the shelf a refusal is protecting),
+  then the shelf (`ProfileLibraryTabs` = underline tabs + `ProfileLibrarySortSelect`
+  over `lib/sortProfileLibrary`) and the two `FollowList` panels. The owner sees
+  `ProfileVisibilityForm` in its `segmented` variant; settings uses `cards`.
+  Profile settings (`/settings/profile`) is `ProfileSettingsHeader` + four
+  `ProfileSettingsSection` hairline bands (handle, visibility, graph, session);
+  `getProfileSummary` returns the already-mapped app visibility value. Both link
+  through `/user/<handle>#followers` / `#following` (the `FollowList` sections carry
+  those ids); the lists themselves live only on the public profile.
 - **Page width is declared once.** `(main)/layout.tsx` owns
   `mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8` and the header's inner row
   repeats that gutter; pages inside it declare no `mx-auto`, `w-full` or
