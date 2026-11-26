@@ -1130,3 +1130,187 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
   allows. `theme-marquee`/`themes.css` does **not** exist in the tree despite the
   scoped-theming reference describing it; the redesign stays on the shipped violet
   token set as requested, so no theme layer was added.
+
+## 2026-11-26 — Design system: token consolidation, consistency pass, generated sheets
+- Change:
+  - **Token layer extended** in `src/app/globals.css` (now 66 tokens): new
+    `selected`/`on-selected` (the one near-white control state), a three-step
+    `scrim-soft`/`scrim`/`scrim-strong` replacing six ad-hoc black alphas,
+    `leading-heading`/`leading-body`, `tracking-display`/`compact`/`label`
+    (deliberately **not** redefining Tailwind's `tracking-tight`, which 32 sites
+    depend on), three semantic spacing gutters (`gutter`/`stack`/`inset`), three
+    control heights (`size-control-sm`/`-control`/`-lg` = 32/40/44px), and a
+    `shadow-glow` token replacing the `shadow-lg shadow-accent/25` pair that 12
+    call sites retyped with three different alphas.
+  - **Deprecated aliases removed**: `--color-primary`, `--color-primary-dark`,
+    `--color-secondary`, `--color-secondary-dark`. `secondary` was `#6366f1`, a
+    live indigo outside the palette, supplying the second stop of every "violet &
+    indigo" gradient in six components. Progress fills are `accent-strong`;
+    gradients mix `accent`/`accent-bright`; `ambient-glow` is one hue, two stops.
+  - **Consistency pass**, 60 files: 19 `bg-white` → `bg-selected`+`on-selected`;
+    13 `bg-white/[0.0x]` → `surface-soft`/`-hover`; 47 `bg-black/NN` → the scrim
+    tokens; 21 Tailwind shadow steps mapped onto `shadow-card`/`panel`/`popover`;
+    19 sites moved from `text-ink` to `text-on-accent` on an `bg-accent` fill
+    (5.18:1 → 5.70:1 — the old pair passed, which is why it drifted); 4
+    `rounded-[20px]` → `rounded-control`; 23 shadow utilities dropped from glass
+    surfaces where they never rendered.
+  - **Dead elevation removed.** Measured live: a `glass-card shadow-2xl` element
+    resolves to `shadow-card`, because `.glass-card`'s box-shadow is unlayered and
+    beats the utilities layer. 23 of the 61 shadow sites were therefore dead
+    classes; `LibraryCard`'s `hover:shadow-2xl` and the filmography card's
+    `hover:shadow-xl` were hover states that never happened.
+  - **Nine guardrails** in `src/design.test.ts` (up from 5): raw `black`/`white`
+    fills, Tailwind shadow steps, the removed alias names, and a control boundary
+    on `border-line` instead of `border-line-control`. The last rule found four
+    genuine WCAG 1.4.11 failures (SignupForm confirm field, LibraryFilters sort
+    select, RewatchHistoryFooter and RewatchHistoryRow date inputs) — all fixed.
+  - **Generated sheets**: `scripts/buildDesignSheets.mjs` (`npm run design:sheets`)
+    reads `@theme` and Tailwind's own theme, computes every WCAG ratio from the
+    token values, and emits `design-system/index.html` (7 sheets: colors, contrast,
+    typography, spacing & sizes, radius & borders, elevation & motion, components)
+    plus `design-system/tokens.json` (W3C DTCG). PNG exports at 1440/390 and one
+    per sheet.
+  - **`docs/design-system.md`** — the written contract: what each token is for, the
+    two-layer rule, the retired aliases, the measured border ratio per substrate,
+    and the component recipes.
+- Migration: none.
+- Verified: `npx tsc --noEmit` clean; `npm run lint` clean; `npm test` 425 passed /
+  44 skipped (84 files, +5 design-sheet assertions); `npm run build` exits 0 with
+  `✓ Compiled successfully`. Live: `bg-selected` resolves `rgb(244,244,245)`,
+  `bg-scrim` `rgba(0,0,0,0.6)`, all four shadows resolve to their real box-shadow
+  values, `glass-card shadow-2xl` resolves to the glass shadow (proving the 23
+  dropped classes were dead), and `bg-secondary`/`text-primary` now resolve to
+  nothing. Sheet geometry clean at 390 and 1440 (`scrollWidth === clientWidth`,
+  no element escaping), 38 swatches, 13 contrast rows, 14 type specimens,
+  12 component specimens, 0 false `fail` cells. Every new guardrail proven by
+  negative control (bug reintroduced → suite red → reverted).
+- Notes: contrast thresholds are split by role — text scores against 4.5:1,
+  control borders against 3:1. Scoring the border tokens against the text
+  threshold produced six fake failures on the first sheet build. The two rules
+  that matter most were vacuous on first draft (a line-window regex missed a
+  className three lines below the tag) and were only caught by the negative
+  control; `docs/design-system.md` §10 says so. `docs/design-audit.md` stays as
+  the 2026-11-06 measurement record; `docs/design-system.md` is the contract.
+
+## 2026-11-26 — Fix: navigation tab spun forever after visiting a non-tab route
+- Change: `HeaderNav` split into `HeaderNav` (active route from `usePathname`) and
+  `HeaderNavLink` (pending state from Next's `useLinkStatus`, which must run inside
+  the `<Link>`). Props typed in `src/app/_components/types/headerNav.ts`; regression
+  test in `src/app/_components/headerNav.test.tsx` (7 cases).
+- Bug: the nav stored `{ href, from }` in state on click and cleared it only by
+  comparing `from` against the live pathname. That is not self-clearing — it just
+  stops *matching*. Navigating Dashboard → `/user/demo` left `{href: '/', from:
+  '/user/demo'}` in state, so the next render at `/user/demo` matched again and
+  rendered `animate-spin` on Dashboard permanently. Reproduced in the browser
+  (`aria-busy="true"` + `.animate-spin` after `history.back()`), and the new test
+  fails on the old implementation and passes on the new one.
+- Why not just reset the flag: any clear needs a render-phase or effect write, and
+  the comment in the old code records that both re-render the header on every
+  server-action payload (the refresh loop fixed earlier). `useLinkStatus` is the
+  router's own per-link signal, true only while that link's navigation is in flight,
+  so there is no state to leak.
+- Also removed the stray `scale-100` on the active tab (a no-op beside `bg-accent`)
+  and moved the active label from `text-ink` to `text-on-accent`, per the token rule
+  that `on-accent` is the only legal ink on an `accent` fill.
+- Migration: none.
+- Verified: `npx tsc --noEmit` clean; `npm run lint` clean; `npm test` 432 passed /
+  44 skipped (85 files, +7); `npm run build` compiles. Live in the browser: the exact
+  sequence Dashboard → `/user/demo` → Dashboard → back no longer leaves any tab
+  `aria-busy` or spinning; a genuine navigation between prefetched tab routes
+  correctly shows no spinner (all four have `loading.tsx`, so pending is skipped by
+  design).
+
+## 2026-11-26 — Fix: dead `#followers` / `#following` fragments from profile settings
+- Change: `FollowSummary` links to `/user/<handle>` instead of `/user/<handle>#followers`
+  and `#following`; the row's `aria-label` now reads "open your profile" rather than
+  "open the list on your profile". No other file changed.
+- Bug: the fragment did nothing. Measured in the browser — clicking Followers from
+  `/settings/profile` produced `/user/demo#followers` at `scrollY: 0` while
+  `#followers` sat 1531px below the fold. A cross-page fragment is applied before a
+  `force-dynamic` route streams its content, so there was nothing to scroll to yet;
+  the URL just gained a `#`. Same-page anchors (the counts in `ProfileIdentity`, which
+  use `href="#followers"`) do work — verified scrolling to y=1230 — and were kept.
+- Scope check: grepped every cross-page fragment in `src` (`href="/…#`, `href={`/…`}`)
+  — this was the only one. The comment deep links (`?tab=reviews#comment-<id>`) are a
+  different, correct pattern: `PublicReviewsPanel` scrolls explicitly via
+  `scrollIntoView` once the feed is ready, so they were left alone.
+- Migration: none.
+- Verified: `npx tsc --noEmit` clean; `npm run lint` clean; `npm test` 433 passed /
+  44 skipped (85 files, +1 assertion); `npm run build` compiles. Live: the settings
+  link now lands on `/user/demo` with no hash, and the in-profile anchors still
+  scroll to the lists.
+
+## 2026-11-26 — Open Graph: default share card, coverage for every crawler route
+- Change:
+  - **`src/app/opengraph-image.tsx`** — a generated 1200×630 share card
+    (`ImageResponse`/Satori), statically prerendered at build. Replaces the old
+    fallback `public/icons/logo.png`, a 1024×1024 square with no product copy that
+    every consumer letterboxes or crops.
+  - **`src/shared/constants/ogPalette.ts`** — the card's palette, mirroring
+    `@theme`. Satori does not resolve CSS custom properties (`var(--color-accent)`
+    inside a card paints nothing), so the values cannot be shared with the token
+    layer; they are mirrored here and `src/ogCoverage.test.ts` asserts the mirror
+    still matches `globals.css`.
+  - **`src/shared/lib/ogImage.ts`** — `defaultOgImageUrl()` + the card size.
+  - **Root layout**: `metadataBase: new URL(publicEnv.appUrl)` plus default
+    `openGraph`/`twitter` blocks, so relative image paths resolve and every route
+    inherits a real origin instead of `localhost`.
+  - **Coverage**: episode pages and `/search/[mediaType]/[id]` shipped **zero** OG
+    tags despite being publicly readable by crawlers — both now set
+    `openGraph`/`twitter`/`alternates` off session-free TMDB data, same rule the
+    library page already documented. `/user/[username]` got the same treatment.
+    `/search` (no query) no longer hard-codes the square logo.
+  - **`src/proxy.ts`** — `/opengraph-image*` and `/twitter-image*` are readable
+    without a session. They were auth-gated, so a crawler fetching the card got a
+    307 to `/login` and no bitmap: every share preview would have been broken.
+  - **`src/app/manifest.ts`** — all four PNG icons declared
+    `type: 'image/svg+xml'`; corrected to `image/png`.
+- Bug found while verifying, worth recording: the `opengraph-image` file
+  convention only injects `og:image` into a segment that does **not** declare its
+  own `openGraph`. Declaring the block replaces the inherited one rather than
+  merging, so `/search`'s no-query branch emitted an `og:title` and no image at
+  all. Routes that set their own text must reference `defaultOgImageUrl`
+  explicitly; a per-block guardrail now enforces it.
+- Migration: none.
+- Verified: `npx tsc --noEmit` clean; `npm run lint` clean; `npm test` 447 passed /
+  44 skipped (86 files, +14 OG assertions); `npm run build` compiles with
+  `○ /opengraph-image`. Live against `next start` as `TelegramBot`: `/login`,
+  `/search`, `/library/movie/550`, `/search/movie/550` and an episode page all
+  emit `og:title` + `og:image` + `twitter:card` + `twitter:image`; deep pages keep
+  their TMDB poster rather than the generic card; `/opengraph-image` returns
+  `200 image/png`, 85KB, a real 1200×630 bitmap, unauthenticated. Every new
+  guardrail proven by negative control — two of them were vacuous on first draft
+  (a file-level `includes('images:')` that passed because a sibling branch had
+  one, and a proxy check matching its own doc comment).
+- Decision left open: `/user/[username]` is not crawler-reachable at all — the
+  proxy redirects anonymous visitors to `/login`, so a profile link shared in
+  Telegram unfurls as a login redirect. That is a privacy call (public profiles
+  would become enumerable), so it was not changed here. The metadata is ready;
+  exposing the route is a one-line allowlist edit if that is wanted.
+
+## 2026-11-26 — Plan: page alignment (design-system conformance across all routes)
+- Added `docs/page-alignment-plan.md`. No code changed.
+- Diagnosis: the token layer is consistent but there is **no page shell** —
+  `src/shared/ui` ships every primitive except the one that makes pages look
+  related, so each of the 12 routes re-invents its own title, rhythm, width and
+  back-link rule.
+- Measured evidence (live, 1440 and 390):
+  - **Five page-title recipes for one rank**: 48px (`/`), 30px (`/library`,
+    `/search`, `/person`, `/user`, `/library/[type]/[id]`), 24px (`/notes`,
+    `/settings/profile`), and nothing at all on `/login`, `/signup`.
+  - **Only 4 of 9 headed pages use an `h1`**; `/library` has no `h1` at all.
+  - **`/settings/profile` renders two `h1`s** (`"Profile"` and `"Guest"`) — a real
+    accessibility defect (confirmed in the live DOM).
+  - **Three page rhythms**: `space-y-10` (`/`), `space-y-8` (five pages),
+    `space-y-6` (episode).
+  - **Back links lie**: 5 of 12 render one, and all five say "Back to dashboard",
+    including `/notes`, `/settings/profile`, `/user/demo` and the episode page.
+  - **Six reading widths**, from `max-w-xl` to unconstrained 1272px.
+  - `/login` and `/signup` render inside the full app chrome with no heading.
+- Plan: Phase 0 builds `PageShell` + page-title tokens (the missing primitive);
+  Phases 1–4 migrate list pages, detail pages, settings/profile, then auth;
+  Phase 5 adds `src/pageContract.test.ts` plus `npm run design:audit`
+  (`scripts/auditPages.mjs`) so the contract is enforced rather than asserted.
+- Definition of aligned is a table: every route identical on `h1` count, title
+  size, and first-gap px at 1440/390, differing only on the two things allowed to
+  differ (dashboard hero size, each page's real parent link).
