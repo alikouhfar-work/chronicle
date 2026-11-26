@@ -16,8 +16,8 @@ import { DEFAULT_COMMENT_LIMIT } from '@/modules/comments/constants';
 import { listNotes } from '@/modules/notes/services/listNotes';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';
+import { PageShell } from '@/shared/ui/PageShell';
 import { formatMinutes } from '@/shared/lib/formatMinutes';
-import { BackButton } from '@/shared/ui/BackButton';
 
 import type { EpisodePageProps } from '@/modules/episode-season/types/episodePage';
 
@@ -93,13 +93,12 @@ const EpisodePage = async ({ params }: EpisodePageProps) => {
   const notes = viewer ? await listNotes('episode', episode.tmdbId) : null;
 
   return (
-    <article className="animate-fade-in space-y-6 pb-12 font-sans">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <BackButton href={`/library/tv/${show.tmdbId}`} label={`Back to ${show.name}`} />
-        <span className="apple-badge border border-accent-line bg-accent-bright/10 text-micro text-accent-ink">
-          Season {season.seasonNumber} • Episode {episode.episodeNumber}
-        </span>
-      </div>
+    <PageShell
+      width="wide"
+      title={episode.name}
+      eyebrow={`${show.name} · S${season.seasonNumber}E${episode.episodeNumber}`}
+      back={{ href: `/library/tv/${show.tmdbId}`, label: `Back to ${show.name}` }}
+    >
 
       <section className="glass-panel relative overflow-hidden rounded-card border border-line p-5 sm:p-7">
         {backdropUrl && (
@@ -132,10 +131,6 @@ const EpisodePage = async ({ params }: EpisodePageProps) => {
             >
               {show.name}
             </Link>
-
-            <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">
-              {episode.name}
-            </h1>
 
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-secondary">
               {episode.airDate && (
@@ -183,7 +178,7 @@ const EpisodePage = async ({ params }: EpisodePageProps) => {
           initialReviews={initialReviews}
         />
       </Suspense>
-    </article>
+    </PageShell>
   );
 };
 

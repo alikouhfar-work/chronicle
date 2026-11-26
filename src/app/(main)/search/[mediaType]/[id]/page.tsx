@@ -5,6 +5,7 @@ import { parseTmdbId } from '@/shared/lib/validate';
 import { getTitleDetails } from '@/modules/discovery/search/queries/getTitleDetails';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';
+import { PageShell } from '@/shared/ui/PageShell';
 import type { TitleDetailsPageProps } from '@/modules/discovery/search/types/titleDetails';
 import { TitleDetailsView } from '@/modules/discovery/search/components/TitleDetailsView';
 import { getMovieCredits } from '@/modules/movie/queries/getMovieCredits';
@@ -92,12 +93,18 @@ const TitleDetailsPage = async ({ params }: TitleDetailsPageProps) => {
   ]);
 
   return (
-    <TitleDetailsView
-      details={details}
-      credits={credits}
-      similar={similar}
-      isTracked={trackedIds.has(tmdbId)}
-    />
+    <PageShell
+      width="wide"
+      title={details.name}
+      back={{ href: '/search', label: 'Back to Search' }}
+    >
+      <TitleDetailsView
+        details={details}
+        credits={credits}
+        similar={similar}
+        isTracked={trackedIds.has(tmdbId)}
+      />
+    </PageShell>
   );
 };
 

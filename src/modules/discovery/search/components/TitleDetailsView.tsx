@@ -4,7 +4,6 @@ import { MediaPosterImage } from '@/shared/ui/MediaPosterImage';
 import { DetailsCastList } from '@/modules/library/components/details/DetailsCastList';
 import { SimilarMediaCarousel } from '@/modules/library/components/details/SimilarMediaCarousel';
 import { SearchResultCardActions } from '@/modules/discovery/search/components/SearchResultCardActions';
-import { BackButton } from '@/shared/ui/BackButton';
 import type { TitleDetailsViewProps } from '@/modules/discovery/search/types/titleDetails';
 
 export const TitleDetailsView = ({
@@ -24,9 +23,7 @@ export const TitleDetailsView = ({
   ].filter((fact): fact is string => Boolean(fact));
 
   return (
-    <article className="animate-fade-in space-y-6 font-sans">
-      <BackButton href="/search" label="Back to search" />
-
+    <section className="space-y-6 font-sans">
       <div className="glass-panel relative flex flex-col gap-7 overflow-hidden rounded-card border border-line p-6 md:flex-row md:p-8">
         <div className="pointer-events-none absolute top-0 right-1/4 h-80 w-80 rounded-pill bg-accent-bright/10 blur-3xl" />
         <div className="pointer-events-none absolute bottom-0 left-10 h-72 w-72 rounded-pill bg-info-soft blur-3xl" />
@@ -58,23 +55,15 @@ export const TitleDetailsView = ({
               )}
             </div>
 
-            <h3 className="text-base leading-tight font-bold text-ink">{details.name}</h3>
+            <p className="text-base leading-tight font-bold text-ink">{details.name}</p>
           </div>
         </div>
 
         <div className="relative z-10 flex flex-1 flex-col justify-between space-y-5">
           <div className="space-y-4">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-baseline gap-2">
-                <h2 className="text-2xl leading-tight font-extrabold tracking-tight text-ink md:text-3xl">
-                  {details.name}
-                </h2>
-                <span className="text-sm font-semibold text-accent-ink">({details.year})</span>
-              </div>
-              {details.tagline && (
-                <p className="text-xs text-ink-muted italic">&#34;{details.tagline}&#34;</p>
-              )}
-            </div>
+            {details.tagline && (
+              <p className="text-xs text-ink-muted italic">&#34;{details.tagline}&#34;</p>
+            )}
 
             <div className="flex flex-wrap items-center gap-2">
               {facts.map((fact) => (
@@ -124,6 +113,6 @@ export const TitleDetailsView = ({
         <DetailsCastList credits={credits} />
         {similar.length > 0 && <SimilarMediaCarousel similarMedia={similar} />}
       </div>
-    </article>
+    </section>
   );
 };

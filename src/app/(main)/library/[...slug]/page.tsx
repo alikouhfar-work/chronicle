@@ -19,6 +19,7 @@ import { listComments } from '@/modules/comments/services/listComments';
 import { toInitialCommentPage } from '@/modules/comments/lib/toInitialCommentPage';
 import { listNotes } from '@/modules/notes/services/listNotes';
 import { DEFAULT_COMMENT_LIMIT } from '@/modules/comments/constants';
+import { PageShell } from '@/shared/ui/PageShell';
 
 const resolveTmdbId = (value: string): number | null => {
   const parsed = Number(value);
@@ -114,15 +115,21 @@ const LibraryDetailsPage = async ({ params }: LibraryDetailsPageProps) => {
     if (!movie) notFound();
 
     return (
-      <LibraryDetails
-        media={movie}
-        mediaType="movie"
-        credits={credits}
-        similarMedia={similarMovies}
-        viewer={viewer}
-        initialNotes={notes?.success ? notes.notes : undefined}
-        initialReviews={reviews ? toInitialCommentPage(reviews) : undefined}
-      />
+      <PageShell
+        width="wide"
+        title={movie.name}
+        back={{ href: '/library', label: 'Back to Library' }}
+      >
+        <LibraryDetails
+          media={movie}
+          mediaType="movie"
+          credits={credits}
+          similarMedia={similarMovies}
+          viewer={viewer}
+          initialNotes={notes?.success ? notes.notes : undefined}
+          initialReviews={reviews ? toInitialCommentPage(reviews) : undefined}
+        />
+      </PageShell>
     );
   }
 
@@ -139,15 +146,17 @@ const LibraryDetailsPage = async ({ params }: LibraryDetailsPageProps) => {
   if (!show) notFound();
 
   return (
-    <LibraryDetails
-      media={show}
-      mediaType="tv"
-      credits={tvCredits}
-      similarMedia={similarShows}
-      viewer={viewer}
-      initialNotes={notes?.success ? notes.notes : undefined}
-      initialReviews={reviews ? toInitialCommentPage(reviews) : undefined}
-    />
+    <PageShell width="wide" title={show.name} back={{ href: '/library', label: 'Back to Library' }}>
+      <LibraryDetails
+        media={show}
+        mediaType="tv"
+        credits={tvCredits}
+        similarMedia={similarShows}
+        viewer={viewer}
+        initialNotes={notes?.success ? notes.notes : undefined}
+        initialReviews={reviews ? toInitialCommentPage(reviews) : undefined}
+      />
+    </PageShell>
   );
 };
 

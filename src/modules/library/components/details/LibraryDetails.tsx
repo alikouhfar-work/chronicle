@@ -4,7 +4,6 @@ import type { LibraryShowDetailsProps } from '@/modules/library/types/libraryDet
 import { LibraryDetailsSeasons } from '@/modules/library/components/details/LibraryDetailsSeasons';
 import { LibraryDetailsFooter } from '@/modules/library/components/details/LibraryDetailsFooter';
 import { LibraryDetailsShowWatchToggle } from '@/modules/library/components/details/LibraryDetailsShowWatchToggle';
-import { LibraryDetailsNavigation } from '@/modules/library/components/details/LibraryDetailsNavigation';
 import { LibraryDetailsActionsMenu } from '@/modules/library/components/details/LibraryDetailsActionsMenu';
 import { LibraryDetailsShareButton } from '@/modules/library/components/details/LibraryDetailsShareButton';
 import { RewatchButton } from '@/modules/rewatch';
@@ -62,17 +61,15 @@ export const LibraryDetails = ({
         };
 
   return (
-    <section className="flex w-full min-w-0 flex-1 flex-col gap-y-8 font-sans">
-      <LibraryDetailsNavigation
-        actions={
-          // Mobile: the actions menu lives at the top-right end of the back
-          // row, where its right-aligned dropdown has room to open inside the
-          // viewport. (On sm+ screens it stays in the header controls.)
-          <div className="sm:hidden">
-            <LibraryDetailsActionsMenu extraActions={menuActions} shareButton={shareButton} />
-          </div>
-        }
-      />
+    <section className="flex w-full min-w-0 flex-1 flex-col gap-y-6 font-sans md:gap-y-8">
+      {/*
+        Mobile only: the actions menu keeps the top-right end of the page where
+        its right-aligned dropdown fits the viewport on a narrow screen. The back
+        link that used to share this row now comes from `PageShell`.
+      */}
+      <div className="flex justify-end sm:hidden">
+        <LibraryDetailsActionsMenu extraActions={menuActions} shareButton={shareButton} />
+      </div>
       <LibraryDetailsHeader
         media={media}
         mediaType={mediaType}

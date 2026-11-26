@@ -50,34 +50,15 @@ export const LibraryDetailsHeader = ({
             </span>
           </div>
 
-          <h3 className="text-base leading-tight font-bold text-ink">{media.name}</h3>
+          <p className="text-base leading-tight font-bold text-ink">{media.name}</p>
         </div>
       </div>
 
       <div className="relative z-10 flex w-full min-w-0 flex-1 flex-col justify-between space-y-5">
         <div className="space-y-4">
-          <div className="min-w-0 space-y-1.5">
-            <div className="flex min-w-0 flex-wrap items-baseline gap-2">
-              <h2 className="min-w-0 text-2xl leading-tight font-extrabold tracking-tight break-words text-ink md:text-3xl">
-                {media.name}
-              </h2>
-              <span className="text-sm font-semibold text-accent-ink">
-                (
-                {show
-                  ? `${show.firstAirDate?.getFullYear()}${
-                      show.lastAirDate &&
-                      show.firstAirDate?.getFullYear() !== show.lastAirDate.getFullYear()
-                        ? `-${show.lastAirDate.getFullYear()}`
-                        : ''
-                    }`
-                  : movie?.releaseDate?.getFullYear()}
-                )
-              </span>
-            </div>
-            {media.tagline && (
-              <p className="text-xs text-ink-muted italic">&#34;{media.tagline}&#34;</p>
-            )}
-          </div>
+          {media.tagline && (
+            <p className="text-xs text-ink-muted italic">&#34;{media.tagline}&#34;</p>
+          )}
 
           {/* Badges / Runtimes */}
           <div className="flex min-w-0 flex-wrap items-center gap-2">

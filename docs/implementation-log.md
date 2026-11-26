@@ -1384,3 +1384,27 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
   page instead of the old dashboard default. No horizontal overflow on any of the
   five (dashboard's 752 "overflowing" nodes are an intentional horizontal rail; the
   document itself is 1432 = 1432).
+
+## 2026-11-26 — Phase 2: the three detail pages render through PageShell
+- Change: `/library/[type]/[id]` (both movie and tv branches), `/search/[mediaType]/[id]`
+  and `/library/tv/[id]/episode/[episodeId]` now render through `PageShell`.
+  - **`LibraryDetailsHeader`** lost its `h2` title and the duplicate year chip; the
+    poster's caption became a `p` instead of an `h3`. The tagline stays.
+  - **`LibraryDetails`** lost `LibraryDetailsNavigation` — the shell now owns the
+    back link. The mobile actions menu that shared that row was **restored as its
+    own right-aligned row** (`sm:hidden`), because deleting the navigation row
+    silently orphaned it: `tsc` caught the unused `shareButton` binding, and a
+    dropdown that only exists on a phone would not have been caught by any test.
+  - **`TitleDetailsView`** lost its `<article>`, its `BackButton` and its `h2`; it
+    is now a plain section inside the shell.
+  - The episode page's `h1` moved to the shell; the show name became the shell's
+    `eyebrow` and `back` → `Back to {show}` (it already named the show, so only
+    the title moved).
+- Migration: none.
+- Verified: `tsc` clean, `lint` clean, 457 tests pass, build compiles. Live audit at
+  1440/390: title details and movie details report one `h1` at 30px/24px with the
+  correct back links; the episode page reports one `h1` at 30px/24px, gaps
+  32/24, `Back to 12 12 12` (the show's real name), no overflow. `/library/movie/550`
+  renders the *public preview* variant unauthenticated and a `Media Details Not
+  Found` shell when the title is untracked — both are separate renderers, so the
+  audit uses a title `demo` actually tracks (`/library/movie/1003596`).
