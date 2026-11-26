@@ -8,7 +8,7 @@ import { FollowSummary } from '@/modules/user/components/FollowSummary';
 import { ProfileSettingsHeader } from '@/modules/user/components/ProfileSettingsHeader';
 import { ProfileSettingsSection } from '@/modules/user/components/ProfileSettingsSection';
 import { ProfileVisibilityForm } from '@/modules/user/components/ProfileVisibilityForm';
-import { BackButton } from '@/shared/ui/BackButton';
+import { PageShell } from '@/shared/ui/PageShell';
 import { PROFILE_SETTINGS_COPY } from '@/modules/user/constants';
 
 export const dynamic = 'force-dynamic';
@@ -32,18 +32,11 @@ const ProfileSettingsPage = async () => {
   const displayName = user.name?.trim() || user.username || 'Your account';
 
   return (
-    <article className="animate-fade-in space-y-8 font-sans">
-      <BackButton href="/" label="Back to dashboard" />
-
-      <div className="space-y-1">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink">
-          {PROFILE_SETTINGS_COPY.pageTitle}
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-ink-muted">
-          {PROFILE_SETTINGS_COPY.pageDescription}
-        </p>
-      </div>
-
+    <PageShell
+      title={PROFILE_SETTINGS_COPY.pageTitle}
+      description={PROFILE_SETTINGS_COPY.pageDescription}
+      back={{ href: '/', label: 'Back to dashboard' }}
+    >
       <ProfileSettingsHeader
         displayName={displayName}
         email={user.email}
@@ -93,7 +86,7 @@ const ProfileSettingsPage = async () => {
           <SignOutButton />
         </div>
       </ProfileSettingsSection>
-    </article>
+    </PageShell>
   );
 };
 

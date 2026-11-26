@@ -20,7 +20,7 @@ export const ProfileSettingsHeader = ({
     <Avatar name={displayName} image={image} size="lg" className="size-16 text-lg" />
 
     <div className="min-w-0 flex-1 space-y-1">
-      <h1 className="truncate text-2xl font-extrabold tracking-tight text-ink">{displayName}</h1>
+      <p className="truncate text-lg font-bold text-ink">{displayName}</p>
       <p className="truncate text-sm text-ink-muted">
         {username ? (
           <span className="font-medium text-ink-secondary">@{username}</span>

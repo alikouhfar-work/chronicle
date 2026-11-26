@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "design:sheets": "node scripts/buildDesignSheets.mjs"
+    "design:sheets": "node scripts/buildDesignSheets.mjs",
+    "design:audit": "node scripts/auditPages.mjs"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",

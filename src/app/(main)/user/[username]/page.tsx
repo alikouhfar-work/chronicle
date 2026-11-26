@@ -17,7 +17,7 @@ import { ProfileStatStrip } from '@/modules/user/components/ProfileStatStrip';
 import { ProfileLibraryTabs } from '@/modules/user/components/ProfileLibraryTabs';
 import { FollowList } from '@/modules/user/components/FollowList';
 import { EmptyState } from '@/shared/ui/EmptyState';
-import { BackButton } from '@/shared/ui/BackButton';
+import { PageShell } from '@/shared/ui/PageShell';
 import type { ProfilePageProps } from '@/modules/user/types/profilePage';
 import type { LibraryAccess } from '@/modules/user/types/libraryAccess';
 import { PROFILE_DENIED_COPY } from '@/modules/user/constants';
@@ -95,9 +95,11 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
   const displayName = profile.name?.trim() || profile.username;
 
   return (
-    <article className="animate-fade-in space-y-8 font-sans">
-      <BackButton href="/" label="Back to dashboard" />
-
+    <PageShell
+      width="wide"
+      title={displayName}
+      back={{ href: '/', label: 'Back to dashboard' }}
+    >
       <ProfileIdentity
         profile={{ ...profile, libraryVisibility: visibility }}
         followState={followState}
@@ -140,7 +142,7 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
         <FollowList kind="followers" entries={followers} isOwner={isOwner} />
         <FollowList kind="following" entries={following} isOwner={isOwner} />
       </div>
-    </article>
+    </PageShell>
   );
 };
 

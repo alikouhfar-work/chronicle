@@ -317,7 +317,33 @@ Every interactive element has four states and all four are required:
 
 ---
 
-## 9. Components
+## 9. Pages
+
+Every route renders through `PageShell` (signed-in) or `AuthShell` (signed-out).
+That is the layer that was missing until 2026-11-26 — `src/shared/ui` had every
+primitive except the one that made pages look related, so twelve routes chose
+their own title element, size, rhythm, width and back-link rule.
+
+`PageShell` owns:
+
+| Concern | Rule |
+|---|---|
+| Heading | the page's **only** `h1`; a body containing one throws |
+| Title rank | `default` 24→30px, `hero` 36→48px (dashboard only) |
+| Rhythm | one stack: 24px mobile, 32px from `md` |
+| Entry motion | `animate-fade-in` lives here, so timing cannot drift |
+| Back link | optional, and must name the real parent (`pageBackLink`) |
+| Eyebrow / description / actions | optional slots, one line each |
+
+It deliberately does **not** own horizontal padding or the max width — that is
+`(main)/layout.tsx`, declared once. A page adding its own `mx-auto`/`max-w-*`
+double-pads and desynchronises from the header.
+
+Enforced by `src/pageContract.test.ts` (7 static rules) and
+`npm run design:audit` (the live DOM: `h1` count, computed title size, first-gap
+px at 1440 and 390, back-link target, overflow).
+
+## 10. Components
 
 The sheet (`design-system/index.html`, section 07) renders every specimen from
 real markup. The recipes:
@@ -341,7 +367,7 @@ renders unstyled with no error at all.
 
 ---
 
-## 10. What is enforced
+## 11. What is enforced
 
 `src/design.test.ts` fails the build on:
 
@@ -361,7 +387,7 @@ bug as covered — two of these nine were vacuous on their first draft.
 
 ---
 
-## 11. Open decisions
+## 12. Open decisions
 
 - **Light theme.** `color-scheme: dark` only. A light theme needs a second token
   block and an override of every substrate; not attempted.

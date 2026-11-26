@@ -104,11 +104,33 @@ describe('PageShell', () => {
   });
 
   it('does not declare its own horizontal padding', () => {
-    // The app frame in `(main)/layout.tsx` owns the gutter. A shell that adds its
-    // own `px-*` or `mx-auto` double-pads and desynchronises from the header.
+    // The app frame in `(main)/layout.tsx` owns the gutter. A shell that added its
+    // own `px-*` would double-pad and desynchronise from the header. The pattern
+    // is anchored to the real utilities so it does not match the `x-` in `max-w-`.
     const { container } = render(<PageShell title="Notes">body</PageShell>);
     const className = container.querySelector('article')?.className ?? '';
 
-    expect(className).not.toMatch(/\b(?:px|mx)-/);
+    expect(className).not.toMatch(/\bpx-\d/);
+  });
+
+  it('centres the capped column and lets the wide variant span the frame', () => {
+    // A `max-w-4xl` block without `mx-auto` hugs the left edge of the 7xl app
+    // frame instead of sitting centred in it — the cap only reads as a column if
+    // the leftover space is distributed. `wide` already fills the frame, so it
+    // must NOT be centred: `mx-auto` there would be a no-op that hides the intent.
+    const { container, unmount } = render(<PageShell title="Notes">body</PageShell>);
+    const capped = container.querySelector('article')?.className ?? '';
+    expect(capped).toContain('max-w-4xl');
+    expect(capped).toContain('mx-auto');
+    unmount();
+
+    const wide = render(
+      <PageShell title="Library" width="wide">
+        body
+      </PageShell>,
+    );
+    const spanning = wide.container.querySelector('article')?.className ?? '';
+    expect(spanning).not.toContain('max-w-4xl');
+    expect(spanning).not.toMatch(/\bmx-auto\b/);
   });
 });

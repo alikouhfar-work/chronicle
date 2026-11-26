@@ -34,16 +34,11 @@ export const ProfileIdentity = ({
         />
 
         <div className="min-w-0 flex-1 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-            <h1 className="truncate text-2xl leading-tight font-extrabold tracking-tight text-ink sm:text-3xl">
-              {displayName}
-            </h1>
-            {isOwner && (
-              <span className="rounded-pill border border-accent-line bg-accent-soft px-2 py-0.5 text-micro font-semibold text-accent-ink">
-                You
-              </span>
-            )}
-          </div>
+          {isOwner && (
+            <span className="inline-flex w-fit rounded-pill border border-accent-line bg-accent-soft px-2 py-0.5 text-micro font-semibold text-accent-ink">
+              You
+            </span>
+          )}
 
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
             <span className="font-medium text-ink-secondary">@{profile.username}</span>

@@ -1408,3 +1408,39 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
   renders the *public preview* variant unauthenticated and a `Media Details Not
   Found` shell when the title is untracked — both are separate renderers, so the
   audit uses a title `demo` actually tracks (`/library/movie/1003596`).
+
+## 2026-11-26 — Phases 3–5: settings/profile, auth pages, and the page contract
+- **Phase 3 (settings + profile).** `/settings/profile` and `/user/[username]` render
+  through `PageShell`. `ProfileSettingsHeader`'s identity name and `ProfileIdentity`'s
+  name both demoted from `h1` to `p`, with the name moving to the shell's `title`.
+  `/settings/profile` was shipping **two `h1`s** ("Profile" and "Guest"); it now
+  renders `H1>H2>H2>H2>H2` with no skipped level, and `/user/demo` `H1>H2>H2>H2`.
+- **Phase 4 (auth).** No structural work was needed — `/login` and `/signup` already
+  rendered through `AuthShell` with a single `h1` and their own chrome. The earlier
+  audit had reported "no heading" because an unauthenticated `/login` redirects to
+  the dashboard, so it was measuring the dashboard. One real inconsistency fixed:
+  their title used `text-2xl` (24px) while every other page title is 30px at 1440;
+  `AuthShell` now uses `.page-title`.
+- **Phase 5 (enforcement).**
+  - **`src/pageContract.test.ts`** — 7 static rules over every `page.tsx`: renders
+    through `PageShell`/`AuthShell` (following exactly one delegation hop, for
+    `/person/[id]` → `PersonDetails`), no page renders its own `h1`, no page sets its
+    own rhythm or `animate-fade-in`, no bare `label="Back"`, no page overrides the
+    shell width, and `variant="hero"` appears only on the dashboard.
+  - **`scripts/auditPages.mjs`** (`npm run design:audit`) — the live-DOM half: one
+    `h1` per route, computed title size at 1440/390, first-gap px, back-link target
+    and horizontal overflow. Exits 1 on a violation. Uses an isolated browser context
+    for the auth routes because a signed-in `/login` redirects to the dashboard.
+  - Docs: `docs/design-system.md` §9 (Pages), `SKILL.md` (page contract + the audit
+    command + the verification list).
+- Corrected my own guardrail: I had banned `mx-auto` on the shell, reasoning that the
+  app frame owns centring. That was wrong — a `max-w-4xl` block without `mx-auto`
+  hugs the left edge of the `max-w-7xl` frame instead of reading as a column. Restored
+  `mx-auto` on the capped variant only, and narrowed the guardrails to assert
+  *centring of the cap* rather than banning the utility. Live check: capped pages
+  measure 160/160 and 156/156 px of gutter at 1440; wide pages 0/0.
+- Verified: `tsc` clean; `lint` clean; `npm test` 465 passed / 44 skipped (88 files,
+  +18); `npm run build` compiles; `npm run design:audit` reports **OK for all 12
+  routes**. Every new guardrail proven by negative control — including one whose
+  first version passed while broken (replacing `<PageShell` left the bare string
+  `PageShell` in the file, so the regex matched).

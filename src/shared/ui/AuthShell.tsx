@@ -24,7 +24,7 @@ export const AuthShell = ({
             <span className="h-1.5 w-1.5 rounded-pill bg-accent-strong" />
             {eyebrow}
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-ink">{title}</h1>
+          <h1 className="page-title">{title}</h1>
           <p className="mt-1.5 max-w-xs text-xs leading-relaxed font-normal text-ink-muted sm:text-sm">
             {description}
           </p>

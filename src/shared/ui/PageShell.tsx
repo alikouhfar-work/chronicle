@@ -17,9 +17,14 @@ import type { PageShellProps } from '@/shared/types/pageShell';
  *   - the entry transition: `animate-fade-in` lives here, so the timing cannot
  *     drift page by page
  *
- * It does NOT own the horizontal padding or the max width of the app frame — that
- * is `(main)/layout.tsx`, declared once, and a page adding its own `mx-auto` or
- * `max-w-*` would double-pad and desynchronise from the header.
+ * It does NOT own the horizontal padding of the app frame — that is
+ * `(main)/layout.tsx`, declared once, and a page adding its own `px-*` would
+ * double-pad and desynchronise from the header.
+ *
+ * It does own the reading measure: `width="default"` caps the column at
+ * `max-w-4xl` **and centres it** with `mx-auto`, because a capped block without
+ * centring hugs the left edge of the 7xl frame instead of reading as a column.
+ * `width="wide"` spans the frame and is deliberately not centred.
  */
 const HeadingGuard = ({ children }: { children: ReactNode }) => {
   // Enforced unconditionally, not just in development: a second `h1` is a
@@ -49,7 +54,7 @@ export const PageShell = ({
   return (
     <article
       className={`animate-fade-in space-y-6 font-sans md:space-y-8 ${
-        width === 'wide' ? 'w-full' : 'w-full max-w-4xl'
+        width === 'wide' ? 'w-full' : 'mx-auto w-full max-w-4xl'
       }`}
     >
       {back && <BackButton href={back.href} label={back.label} />}
