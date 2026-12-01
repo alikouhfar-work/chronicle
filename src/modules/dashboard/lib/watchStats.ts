@@ -2,51 +2,97 @@ import type { TrackedMovie } from '@/modules/movie';
 import type { TrackedShow } from '@/modules/show';
 import type { WatchStats } from '@/modules/dashboard/types/watchStats';
 
-/** Pure aggregation — safe in Server Components (no hooks, no client state). */
-export const computeWatchStats = (shows: TrackedShow[], movies: TrackedMovie[]): WatchStats => {
-  let totalShowMinutes = 0;
-  let totalMovieMinutes = 0;
+const isAired = (airDate: Date | null, now: Date): boolean =>
+  airDate !== null && airDate.getTime() <= now.getTime();
 
-  let episodesCount = 0;
-  let moviesCount = 0;
+/** A film is watched if it is marked complete or has a watch logged against it. */
+const isFilmWatched = (movie: TrackedMovie): boolean =>
+  movie.tracking?.status === 'COMPLETED' || movie.rewatchCount > 0;
 
-  let completedShowsCount = 0;
-  let completedMoviesCount = 0;
+const runtimeOf = (runtime: number | null): number =>
+  runtime !== null && Number.isFinite(runtime) && runtime > 0 ? runtime : 0;
+
+/**
+ * Pure aggregation — safe in Server Components (no hooks, no client state).
+ *
+ * `now` is a parameter so the aired/unwatched split is testable instead of
+ * depending on the wall clock of whichever suite happens to run.
+ */
+export const computeWatchStats = (
+  shows: TrackedShow[],
+  movies: TrackedMovie[],
+  now: Date = new Date(),
+): WatchStats => {
+  let episodesWatched = 0;
+  let episodesAired = 0;
+  let backlogEpisodes = 0;
+  let backlogMinutes = 0;
+  let episodeMinutes = 0;
+  let rewatchCount = 0;
 
   for (const show of shows) {
-    if (show.tracking?.status === 'COMPLETED') completedShowsCount++;
+    rewatchCount += show.rewatchCount;
 
     for (const season of show.seasons) {
+      // Season 0 is extras. Counting it inflates both sides of the ratio — one
+      // measured library carried 93 extras among 210 rows, which reported a
+      // 135-episode backlog where the truth was 42.
       if (season.seasonNumber === 0) continue;
 
       for (const episode of season.episodes) {
-        if (!episode.tracking?.watched) continue;
+        const watched = episode.tracking?.watched === true;
 
-        episodesCount++;
-        totalShowMinutes += episode.runtime ?? 0;
+        if (watched) {
+          episodesWatched += 1;
+          episodeMinutes += runtimeOf(episode.runtime);
+        }
+
+        if (!isAired(episode.airDate, now)) continue;
+
+        episodesAired += 1;
+
+        if (!watched) {
+          backlogEpisodes += 1;
+          backlogMinutes += runtimeOf(episode.runtime);
+        }
       }
     }
   }
 
-  for (const movie of movies) {
-    if (movie.tracking?.status !== 'COMPLETED') continue;
+  let filmsWatched = 0;
+  let filmMinutes = 0;
 
-    completedMoviesCount++;
-    moviesCount++;
-    totalMovieMinutes += movie.runtime ?? 120;
+  for (const movie of movies) {
+    rewatchCount += movie.rewatchCount;
+
+    if (!isFilmWatched(movie)) continue;
+
+    filmsWatched += 1;
+    filmMinutes += runtimeOf(movie.runtime);
   }
 
-  const totalCompletedCount = completedShowsCount + completedMoviesCount;
-  const totalLibraryCount = shows.length + movies.length;
+  // Watched can exceed aired (a season tracked ahead of broadcast), so the
+  // ratio is clamped rather than allowed to render 111%.
+  const aheadOfBroadcast = episodesWatched > episodesAired;
+  const watchedPercent =
+    episodesAired === 0
+      ? 0
+      : Math.min(100, Math.round((episodesWatched / episodesAired) * 100));
 
   return {
-    totalShowMinutes,
-    totalMovieMinutes,
-    episodesCount,
-    moviesCount,
-    completedShowsCount,
-    completedMoviesCount,
-    completionRatePercent:
-      totalLibraryCount === 0 ? 0 : Math.round((totalCompletedCount / totalLibraryCount) * 100),
+    showsTracked: shows.length,
+    moviesTracked: movies.length,
+    episodesWatched,
+    episodesAired,
+    backlogEpisodes,
+    backlogMinutes,
+    filmsWatched,
+    rewatchCount,
+    episodeMinutes,
+    filmMinutes,
+    totalMinutes: episodeMinutes + filmMinutes,
+    watchedPercent,
+    aheadOfBroadcast,
+    isEmpty: shows.length === 0 && movies.length === 0,
   };
 };

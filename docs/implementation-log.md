@@ -1444,3 +1444,100 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
   routes**. Every new guardrail proven by negative control — including one whose
   first version passed while broken (replacing `<PageShell` left the bare string
   `PageShell` in the file, so the regex matched).
+
+## 2026-12-01 — Dashboard hero redesign (commit pending)
+- Change: replaced `DashboardHeader` + `DashboardHeaderWatchStats` (and their
+  skeleton and props type, all deleted) with `DashboardHero` and its pieces:
+  `DashboardHeroBand`, `DashboardHeroHeadline`, `DashboardHeroCoverage`,
+  `DashboardHeroLedger`, `DashboardHeroLedgerCell`, `DashboardHeroEmpty`,
+  `DashboardHeroSkeleton`. New `dashboard/lib/heroFigures.ts` (pure copy/figure
+  builder), `dashboard/types/{dashboardHero,ledgerCell}.ts`; `constants.ts` gained
+  `DASHBOARD_LEDGER_ROWS`, `DASHBOARD_HERO_COPY`, `DASHBOARD_HERO_LEDGER_HINTS`.
+  Route and `loading.tsx` now mount the new names.
+- **Defect fixed — the headline metric was wrong.** `completionRatePercent` was
+  `COMPLETED` tracking rows / total titles, which scored a series two episodes into
+  its third season as zero (the 46%-for-a-75-of-104 library case in
+  `references/dashboard-metrics.md`). `computeWatchStats` now returns watched vs
+  **aired** episodes (`watchedPercent`, clamped, with `aheadOfBroadcast` because
+  watched can exceed aired) plus an honest backlog in episodes and minutes. Season 0
+  extras are excluded from both sides; `WatchStats` is a new shape
+  (`episodesAired`, `backlogEpisodes`, `backlogMinutes`, `filmsWatched`,
+  `rewatchCount`, `totalMinutes`, `isEmpty`, …).
+- **Defect fixed — the band restated the shell.** It printed
+  `DASHBOARD_PAGE_COPY.description` a second time in smaller type directly under the
+  `PageShell` description. The band now carries only figures.
+- **Defect fixed — "Synced" was a lie.** The badge claimed a sync state nothing
+  computes; removed rather than faked.
+- Layout: one `.glass-panel` instead of a `.glass-card` nested in a `.glass-panel`;
+  four bordered tiles replaced by a hairline ledger (`gap-px` over `bg-line`), so
+  separation comes from the substrate per design-system §5/§6. The dead
+  `hover:border-line` on a `border-line` tile is gone.
+- Verified: `tsc` clean; `lint` clean; `npm test` **485 passed / 44 skipped**
+  (89 files, +20); `npm run build` ✓ compiled; `npm run design:audit` **OK for all
+  12 routes** (dashboard 48px/36px, others 30px/24px). Live against `demo`
+  (6 shows / 7 films): band renders `2d 4h 37m`, `68%`, `71 of 105 aired episodes`,
+  backlink `42 episodes · 1d 19h 40m` — every figure matched direct SQL
+  (`aired 105, watched 71, backlog 42, backlog_min 2620, ep_minutes 2940,
+  films_watched 3, film_minutes 217, rewatches 1`). Geometry 1208×312 at 1440 with
+  the ledger's four columns at 284.75px each; 358px wide / 2 columns at 390 with
+  `scrollWidth === 390` (no overflow). Contrast on `surface` under the frost:
+  eyebrow 6.67, headline 16.52, subtitle 7.08, ledger label 5.67, backlog label
+  12.59. Empty-shelf account renders the designed empty state with a 44px
+  primary action (`shadow-glow` resolves to the violet cast). Skeleton 305px vs
+  real band 312px (7px / 2%), and skeletons clear to **0** on settle.
+- Notes: six source guardrails in `dashboardHero.test.ts`, **all six proven by
+  negative control**. Two were vacuous on first draft and were fixed: the
+  frost-layer rule matched its own doc comment (comments are now stripped before
+  matching), and the motion rule did not scan the file that carried the bug
+  (`DashboardHeroEmpty` was missing from the file list). `duration-fast` emits no
+  CSS — the `@theme` motion tokens are not wired to Tailwind utilities, so the
+  empty-state action uses `duration-150`; a guardrail now rejects a non-numeric
+  `duration-*` in hero files. A live `h1` count of 2 is the header wordmark
+  (`app/_components/Header.tsx`), which sits outside `<main>`; the contract is
+  scoped to `main h1` and measures 1.
+
+## 2026-12-01 — Dashboard hero, second pass: the curtain (commit pending)
+- **Why.** The first pass fixed the figures but kept the dashboard inside
+  `PageShell`'s shape: a title block, then a panel, then four numbers. That is a
+  header with a card under it, not a hero. The dashboard is the one route that
+  earns a composition, so it now renders one.
+- Change: new `DashboardHeroShell` (the panel), `DashboardHeroCurtain` (artwork),
+  `DashboardHeroIntro` (the voice), `lib/heroCurtain.ts` (pure picker),
+  `types/heroCurtain.ts`. `DashboardHeroBand` and `DashboardHeroHeadline` deleted.
+  `DashboardHero` now picks a curtain and hands `{stats, curtain}` to the shell.
+  `PageShell` gained `ownsHeading`; the dashboard route uses it and passes no
+  eyebrow/description — the hero supplies all three.
+- **`variant="hero"` is retired.** `PageShellVariant` is gone entirely (not just
+  narrowed): with the dashboard owning its own headline there was one rank left, so
+  the prop had nothing to select. `.page-title--hero` stays in `globals.css` until
+  the stylesheet is next touched, but no component references it and
+  `pageContract.test.ts` now asserts the *absence* of both the prop and the class.
+- **The curtain is attributed, not decorative.** It shows the most recently **added**
+  title that carries a backdrop — not the most-watched (that is what the ledger
+  reports) and not a gradient fallback (that would be atmosphere with no claim). The
+  title is named in a pill over the artwork, linking to its library page, with
+  `S3 · Episode 4` for a series.
+- **Contrast over arbitrary artwork** is bought by three stacked scrims
+  (`scrim-soft` from the top, substrate ramps from the bottom and the left), so the
+  headline's ratio does not depend on which poster lands. The marquee sits on
+  `surface-sunken`, and each ledger cell paints its own opaque `surface-sunken` so a
+  figure never shifts contrast with the image behind it.
+- Verified: `tsc` clean; `lint` clean; `npm test` **492 passed / 44 skipped**
+  (89 files, +7); `npm run build` ✓ compiled; `npm run design:audit` **OK for all 12
+  routes** — dashboard 60px/36px, every other route still exactly 30/24. Live on
+  `demo`: hero 1208×581 at 1440 with the headline at 60px, weight 800, tracking
+  −1.2px, contrast 18:1 on the floor; curtain `Dune: Part Two`; marquee 68% / 71 of
+  105 / backlog 42. At 390: 358×618, headline 36px over 2 lines, ledger 2 columns,
+  `scrollWidth === 390` (no overflow). Empty-shelf account renders the empty hero
+  with the same `h1`, a 44px action, and no ledger.
+- Notes: **the guardrail work here was mostly catching my own vacuous rules.**
+  `pageContract.test.ts`'s h1 probe needed three fixes before it could fail: it
+  matched imports instead of renders; it followed `PageShell` itself, flagging every
+  correct route; and it tested for the *word* `ownsHeading`, which the route's own
+  comment satisfied. It now follows renders transitively (depth-limited, cycle-safe,
+  shells excluded) and matches the prop. `/library/[...slug]` is an explicit named
+  allow-list entry because its signed-out branch renders `PublicMediaPreview`'s `h1`
+  before any shell exists. The runtime half of `ownsHeading` is deliberately *not*
+  enforced in `PageShell`: `countHeadings` walks host elements only, so it cannot
+  see a child component's `h1` and would throw on every correct page — the static
+  test owns that assertion and has a proven negative control.

@@ -22,9 +22,14 @@ describe('PageShell', () => {
     expect(heading().textContent).toBe('Library');
   });
 
-  it('refuses a body that contains its own h1', () => {
+  it('refuses a body that contains its own h1 unless it owns the heading', () => {
     // `/settings/profile` shipped two h1s: "Profile" (the page) and "Guest" (the
     // identity header). This makes the second one impossible to re-introduce.
+    //
+    // The `ownsHeading` half is a static contract, not a runtime one: `countHeadings`
+    // cannot see an h1 rendered by a child component, so `pageContract.test.ts`
+    // proves a composed hero actually renders one. A runtime assertion here would
+    // throw on every correct page.
     const consoleError = console.error;
     console.error = () => {};
 
@@ -38,21 +43,41 @@ describe('PageShell', () => {
     console.error = consoleError;
   });
 
-  it('uses the default page rank, not a hero', () => {
+  it('uses the single page rank for every route', () => {
     render(<PageShell title="Notes">body</PageShell>);
 
     expect(heading().className).toContain('page-title');
     expect(heading().className).not.toContain('page-title--hero');
   });
 
-  it('opts into the hero rank only when asked', () => {
-    render(
-      <PageShell title="Track what you love" variant="hero">
-        body
+  it('lets exactly one composed body own the heading, and then does not render one', () => {
+    // The dashboard's hero is one panel — artwork, headline, figures — so its h1
+    // lives inside that composition. The shell must step aside entirely: no
+    // header block above it, and no second h1.
+    const { container } = render(
+      <PageShell title="Track what you love" ownsHeading>
+        <section>
+          <h1>Track what you love, effortlessly.</h1>
+          <p>Deep breath. Let’s dive into the world of television...</p>
+        </section>
       </PageShell>,
     );
 
-    expect(heading().className).toContain('page-title--hero');
+    expect(container.querySelectorAll('h1')).toHaveLength(1);
+    expect(container.querySelector('header')).toBeNull();
+  });
+
+  it('renders no header block when the body owns the heading', () => {
+    // The shell must step aside completely: no eyebrow, no title, no description
+    // above a composed hero.
+    const { container } = render(
+      <PageShell title="Dashboard" eyebrow="Hub" description="Copy" ownsHeading>
+        <section>body</section>
+      </PageShell>,
+    );
+
+    expect(container.querySelector('header')).toBeNull();
+    expect(container.querySelector('h1')).toBeNull();
   });
 
   it('renders no back link unless one is given', () => {

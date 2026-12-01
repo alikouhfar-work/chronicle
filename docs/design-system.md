@@ -166,17 +166,24 @@ change). `JetBrains Mono` is for episode codes, dates and counts only.
 
 ### Page rank
 
-Two tokens own the page title, and they are consumed only through `PageShell`:
+One token owns every page title, and it is consumed only through `PageShell`:
 
-| Token | Size | At ≥640px | At ≥768px | Use |
-|---|---|---|---|---|
-| `text-page` | 24px | 30px | — | every route's `h1` |
-| `text-hero` | 36px | — | 48px | the dashboard only |
+| Token | Size | At ≥640px | Use |
+|---|---|---|---|
+| `text-page` | 24px | 30px | every route's `h1` |
 
-Applied by the `.page-title` / `.page-title--hero` classes in `globals.css`,
-because a static `@theme` token cannot change at a breakpoint. Before these
-existed the app used **five** sizes for this one rank (48 / 30 / 24 / none), and
-`/library` had no `h1` at all.
+Applied by `.page-title` in `globals.css`, because a static `@theme` token cannot
+change at a breakpoint. Before it existed the app used **five** sizes for this one
+rank (48 / 30 / 24 / none), and `/library` had no `h1` at all.
+
+**The dashboard is the one exception, and it is an exception of composition rather
+than rank.** `DashboardHero` renders its own display headline
+(`text-4xl → text-5xl → text-6xl`, 36 → 48 → 60px) *inside* the hero panel, and the
+route tells the shell so with `ownsHeading`. The shell then renders no title block
+at all, and `pageContract.test.ts` asserts exactly one route declares the flag.
+There is no `variant="hero"` any more: the second title rank existed only to give
+the dashboard a bigger block of the same shape, and a hero that is a title block
+with a card under it is still a title block.
 
 ### Named registers
 
@@ -329,11 +336,18 @@ their own title element, size, rhythm, width and back-link rule.
 | Concern | Rule |
 |---|---|
 | Heading | the page's **only** `h1`; a body containing one throws |
-| Title rank | `default` 24→30px, `hero` 36→48px (dashboard only) |
+| Title rank | one rank, 24→30px |
 | Rhythm | one stack: 24px mobile, 32px from `md` |
 | Entry motion | `animate-fade-in` lives here, so timing cannot drift |
 | Back link | optional, and must name the real parent (`pageBackLink`) |
 | Eyebrow / description / actions | optional slots, one line each |
+| `ownsHeading` | one route only: the shell steps aside and the body renders the `h1` |
+
+`ownsHeading` is the escape hatch for a **composed** opening rather than a title
+block. The dashboard's hero owns artwork, headline and figures on one surface, so
+its `h1` cannot sit above that surface. The flag is not a licence: exactly one
+route may declare it, and `pageContract.test.ts` resolves rendered components
+transitively to prove that route actually renders a heading.
 
 It deliberately does **not** own horizontal padding or the max width — that is
 `(main)/layout.tsx`, declared once. A page adding its own `mx-auto`/`max-w-*`

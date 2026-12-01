@@ -1,15 +1,10 @@
 import type { ReactNode } from 'react';
 
 /**
- * `default` is every route. `hero` is the dashboard only — the one screen that
- * earned a display headline. There is deliberately no third option: five sizes
- * for one rank is what `PageShell` exists to end.
- */
-export type PageShellVariant = 'default' | 'hero';
-
-/**
- * `default` caps prose at a readable measure. `wide` is for pages that are
- * mostly a grid (library, dashboard) and should use the layout's full width.
+ * Every route uses the same title rank. There used to be a second, `hero`, which
+ * existed solely for the dashboard — but a hero that is the shell's title block
+ * with a card beside it is still a title block. The dashboard now renders its own
+ * composed hero (`DashboardHero`), which owns the page `h1`; see `ownsHeading`.
  */
 export type PageShellWidth = 'default' | 'wide';
 
@@ -30,6 +25,12 @@ export type PageShellProps = {
   back?: PageShellBack;
   /** Right-aligned controls on desktop, stacked under the title on mobile. */
   actions?: ReactNode;
-  variant?: PageShellVariant;
   width?: PageShellWidth;
+  /**
+   * The body renders the page `h1` itself. Exactly one route may do this — the
+   * dashboard, whose hero is a composed panel rather than a title block. The
+   * guard inverts rather than relaxing: a body that owns the heading must contain
+   * one, and every other body must not. `title` is then the document title only.
+   */
+  ownsHeading?: boolean;
 };

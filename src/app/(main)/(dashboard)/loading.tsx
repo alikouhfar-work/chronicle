@@ -1,12 +1,12 @@
 import { UpNextEpisodesSectionSkeleton } from '@/modules/episode-season';
-import { DashboardHeaderSkeleton } from '@/modules/dashboard/components/DashboardHeaderSkeleton';
+import { DashboardHeroSkeleton } from '@/modules/dashboard/components/DashboardHeroSkeleton';
 import { UpcomingMediaSectionSkeleton } from '@/modules/dashboard/components/upcoming/UpcomingMediaSectionSkeleton';
 import { TrendingMediaSectionSkeleton } from '@/modules/dashboard/components/trending/TrendingMediaSectionSkeleton';
 
 const DashboardPageLoading = () => {
   return (
     <article className="animate-fade-in space-y-10 font-sans">
-      <DashboardHeaderSkeleton />
+      <DashboardHeroSkeleton />
       <UpNextEpisodesSectionSkeleton />
 
       <section className="space-y-8 pt-4">

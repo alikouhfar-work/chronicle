@@ -30,6 +30,17 @@ const pageFiles = walk(APP).filter((file) => file.endsWith('page.tsx'));
 const read = (file: string) => readFileSync(file, 'utf8');
 const toRepoPath = (file: string) => relative(ROOT, file);
 
+/**
+ * Pages that legitimately own their `h1` without `ownsHeading`, because the
+ * heading lives on a branch that never constructs a shell.
+ *
+ * `/library/[...slug]` returns `PublicMediaPreview` for a signed-out visitor
+ * before `PageShell` exists, so `PublicMediaPreview`'s `h1` is the only heading
+ * on that document. This list is deliberately a hand-written allow-list rather
+ * than a pattern: adding to it is a decision someone has to defend.
+ */
+const SIGNED_OUT_BRANCH_OWNERS = new Set(['src/app/(main)/library/[...slug]/page.tsx']);
+
 describe('page contract', () => {
   it('finds every route', () => {
     // A guardrail that silently matches nothing certifies everything as fine.
@@ -74,9 +85,88 @@ describe('page contract', () => {
 
   it('does not render its own h1', () => {
     // The shell owns the page heading. Two h1s is the defect `/settings/profile`
-    // shipped; none is the defect `/library` shipped.
+    // shipped; none is the defect `/library` shipped. The exception is a page whose
+    // composed body renders the heading itself — it must then declare `ownsHeading`,
+    // which the shell enforces by throwing when the body renders none.
+    //
+    // The probe follows renders, not imports, and it follows them transitively: the
+    // dashboard renders `DashboardHero`, whose `h1` lives one level deeper in
+    // `DashboardHeroIntro`. Matching only direct reads of each imported file passed
+    // while the page was broken, which is exactly the vacuous-guardrail trap.
+    const IMPORTS = /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'(@\/[^']+)'/g;
+
+    const resolveModule = (specifier: string): { source: string; from: string } | null => {
+      const path = specifier.replace('@/', 'src/');
+      const candidates = [
+        join(ROOT, `${path}.tsx`),
+        join(ROOT, `${path}.ts`),
+        join(ROOT, `${path}/index.tsx`),
+        join(ROOT, `${path}/index.ts`),
+      ];
+      for (const candidate of candidates) {
+        try {
+          return { source: readFileSync(candidate, 'utf8'), from: candidate };
+        } catch {
+          // try the next candidate
+        }
+      }
+      return null;
+    };
+
+    /** Renders reachable from `source`, resolved through `@/` imports. */
+    const rendersH1 = (source: string, seen: Set<string>, depth = 0): boolean => {
+      if (depth > 4) return false;
+      if (/<h1\b/.test(source)) return true;
+
+      const rendered = [...source.matchAll(/<([A-Z][A-Za-z0-9]*)[\s/>]/g)].map(
+        (match) => String(match[1]),
+      );
+      if (rendered.length === 0) return false;
+
+      for (const match of source.matchAll(IMPORTS)) {
+        const names = String(match[1]).split(',').map((entry) => entry.trim());
+        const localNames = names
+          .map((entry) => entry.split(/\s+as\s+/).pop() ?? entry)
+          .filter(Boolean);
+        if (!localNames.some((name) => rendered.includes(name))) continue;
+
+        const specifier = String(match[2]);
+
+        // A shell IS the page heading's owner, so following it would flag every
+        // route that renders correctly. The rule is about a *body* that renders a
+        // heading of its own.
+        if (/shared\/ui\/(?:PageShell|AuthShell)$/.test(specifier)) continue;
+
+        const target = resolveModule(specifier);
+        if (!target || seen.has(target.from)) continue;
+
+        seen.add(target.from);
+        if (rendersH1(target.source, seen, depth + 1)) return true;
+      }
+
+      return false;
+    };
+
     const offenders = pageFiles
-      .filter((file) => /<h1\b/.test(read(file)))
+      .filter((file) => {
+        const source = read(file);
+        if (/<h1\b/.test(source)) return true;
+
+        const carriesHeading = rendersH1(source, new Set([file]));
+
+        // Match the *prop*, not the word: a comment that names `ownsHeading` must
+        // not be able to satisfy this rule, which is what let the first negative
+        // control pass while the prop was gone.
+        const declaresOwnership = /<PageShell\b[^>]*\bownsHeading\b/.test(source);
+
+        return carriesHeading && !declaresOwnership;
+      })
+      // A page may render its own heading on a branch that never reaches a shell at
+      // all. `/library/[...slug]` returns `PublicMediaPreview` for a signed-out
+      // visitor before `PageShell` is ever constructed, so its `h1` is the only
+      // heading on that document — correct, and out of this rule's scope. Named
+      // here rather than pattern-matched, so a new exception has to be justified.
+      .filter((file) => !SIGNED_OUT_BRANCH_OWNERS.has(toRepoPath(file)))
       .map(toRepoPath)
       .sort();
 
@@ -131,13 +221,27 @@ describe('page contract', () => {
   });
 
   it('keeps one page-title size for everything that is not the dashboard', () => {
-    // `variant="hero"` is the dashboard's alone; a second hero would reintroduce
-    // the 48px-everywhere drift the plan set out to end.
-    const heroes = pageFiles
-      .filter((file) => /variant="hero"/.test(read(file)))
+    // The dashboard no longer opts into a hero *rank* — its hero owns the heading
+    // composition and sets its own display size. Nothing else may grow one, which
+    // is what `variant="hero"` used to guard. The retired prop is asserted gone so
+    // it cannot come back as a second title scale.
+    const offenders = pageFiles
+      .filter((file) => /variant="hero"|page-title--hero/.test(read(file)))
       .map(toRepoPath)
       .sort();
 
-    expect(heroes).toEqual(['src/app/(main)/(dashboard)/page.tsx']);
+    expect(offenders).toEqual([]);
+  });
+
+  it('declares ownsHeading only on the dashboard', () => {
+    // One composed hero is the budget. A second page taking over its own h1 is how
+    // the five-title-size drift started. Anchored on the prop, not the word, so a
+    // comment cannot satisfy it.
+    const owners = pageFiles
+      .filter((file) => /<PageShell\b[^>]*\bownsHeading\b/.test(read(file)))
+      .map(toRepoPath)
+      .sort();
+
+    expect(owners).toEqual(['src/app/(main)/(dashboard)/page.tsx']);
   });
 });

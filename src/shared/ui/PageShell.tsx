@@ -26,16 +26,30 @@ import type { PageShellProps } from '@/shared/types/pageShell';
  * centring hugs the left edge of the 7xl frame instead of reading as a column.
  * `width="wide"` spans the frame and is deliberately not centred.
  */
-const HeadingGuard = ({ children }: { children: ReactNode }) => {
+/**
+ * `ownsHeading` exists for exactly one route. The dashboard's hero is a composed
+ * panel — artwork, headline and figures in one surface — so its `h1` has to live
+ * inside that composition rather than above it.
+ *
+ * The guard cannot verify the *present* half of that promise: `countHeadings`
+ * walks host elements only, so a heading rendered by a child component is
+ * invisible to it. Asserting here would throw on every correct page (the hero is
+ * a component). That assertion belongs to `src/pageContract.test.ts`, which
+ * resolves rendered components transitively and has a negative control proving it
+ * fails when the hero's `h1` is demoted. What this guard still enforces at runtime
+ * is the half it *can* see: a non-owning body must contain no `h1` at all.
+ */
+const HeadingGuard = ({ children, owns }: { children: ReactNode; owns: boolean }) => {
   // Enforced unconditionally, not just in development: a second `h1` is a
   // document-structure bug, and a guard that only runs in one environment is a
   // guard that ships the defect from the other one.
-  if (countHeadings(children) > 0) {
+  if (!owns && countHeadings(children) > 0) {
     throw new Error(
       'PageShell renders the page h1 — page content must not contain one. ' +
         'Demote it to h2 (a section) or use the title prop.',
     );
   }
+
   return <>{children}</>;
 };
 
@@ -46,10 +60,13 @@ export const PageShell = ({
   description,
   back,
   actions,
-  variant = 'default',
   width = 'default',
+  ownsHeading = false,
 }: PageShellProps) => {
-  const hasHeader = Boolean(eyebrow || title || description || actions);
+  // `title` stays required from every route even when the body owns the heading:
+  // it is the document title the route reads for `generateMetadata`, and an owning
+  // body has no title block to take it from.
+  const hasHeader = !ownsHeading && Boolean(eyebrow || title || description || actions);
 
   return (
     <article
@@ -68,7 +85,7 @@ export const PageShell = ({
           )}
 
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-            <h1 className={`page-title min-w-0 ${variant === 'hero' ? 'page-title--hero' : ''}`}>
+            <h1 className="page-title min-w-0">
               {title}
             </h1>
             {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
@@ -80,7 +97,7 @@ export const PageShell = ({
         </header>
       )}
 
-      <HeadingGuard>{children}</HeadingGuard>
+      <HeadingGuard owns={ownsHeading}>{children}</HeadingGuard>
     </article>
   );
 };

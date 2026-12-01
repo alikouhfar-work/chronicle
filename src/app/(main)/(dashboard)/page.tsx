@@ -1,6 +1,6 @@
 import { PageShell } from '@/shared/ui/PageShell';
-import { DashboardHeader } from '@/modules/dashboard/components/DashboardHeader';
-import { DASHBOARD_PAGE_COPY } from '@/modules/dashboard/constants';
+import { DashboardHero } from '@/modules/dashboard/components/DashboardHero';
+import { DASHBOARD_HERO_COPY } from '@/modules/dashboard/constants';
 import {
   TrendingMovieList,
   TrendingShowList,
@@ -13,14 +13,10 @@ export const dynamic = 'force-dynamic';
 
 const DashboardPage = async () => {
   return (
-    <PageShell
-      variant="hero"
-      width="wide"
-      eyebrow={DASHBOARD_PAGE_COPY.eyebrow}
-      title={DASHBOARD_PAGE_COPY.title}
-      description={DASHBOARD_PAGE_COPY.description}
-    >
-      <DashboardHeader />
+    // `ownsHeading`: the hero below renders the page's only `h1` inside its own
+    // composition. The shell renders no title block here — see `DashboardHero`.
+    <PageShell width="wide" title={DASHBOARD_HERO_COPY.heading} ownsHeading>
+      <DashboardHero />
       <UpNextEpisodesSection />
 
       <section className="space-y-8 pt-4">
