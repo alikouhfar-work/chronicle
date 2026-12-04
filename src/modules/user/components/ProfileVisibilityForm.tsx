@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { IconCheck, IconLoader2 } from '@tabler/icons-react';
+import { IconCheck, IconGlobe, IconLoader2, IconLock, IconUsers } from '@tabler/icons-react';
 import { updateLibraryVisibility } from '@/modules/user/actions/updateLibraryVisibility';
 import { VISIBILITY_COPY } from '@/modules/user/constants';
 import type { ProfileLibraryVisibility } from '@/modules/user/types/profileLibrary';
@@ -9,6 +9,13 @@ import type { ProfileVisibilityFormProps } from '@/modules/user/types/profileVis
 import { toastError, toastSuccess } from '@/shared/lib/toast';
 
 const OPTIONS: readonly ProfileLibraryVisibility[] = ['public', 'followers', 'private'];
+
+/** One glyph per option, matching the sheet's icon-beside-label treatment. */
+const OPTION_ICONS = {
+  public: IconGlobe,
+  followers: IconUsers,
+  private: IconLock,
+} as const;
 
 /**
  * Owner-only. Each option writes immediately; there is no Save button to forget.
@@ -77,12 +84,13 @@ export const ProfileVisibilityForm = ({ value, variant = 'cards' }: ProfileVisib
   }
 
   return (
-    <fieldset className="space-y-2">
-      <legend className="text-xs font-semibold text-ink-secondary">Who can see your library</legend>
-      <div className="grid gap-2 sm:grid-cols-3">
+    <fieldset>
+      <legend className="sr-only">Who can see your library</legend>
+      <div className="grid gap-2">
         {OPTIONS.map((option) => {
           const isActive = selected === option;
           const copy = VISIBILITY_COPY[option];
+          const Icon = OPTION_ICONS[option];
 
           return (
             <button
@@ -91,17 +99,32 @@ export const ProfileVisibilityForm = ({ value, variant = 'cards' }: ProfileVisib
               onClick={() => void choose(option)}
               disabled={saving !== null}
               aria-pressed={isActive}
-              className={`flex min-h-16 cursor-pointer flex-col items-start justify-center gap-1 rounded-control border px-3.5 py-2.5 text-left transition-colors disabled:cursor-wait disabled:opacity-60 ${
+              className={`flex min-h-[62px] cursor-pointer items-start gap-[11px] rounded-control border px-[14px] py-[13px] text-left transition-colors disabled:cursor-wait disabled:opacity-60 ${
                 isActive
                   ? 'border-accent-line bg-accent-soft'
                   : 'border-line bg-surface-soft hover:border-line-control'
               }`}
             >
-              <span className="flex items-center gap-1.5 text-sm font-bold text-ink">
-                {indicator(option)}
-                {copy.label}
+              <span
+                aria-hidden
+                className={`mt-0.5 grid size-[15px] shrink-0 place-items-center rounded-pill border-[1.5px] ${
+                  isActive ? 'border-accent-strong' : 'border-line-control'
+                }`}
+              >
+                {isActive && <span className="size-[7px] rounded-pill bg-accent-strong" />}
               </span>
-              <span className="text-micro leading-snug text-ink-muted">{copy.description}</span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-1.5 text-xs leading-[13px] font-bold text-ink">
+                  <Icon size={13} className="text-accent-ink" aria-hidden />
+                  {copy.label}
+                  {saving === option && (
+                    <IconLoader2 size={11} className="animate-spin motion-reduce:animate-none" />
+                  )}
+                </span>
+                <span className="mt-[3px] block text-micro leading-[1.55] text-ink-muted">
+                  {copy.option}
+                </span>
+              </span>
             </button>
           );
         })}

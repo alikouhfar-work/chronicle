@@ -18,6 +18,7 @@ export const getProfileSummary = async (userId: string): Promise<ProfileSummary 
       email: true,
       image: true,
       libraryVisibility: true,
+      createdAt: true,
     },
   });
 
@@ -29,5 +30,6 @@ export const getProfileSummary = async (userId: string): Promise<ProfileSummary 
     email: user.email,
     image: user.image,
     libraryVisibility: VISIBILITY_FROM_DB[user.libraryVisibility],
+    createdAt: user.createdAt,
   };
 };

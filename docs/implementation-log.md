@@ -1541,3 +1541,84 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
   enforced in `PageShell`: `countHeadings` walks host elements only, so it cannot
   see a child component's `h1` and would throw on every correct page — the static
   test owns that assertion and has a proven negative control.
+
+## 2026-12-04 — Split rail profile + Control room settings (branch `feature/profile-split-rail`)
+
+- **Change.** `/user/[username]` rebuilt as a split rail; `/settings/profile` rebuilt as
+  the Control room. New components: `ProfileRail`, `ProfileSplitRail`, `ProfileSpotlight`,
+  `ProfileActivity`, `ProfileActivityTime`, `ProfileGraphPage`, `ProfileSettingsIdentity`,
+  `ProfileSettingsIndex`, `ProfileSettingsCard`, `ProfileSettingsGraph`,
+  `ProfileSettingsSession`. New routes `/user/[username]/followers` and
+  `/user/[username]/following`. New services `getProfileSpotlight` (WATCHING-status
+  pick) and `getProfileActivity` (real `EpisodeTracking.watchedAt` +
+  `MovieTracking.completedAt`); pure `lib/profileActivity.ts`, `lib/railStats.ts`,
+  `lib/profileGraph.ts`. Deleted `ProfileIdentity`, `ProfileStatStrip`,
+  `ProfileSettingsHeader`, `ProfileSettingsSection`, `FollowSummary` (+ its test) and
+  the `profileIdentity` / `profileStatStrip` types. No migration, no schema change.
+- **Why.** The two pages did not belong to the shipped system: the profile stacked
+  identity → strip → shelf → two full people lists all at the same weight, with the
+  graph ~1,500px below the fold; settings stated every label twice and left its right
+  half empty. The design was chosen from a nine-sheet exploration (Split rail + Control
+  room) that lived in a scratch `design-system/redesign/` directory — **that directory
+  was removed once the implementation landed**, so the shipped components are now the
+  only record of it. `screenshots/profile-split-rail/` holds the rendered result.
+- **The graph left the page on purpose.** Two full lists under the shelf both doubled
+  the page and gave the same people two places to disagree. The rail owns the counts;
+  the lists are their own routes, so they can be linked, shared and bookmarked. A
+  `#fragment` was never an option here — a cross-page hash into a `force-dynamic` route
+  is applied before the content streams.
+- **Duplicate labels removed where they were actually duplicated.** Visible "Public
+  handle" went from three to two (index row + card title, which is navigation
+  mirroring, not repetition); the field's own caption became `sr-only` so the control
+  keeps its accessible name. The rail carries `@handle` rather than the display name,
+  because `PageShell`'s `h1` above already states it — two tiers of the same word
+  100px apart was the defect. `VISIBILITY_COPY.short` is now `Public` / `Private` so a
+  state chip cannot read as a different setting from the option beside it.
+- **`ownsHeading` was not taken.** The dashboard keeps the only exception; this page's
+  `h1` stays with `PageShell` and the rail's identity is a paragraph, so
+  `pageContract.test.ts` needed no allow-list change.
+- **Verified.** `tsc` clean; `eslint src` clean; `npm test` **503 passed / 44 skipped**
+  (91 files, +3 suites: `profileActivity`, `profileGraph`, `railStats`); `npm run build`
+  ✓ compiled with both new routes prerendered as `ƒ`; `npm run design:audit`
+  **OK for all 13 routes**, one `h1` each at 30/24 except the dashboard's 60/36. Live on
+  the demo account: rail 296px sticky, spotlight 320px, activity 6 rows of real events
+  (series finished 2026-11-26, films 2026-11-20), graph hrefs
+  `/user/demo/followers|following`, `scrollWidth === clientWidth` at 1440 and 390,
+  settings index has no dangling anchors, no duplicate `h2`, and the `#session` jump
+  clears the sticky header.
+- **Notes.** `/_next/image` returns 400 on every page that renders a TMDB poster,
+  including untouched `/library` — `image.tmdb.org` is unreachable from this machine
+  (`curl` → 000). Environmental, not a regression; posters render where the CDN is
+  reachable. Screenshots: `screenshots/profile-split-rail/`.
+
+## 2026-12-04 — Profile & settings rebuilt to the shipped design sheets
+- Change: `/user/[username]` and `/settings/profile` rebuilt against the `Split rail`
+  and `Document` directions from the design sheets, which were restored from `ef35323`
+  to `/tmp` for comparison during the work and are **not** part of this change — the
+  scratch `design-system/redesign/` directory is deleted here, as it was before, and
+  the shipped components are its only record. Both `loading.tsx` files were
+  re-measured to the settled layout. New
+  `shared/lib/monogram.ts` is the single source of truth for initials and colour
+  family (absorbing the retired `shared/lib/createMonogram.ts`, whose three call sites
+  — review cards, cast list, notifications — now import it too). New components:
+  `ProfileSettingsMasthead`, `ProfileSettingsSection`, `ProfileShareButton`,
+  `AvatarStack`, services `getProfileGraphPreview`, types `profileGraphPreview`,
+  `avatarStack`, `profileShareButton`. Deleted `ProfileSettingsCard`,
+  `ProfileSettingsIdentity`, `ProfileSettingsIndex` (superseded by the Document rows).
+- Migration: none.
+- Verified: `tsc` clean; `eslint src` clean; `npm test` **519 passed / 44 skipped**;
+  `npm run build` ✓ compiled; `npm run design:audit` **OK for all 15 routes**.
+  Skeleton vs settled, sampled on the live loading boundary: profile 1 px at 1440 and
+  0 px at 390; settings 1 px at 1440, 1 px at 768 and 1 px at 390. Responsive sweep
+  320→1920: no horizontal overflow, no truncated heading, no interactive control under
+  24 px, settings rows split into two columns from 768 (they were single-column until
+  1024) and the masthead figures wrap 2×2 below 420.
+- Notes: three defects worth naming, all invisible to the previous checks. The avatar
+  tile carried its size class on the inner element beside `h-full w-full`, so `h-full`
+  won and every follow-stack face rendered 8×13 instead of 28×28. A `flex-1` on the
+  handle field's wrapper resolved its `flex-basis` against *height* in a `flex-col`
+  parent, collapsing a 44 px input to 22 px below `sm`. Two monogram implementations
+  existed, so the rail and the settings masthead drew one account in two colours.
+  The page header's action also set the header's height (91/158 px against 86/102 on
+  every other route), now fixed in `PageShell` with the tap target carried by a
+  pseudo-element so layout and hit area are independent.

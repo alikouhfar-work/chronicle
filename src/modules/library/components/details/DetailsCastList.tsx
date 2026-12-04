@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { IconChevronRight } from '@tabler/icons-react';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
-import { createMonogram } from '@/shared/lib/createMonogram';
+import { getMonogram } from '@/shared/lib/monogram';
 import type { DetailsCastListProps } from '@/modules/library/types/detailsCastList';
 
 export const DetailsCastList = ({ credits }: DetailsCastListProps) => {
@@ -36,7 +36,7 @@ export const DetailsCastList = ({ credits }: DetailsCastListProps) => {
                       src={getTmdbImageUrl(member.profilePath, 'avatar', 'w300')!}
                     />
                   ) : (
-                    createMonogram(member.name)
+                    getMonogram(member.name)
                   )}
                 </div>
                 <div className="min-w-0">

@@ -106,6 +106,33 @@
   --text-hero--letter-spacing: -0.02em;
   --text-hero--font-weight: 800;
 
+  /* The profile rail's name. Its own step because the rail is 296px wide and the
+     page rank (24→30px) has to fit beside a portrait and a handle without
+     wrapping a two-word name; the "Split rail" sheet pins it at 22px and it is
+     the page `h1` there, so it cannot borrow `.page-title`. The audit's `rail`
+     rank asserts this exact size on `/user/[username]`.
+
+     Line height is `normal`, not a ratio: at 22px the sheet's name block is 28px
+     tall, and any `1.15`-style leading renders it 25px and shifts everything
+     below it up by 3px. */
+  --text-name: 1.375rem; /* 22px */
+  --text-name--line-height: normal;
+  --text-name--letter-spacing: -0.025em;
+  --text-name--font-weight: 800;
+
+
+  /* The rail's stat labels and values. The sheet draws the label at 8.5px and the
+     value at 17px, neither of which the five-step scale has — 8.5px is below the
+     11px floor the audit pass settled on across 97 sites. These two steps exist
+     so the rail can hit the sheet's *geometry* (a 55px cell) without reopening
+     that cleanup, and they are for the rail's counted grid only. */
+  --text-stat-label: 0.53125rem; /* 8.5px */
+  --text-stat-label--line-height: 1.3;
+  --text-stat-label--letter-spacing: 0.09em;
+  --text-stat: 1.0625rem; /* 17px */
+  --text-stat--line-height: 1.3;
+  --text-stat--letter-spacing: -0.02em;
+
   /* Line heights: Tailwind ships `leading-tight/snug/normal/relaxed/loose`;
      these two name the only pair the product actually uses. */
   --leading-heading: 1.1; /* display lines, one per screen */
@@ -254,6 +281,82 @@
   }
 }
 
+/* Monogram colour families.
+   ---------------------------------------------------------------------------
+   A profile, a follow graph and an activity feed are mostly people with no
+   portrait uploaded, so the monogram is the normal case, not the fallback.
+   One accent tint for every person makes a community list unreadable — every row
+   looks like the same row. The design sheet hashes a name into one of seven
+   families so each person is stable across pages and visits while the list stays
+   visually separable.
+
+   These live here, as classes, because the design guardrail bans raw hex and raw
+   palette families in components — a gradient stopped being expressible with the
+   token utilities once it needed two literal stops. */
+.monogram-0 {
+  background: linear-gradient(145deg, #6d28d9, #312e81);
+  color: #ede9fe;
+}
+.monogram-1 {
+  background: linear-gradient(145deg, #0f766e, #134e4a);
+  color: #ccfbf1;
+}
+.monogram-2 {
+  background: linear-gradient(145deg, #9f1239, #4c0519);
+  color: #ffe4e6;
+}
+.monogram-3 {
+  background: linear-gradient(145deg, #b45309, #451a03);
+  color: #fef3c7;
+}
+.monogram-4 {
+  background: linear-gradient(145deg, #1d4ed8, #172554);
+  color: #dbeafe;
+}
+.monogram-5 {
+  background: linear-gradient(145deg, #6b21a8, #3b0764);
+  color: #f3e8ff;
+}
+.monogram-6 {
+  background: linear-gradient(145deg, #475569, #1e293b);
+  color: #e2e8f0;
+}
+
+/* The rail's own portrait: the accent family plus an outer halo, so the person
+   the page is about reads as the subject rather than as one more monogram. */
+.monogram-hero {
+  border: 2px solid color-mix(in srgb, var(--color-accent-bright) 30%, transparent);
+  background: linear-gradient(145deg, var(--color-accent-bright) 0%, #4c1d95 60%, #1e1b4b 100%);
+  color: #f5f3ff;
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--color-accent-bright) 10%, transparent),
+    var(--shadow-glow);
+}
+
+/* The page header's action slot.
+   ---------------------------------------------------------------------------
+   A page action must not set the header's height. It did: a 40px "View public
+   profile" button made `/settings/profile`'s header 91px where every other route
+   measured 86px, and at 390 the button wrapped under the title and the header
+   ballooned to 158px against 102px everywhere else. Two pages disagreed with ten.
+
+   So the slot is the title's line box (28px mobile, 35px desktop) and the action
+   fills it. The tap target is separated from the layout box: the button still
+   needs 44px of hit area at mobile, and it gets it from a pseudo-element that
+   overhangs the slot without contributing to layout. Height is layout; the tap
+   target is not. */
+.action-slot > * {
+  height: 100%;
+}
+.action-slot > a {
+  position: relative;
+}
+.action-slot > a::after {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+
 /* Ambient lighting: one hue, two stops. Mixed from the accent only — the
    indigo `--color-secondary` that used to supply the second stop is not part
    of the palette. */
@@ -357,4 +460,3 @@ article[id^='comment-']:target {
     bottom: 1.5rem !important;
   }
 }
-

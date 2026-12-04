@@ -30,7 +30,12 @@ const ROUTES = [
   { path: '/search', variant: 'default' },
   { path: '/notes', variant: 'default' },
   { path: '/settings/profile', variant: 'default' },
-  { path: '/user/demo', variant: 'default' },
+  // The profile's `h1` is the person's name inside the rail, at the sheet's 22px
+  // — the page has no title block above the columns. Its own rank so the audit
+  // still asserts an exact size instead of loosening the default.
+  { path: '/user/demo', variant: 'rail' },
+  { path: '/user/demo/followers', variant: 'default' },
+  { path: '/user/demo/following', variant: 'default' },
   { path: '/person/287', variant: 'default' },
   { path: '/library/movie/1003596', variant: 'default' },
   { path: '/search/movie/550', variant: 'default' },
@@ -48,6 +53,9 @@ const EXPECTED = {
   // still fail, because every other route asserts an exact size.
   display: { at1440: 48, at390: 36 },
   default: { at1440: '30px', at390: '24px' },
+  // The profile rail's name: one size at both breakpoints, because the rail is
+  // 296px wide on a desktop and full-width on a phone.
+  rail: { at1440: '22px', at390: '22px' },
   gap: { at1440: 32, at390: 24 },
 };
 

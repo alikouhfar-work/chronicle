@@ -183,19 +183,31 @@ src/modules/<domain>/
   decide add-vs-delete. Library access is decided only by `canViewLibrary`
   (owner → always, `PUBLIC` → anyone, `FOLLOWERS` → a real edge, `PRIVATE` → nobody).
   `/user/[username]` is the profile page (renamed from `/u/[username]`; `next.config.ts`
-  keeps a permanent `/u/:username` → `/user/:username` redirect for old links). The
-  page is an **Inspect** surface: `ProfileIdentity` (not a card — portrait, name,
-  `@handle · Joined · access`, follower counts as `#followers`/`#following` anchors),
-  `ProfileStatStrip` (Films/Series/Episodes/Watched from `getProfileStats` — **gated on
-  library access**, because the counts describe the shelf a refusal is protecting),
-  then the shelf (`ProfileLibraryTabs` = underline tabs + `ProfileLibrarySortSelect`
-  over `lib/sortProfileLibrary`) and the two `FollowList` panels. The owner sees
-  `ProfileVisibilityForm` in its `segmented` variant; settings uses `cards`.
-  Profile settings (`/settings/profile`) is `ProfileSettingsHeader` + four
-  `ProfileSettingsSection` hairline bands (handle, visibility, graph, session);
-  `getProfileSummary` returns the already-mapped app visibility value. Both link
-  through `/user/<handle>#followers` / `#following` (the `FollowList` sections carry
-  those ids); the lists themselves live only on the public profile.
+  keeps a permanent `/u/:username` → `/user/:username` redirect for old links). It is
+  the **split rail**: `ProfileSplitRail` puts `ProfileRail` in a sticky 296px column
+  (avatar, `@handle`, join date, edit/view action, the four counted facts from
+  `getProfileStats` — **gated on library access**, because the counts describe the shelf
+  a refusal is protecting — and the graph counts), and the wide column carries
+  `ProfileSpotlight` (the WATCHING-status pick from `getProfileSpotlight`, tall, with a
+  designed empty state), the shelf (`ProfileLibraryTabs` = underline tabs +
+  `ProfileLibrarySortSelect` over `lib/sortProfileLibrary`) and `ProfileActivity`
+  (`getProfileActivity` → `lib/profileActivity`: real `EpisodeTracking.watchedAt` +
+  `MovieTracking.completedAt`, same-day same-show batches collapsed into one event).
+  The rail shows **`@handle`, not the display name** — `PageShell`'s `h1` above already
+  states the name, and repeating it 100px lower is the duplicate-label defect the
+  rebuild removed. The owner sees `ProfileVisibilityForm` in its `segmented` variant.
+  **The follow lists are their own routes** — `/user/[username]/followers|following`
+  (`ProfileGraphPage`) — because two full lists under the shelf doubled the page and let
+  the same people disagree in two places; a `#fragment` was never viable (a cross-page
+  hash into a `force-dynamic` route is applied before the content streams, and the old
+  `#followers` anchors were removed for that reason). Paths come from
+  `lib/profileGraph` so the rail and the routes cannot drift.
+  Profile settings (`/settings/profile`) is the **Control room**:
+  `ProfileSettingsIndex` (sticky anchors from `PROFILE_SETTINGS_SECTIONS`, one source for
+  the index, the numbering and the ids) + `ProfileSettingsIdentity` + four
+  `ProfileSettingsCard`s (handle, visibility, graph, session) via
+  `ProfileSettingsGraph` / `ProfileSettingsSession`. `getProfileSummary` returns the
+  already-mapped app visibility value plus `createdAt` for the join chip.
 - **Page width is declared once.** `(main)/layout.tsx` owns
   `mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8` and the header's inner row
   repeats that gutter; pages inside it declare no `mx-auto`, `w-full` or

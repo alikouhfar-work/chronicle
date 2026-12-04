@@ -48,10 +48,10 @@ export const ProfileFollowButton = ({
       disabled={pending}
       aria-busy={pending}
       aria-pressed={following}
-      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control px-5 text-xs font-bold transition-colors disabled:cursor-wait disabled:opacity-60 ${
+      className={`inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-control px-4 text-xs font-bold transition-colors disabled:cursor-wait disabled:opacity-60 lg:h-10 ${
         following
           ? 'border border-line-control bg-transparent text-ink-secondary hover:border-danger/40 hover:bg-danger-soft hover:text-danger'
-          : 'bg-accent text-on-accent hover:bg-accent-bright'
+          : 'bg-accent text-on-accent shadow-glow hover:bg-accent-bright'
       }`}
     >
       {following ? (

@@ -233,15 +233,22 @@ describe('page contract', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('declares ownsHeading only on the dashboard', () => {
-    // One composed hero is the budget. A second page taking over its own h1 is how
-    // the five-title-size drift started. Anchored on the prop, not the word, so a
+  it('declares ownsHeading only on composed pages that own their h1', () => {
+    // Two composed headings are the budget, and each one is a *surface*, not a
+    // title block: the dashboard's hero (artwork + headline + figures in one
+    // panel) and the public profile's rail (portrait + name + handle + counts in
+    // one card). The "Split rail" sheet has no title above its columns — the
+    // name inside the rail *is* the page heading — so the route cannot take the
+    // shell's title block as well. Anchored on the prop, not the word, so a
     // comment cannot satisfy it.
     const owners = pageFiles
       .filter((file) => /<PageShell\b[^>]*\bownsHeading\b/.test(read(file)))
       .map(toRepoPath)
       .sort();
 
-    expect(owners).toEqual(['src/app/(main)/(dashboard)/page.tsx']);
+    expect(owners).toEqual([
+      'src/app/(main)/(dashboard)/page.tsx',
+      'src/app/(main)/user/[username]/page.tsx',
+    ]);
   });
 });

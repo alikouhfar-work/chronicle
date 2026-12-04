@@ -7,7 +7,7 @@ import {
   notificationTime,
 } from '@/modules/notifications/lib/notificationFormat';
 import type { NotificationListProps } from '@/modules/notifications/types/notificationList';
-import { createMonogram } from '@/shared/lib/createMonogram';
+import { getMonogram } from '@/shared/lib/monogram';
 import { EmptyState } from '@/shared/ui/EmptyState';
 
 /** The bell popover's body: loading, failure, empty, or the mention rows. */
@@ -63,7 +63,7 @@ export const NotificationList = ({ items, loading, error, onItemClick }: Notific
                 />
               ) : (
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-pill border border-accent-line bg-accent-bright/15 text-micro font-bold text-accent-ink">
-                  {createMonogram(actorName).slice(0, 2) || 'CU'}
+                  {getMonogram(actorName)}
                 </div>
               )}
               <span className="min-w-0 flex-1">

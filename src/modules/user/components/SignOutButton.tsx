@@ -19,7 +19,7 @@ export const SignOutButton = () => {
       type="button"
       onClick={handleSignOut}
       disabled={signingOut}
-      className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-control border border-danger/40 bg-transparent px-4 text-xs font-semibold text-danger transition-colors hover:bg-danger-soft disabled:cursor-wait disabled:opacity-50 sm:w-auto"
+      className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-control border border-danger/40 bg-transparent px-3 text-micro font-bold text-danger transition-colors hover:bg-danger-soft disabled:cursor-wait disabled:opacity-50 sm:w-auto sm:flex-none lg:h-8"
     >
       {signingOut ? (
         <IconLoader2 size={14} className="animate-spin motion-reduce:animate-none" />

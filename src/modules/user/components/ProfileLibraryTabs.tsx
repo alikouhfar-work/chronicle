@@ -19,9 +19,10 @@ const TAB_ICONS = { shows: IconDeviceTv, movies: IconMovie } as const;
  * The shelf: which list is on screen, in what order, and nothing else. The page
  * fetched both lists once; this owns two pieces of view state and no data.
  *
- * The tab row is an underline, not a pill track with a white active chip — the
- * active tab is the one thing on the page that should read as selected, not as
- * the brightest object in the frame.
+ * The toolbar is the sheet's: the tabs are an underline on a hairline that runs
+ * the full width of the row, and the sort control is a compact chip sitting on
+ * that same line — not a native `<select>` in a separate column, which is what
+ * made the old header read as a form rather than as a section head.
  */
 export const ProfileLibraryTabs = ({ movies, shows }: ProfileLibraryTabsProps) => {
   const [tab, setTab] = useState<ProfileLibraryTab>(
@@ -39,9 +40,9 @@ export const ProfileLibraryTabs = ({ movies, shows }: ProfileLibraryTabsProps) =
   const emptyCopy = PROFILE_LIBRARY_EMPTY_COPY[tab];
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line">
-        <div role="tablist" aria-label="Shared library" className="flex items-center gap-5">
+    <div className="space-y-[18px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line">
+        <div role="tablist" aria-label="Shared library" className="flex items-center gap-[22px]">
           {tabs.map((option) => {
             const isActive = tab === option.id;
             const Icon = TAB_ICONS[option.id];
@@ -53,16 +54,16 @@ export const ProfileLibraryTabs = ({ movies, shows }: ProfileLibraryTabsProps) =
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setTab(option.id)}
-                className={`-mb-px flex min-h-11 cursor-pointer items-center gap-2 border-b-2 px-0.5 text-sm transition-colors ${
+                className={`-mb-px flex min-h-11 cursor-pointer items-center gap-[7px] border-b-2 px-px text-xs transition-colors ${
                   isActive
                     ? 'border-accent-strong font-bold text-ink'
-                    : 'border-transparent font-medium text-ink-muted hover:border-line-strong hover:text-ink-secondary'
+                    : 'border-transparent font-semibold text-ink-muted hover:border-line-strong hover:text-ink-secondary'
                 }`}
               >
-                <Icon size={15} className={isActive ? 'text-accent-ink' : 'text-ink-subtle'} />
+                <Icon size={14} className={isActive ? 'text-accent-ink' : 'text-ink-subtle'} />
                 {option.label}
                 <span
-                  className={`rounded-pill px-1.5 py-0.5 text-micro font-semibold tabular-nums ${
+                  className={`rounded-pill px-1.5 py-0.5 text-micro font-bold tabular-nums ${
                     isActive ? 'bg-accent-soft text-accent-ink' : 'bg-surface-soft text-ink-muted'
                   }`}
                 >
@@ -73,7 +74,7 @@ export const ProfileLibraryTabs = ({ movies, shows }: ProfileLibraryTabsProps) =
           })}
         </div>
 
-        <div className="-mt-1 pb-2">
+        <div className="pb-1">
           <ProfileLibrarySortSelect value={sort} onChange={setSort} />
         </div>
       </div>
@@ -86,7 +87,7 @@ export const ProfileLibraryTabs = ({ movies, shows }: ProfileLibraryTabsProps) =
           compact
         />
       ) : (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-[22px] sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
           {active.map((item) => (
             <ProfileLibraryCard key={`${item.mediaType}-${item.id}`} item={item} />
           ))}

@@ -13,7 +13,7 @@ import { ReviewEditForm } from '@/modules/comments/components/ReviewEditForm';
 import { ReviewOwnerActions } from '@/modules/comments/components/ReviewOwnerActions';
 import { absoluteTime, relativeTime, toGridAttachments } from '@/modules/comments/lib/commentFeedFormat';
 import type { ReviewCardProps } from '@/modules/comments/types/reviewCard';
-import { createMonogram } from '@/shared/lib/createMonogram';
+import { getMonogram } from '@/shared/lib/monogram';
 import { toastError } from '@/shared/lib/toast';
 
 // Only mounts once a reader opens the reason picker.
@@ -107,7 +107,7 @@ export const ReviewCard = ({
           />
         ) : (
           <div className="flex size-9 shrink-0 items-center justify-center rounded-pill border border-accent-line bg-accent-bright/15 text-micro font-bold text-accent-ink">
-            {createMonogram(authorName).slice(0, 2) || 'CU'}
+            {getMonogram(authorName)}
           </div>
         )}
 

@@ -7,4 +7,6 @@ export type ProfileSummary = {
   image: string | null;
   /** App value, mapped in the service so settings need not know the DB enum. */
   libraryVisibility: ProfileLibraryVisibility;
+  /** When the account was created, for the identity panel's join chip. */
+  createdAt: Date;
 };
