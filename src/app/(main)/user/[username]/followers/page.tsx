@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { auth } from '@/infra/auth/auth';
-import { getPublicProfile } from '@/modules/user/services/getPublicProfile';
-import { getFollowState } from '@/modules/user/services/getFollowState';
-import { getFollowList } from '@/modules/user/services/getFollowList';
-import { buildProfileGraphCounts } from '@/modules/user/lib/profileGraph';
-import { ProfileGraphPage } from '@/modules/user/components/ProfileGraphPage';
+import { getPublicProfile } from '@/features/user/server';
+import { getFollowState } from '@/features/user/server';
+import { getFollowList } from '@/features/user/server';
+import { buildProfileGraphCounts } from '@/features/user';
+import { ProfileGraphPage } from '@/features/user';
 import { PageShell } from '@/shared/ui/PageShell';
-import type { ProfileGraphRouteProps } from '@/modules/user/types/profileGraphRoute';
+import type { ProfileGraphRouteProps } from '@/features/user';
 
 export const dynamic = 'force-dynamic';
 

@@ -2,18 +2,18 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import type { MediaType } from '@/shared/types/media';
 import { parseTmdbId } from '@/shared/lib/validate';
-import { getTitleDetails } from '@/modules/discovery/search/queries/getTitleDetails';
+import { getTitleDetails } from '@/features/discovery/server';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';
 import { PageShell } from '@/shared/ui/PageShell';
-import type { TitleDetailsPageProps } from '@/modules/discovery/search/types/titleDetails';
-import { TitleDetailsView } from '@/modules/discovery/search/components/TitleDetailsView';
-import { getMovieCredits } from '@/modules/movie/queries/getMovieCredits';
-import { getShowCredits } from '@/modules/show/queries/getShowCredits';
-import { getSimilarMovies } from '@/modules/movie/queries/getSimilarMovies';
-import { getSimilarShows } from '@/modules/show/queries/getSimilarShows';
-import { getTrackedMoviesLookup } from '@/modules/movie/services/getTrackedMoviesLookup';
-import { getTrackedShowsLookup } from '@/modules/show/services/getTrackedShowsLookup';
+import type { TitleDetailsPageProps } from '@/features/discovery';
+import { TitleDetailsView } from '@/features/discovery/server';
+import { getMovieCredits } from '@/features/movie/server';
+import { getShowCredits } from '@/features/show/server';
+import { getSimilarMovies } from '@/features/movie/server';
+import { getSimilarShows } from '@/features/show/server';
+import { getTrackedMoviesLookup } from '@/features/movie/server';
+import { getTrackedShowsLookup } from '@/features/show/server';
 
 const isMediaType = (value: string): value is MediaType =>
   value === 'movie' || value === 'tv';

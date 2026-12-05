@@ -1,7 +1,7 @@
 import { AuthShell } from '@/shared/ui/AuthShell';
 import { availableProviders, demoLogin } from '@/infra/auth/auth';
-import { LoginForm } from '@/modules/auth/components/LoginForm';
-import type { LoginPageProps } from '@/modules/auth/types/loginPage';
+import { LoginForm } from '@/features/auth';
+import type { LoginPageProps } from '@/features/auth';
 
 const ERROR_MESSAGES: Record<string, string> = {
   CredentialsSignin: 'Incorrect email or password. Please try again.',

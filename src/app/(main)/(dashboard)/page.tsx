@@ -1,13 +1,8 @@
 import { PageShell } from '@/shared/ui/PageShell';
-import { DashboardHero } from '@/modules/dashboard/components/DashboardHero';
-import { DASHBOARD_HERO_COPY } from '@/modules/dashboard/constants';
-import {
-  TrendingMovieList,
-  TrendingShowList,
-  UpcomingEpisodeList,
-  UpcomingMovieList,
-} from '@/modules/dashboard';
-import { UpNextEpisodesSection } from '@/modules/episode-season/components/upNext/UpNextEpisodesSection';
+import { DashboardHero } from '@/features/dashboard/server';
+import { DASHBOARD_HERO_COPY } from '@/features/dashboard';
+import { TrendingMovieList, TrendingShowList, UpcomingEpisodeList, UpcomingMovieList } from '@/features/dashboard/server';
+import { UpNextEpisodesSection } from '@/features/episode-season/server';
 
 export const dynamic = 'force-dynamic';
 

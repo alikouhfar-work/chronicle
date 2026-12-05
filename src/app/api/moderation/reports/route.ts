@@ -1,11 +1,8 @@
 import { env } from '@/infra/env';
 import { NextResponse } from 'next/server';
 import { logError, logInfo } from '@/infra/logging/logger';
-import {
-  applyModerationDecision,
-  listModerationQueue,
-} from '@/modules/comments/services/moderateComments';
-import { parseModerationDecision } from '@/modules/comments/lib/parseModerationDecision';
+import { applyModerationDecision, listModerationQueue } from '@/features/comments/server';
+import { parseModerationDecision } from '@/features/comments';
 import { AppError } from '@/shared/lib/errors';
 import { readJsonBody } from '@/shared/lib/parse';
 

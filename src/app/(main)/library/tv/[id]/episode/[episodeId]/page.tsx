@@ -5,21 +5,21 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { format } from 'date-fns';
 import { IconCalendar, IconClock, IconMessage } from '@tabler/icons-react';
-import { getTrackedEpisode } from '@/modules/episode-season/services/getTrackedEpisode';
-import { getEpisodeDetails } from '@/modules/episode-season/services/getEpisodeDetails';
-import { getCommentViewer } from '@/modules/comments/services/getCommentViewer';
-import { MediaCommentTabs } from '@/modules/comments/components/MediaCommentTabs';
-import { MediaCommentTabsSkeleton } from '@/modules/comments/components/MediaCommentTabsSkeleton';
-import { listComments } from '@/modules/comments/services/listComments';
-import { toInitialCommentPage } from '@/modules/comments/lib/toInitialCommentPage';
-import { DEFAULT_COMMENT_LIMIT } from '@/modules/comments/constants';
-import { listNotes } from '@/modules/notes/services/listNotes';
+import { getTrackedEpisode } from '@/features/episode-season/server';
+import { getEpisodeDetails } from '@/features/episode-season/server';
+import { getCommentViewer } from '@/features/comments';
+import { MediaCommentTabs } from '@/features/comments';
+import { MediaCommentTabsSkeleton } from '@/features/comments';
+import { listComments } from '@/features/comments';
+import { toInitialCommentPage } from '@/features/comments/server';
+import { DEFAULT_COMMENT_LIMIT } from '@/features/comments';
+import { listNotes } from '@/features/notes';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';
 import { PageShell } from '@/shared/ui/PageShell';
 import { formatMinutes } from '@/shared/lib/formatMinutes';
 
-import type { EpisodePageProps } from '@/modules/episode-season/types/episodePage';
+import type { EpisodePageProps } from '@/features/episode-season';
 
 export const dynamic = 'force-dynamic';
 

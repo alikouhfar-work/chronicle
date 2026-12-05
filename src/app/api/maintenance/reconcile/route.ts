@@ -1,7 +1,7 @@
 import { env } from '@/infra/env';
 import { NextResponse } from 'next/server';
 import { logError, logInfo } from '@/infra/logging/logger';
-import { reconcileCounters } from '@/modules/rewatch/services/reconcileCounters';
+import { reconcileCounters } from '@/features/rewatch/server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

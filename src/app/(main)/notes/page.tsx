@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { IconNotes, IconSearch, IconSearchOff } from '@tabler/icons-react';
 import { auth } from '@/infra/auth/auth';
-import { NoteTimestamp } from '@/modules/notes/components/NoteTimestamp';
-import { listNotesForUser } from '@/modules/notes/services/listNotesForUser';
-import { NOTES_PAGE_COPY, NOTE_PAGE_SIZE } from '@/modules/notes/constants';
+import { NoteTimestamp } from '@/features/notes';
+import { listNotesForUser } from '@/features/notes/server';
+import { NOTES_PAGE_COPY, NOTE_PAGE_SIZE } from '@/features/notes';
 import { PageShell } from '@/shared/ui/PageShell';
 import { EmptyState } from '@/shared/ui/EmptyState';
 

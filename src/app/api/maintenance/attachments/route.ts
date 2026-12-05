@@ -2,7 +2,7 @@ import { env } from '@/infra/env';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/infra/db/prisma';
 import { COMMENT_ATTACHMENT_PREFIX, getCommentStorage } from '@/infra/storage/storage';
-import { planAttachmentSweep } from '@/modules/comments/lib/planAttachmentSweep';
+import { planAttachmentSweep } from '@/features/comments';
 import { logError, logInfo } from '@/infra/logging/logger';
 
 export const runtime = 'nodejs';

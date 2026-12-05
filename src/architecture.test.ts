@@ -1,5 +1,5 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, dirname, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
@@ -115,12 +115,12 @@ describe('server-first rendering', () => {
 /**
  * Layering (Phase 5, WP-25).
  *
- * The dependency direction is `app → modules → shared → infra`. The two rules
+ * The dependency direction is `app → features → shared → infra`. The two rules
  * below are absolute; the third is a ratchet over the feature-to-feature edges
  * that exist today, so new ones cannot appear without editing this list on
  * purpose.
  */
-const MODULE_IMPORT = /from\s+['"]@\/modules\/([a-z-]+)/g;
+const MODULE_IMPORT = /from\s+['"]@\/features\/([a-z-]+)/g;
 
 const featureImportsOf = (file: string): string[] =>
   [...readFileSync(file, 'utf8').matchAll(MODULE_IMPORT)].flatMap((m) => (m[1] ? [m[1]] : []));
@@ -135,7 +135,7 @@ describe('layer direction', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('keeps infra/ below shared/ and modules/', () => {
+  it('keeps infra/ below shared/ and features/', () => {
     const offenders = sourceFiles
       .filter((file) => toRepoPath(file).startsWith('src/infra/'))
       .filter((file) => {
@@ -168,7 +168,7 @@ describe('layer direction', () => {
     const offenders: string[] = [];
     for (const file of sourceFiles) {
       const repoPath = toRepoPath(file);
-      if (!repoPath.startsWith('src/modules/') || /\.test\.|__fixtures__/.test(repoPath)) continue;
+      if (!repoPath.startsWith('src/features/') || /\.test\.|__fixtures__/.test(repoPath)) continue;
 
       const from = repoPath.split('/')[2];
       for (const to of new Set(featureImportsOf(file))) {
@@ -219,14 +219,14 @@ describe('server env stays server-side', () => {
 describe('module public surface', () => {
   it('keeps barrels re-exporting only their own module', () => {
     const offenders = sourceFiles
-      .filter((file) => /^src\/modules\/[a-z-]+\/index\.ts$/.test(toRepoPath(file)))
+      .filter((file) => /^src\/features\/[a-z-]+\/index\.ts$/.test(toRepoPath(file)))
       .flatMap((file) => {
         const own = toRepoPath(file).split('/')[2];
         const specifiers = [
           ...readFileSync(file, 'utf8').matchAll(/from\s+['"]([^'"]+)['"]/g),
         ].flatMap((m) => (m[1] ? [m[1]] : []));
         return specifiers
-          .filter((spec) => spec.includes('@/') && !spec.includes(`@/modules/${own}`))
+          .filter((spec) => spec.includes('@/') && !spec.includes(`@/features/${own}`))
           .map((spec) => `${own}: ${spec}`);
       });
 
@@ -235,8 +235,188 @@ describe('module public surface', () => {
 
   it('does not import a barrel by file path', () => {
     const offenders = sourceFiles
-      .filter((file) => /from\s+['"]@\/modules\/[a-z-]+\/index['"]/.test(readFileSync(file, 'utf8')))
+      .filter((file) => /from\s+['"]@\/features\/[a-z-]+\/index['"]/.test(readFileSync(file, 'utf8')))
       .map(toRepoPath);
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('does not deep-import another feature — index.ts is the only entry point', () => {
+    // Constitution Article III.2. A feature's own files may reach into themselves
+    // freely; what is banned is `@/features/<other>/anything-but-a-declared-entry`.
+    //
+    // A feature has exactly two entry points: `index.ts` (client-safe public
+    // surface) and `server.ts` (the same, for server-only capability). Both are
+    // deliberate files at the feature root; everything below them is internal.
+    const DECLARED_ENTRIES = new Set(['index', 'server']);
+    const offenders: string[] = [];
+
+    for (const file of sourceFiles) {
+      const repoPath = toRepoPath(file);
+      if (!repoPath.startsWith('src/')) continue;
+
+      const own = repoPath.startsWith('src/features/') ? repoPath.split('/')[2] : null;
+      const source = readFileSync(file, 'utf8');
+
+      for (const match of source.matchAll(/from\s+['"]@\/features\/([a-z-]+)\/([^'"]+)['"]/g)) {
+        const [, target, rest] = match;
+        if (!target || !rest) continue;
+        // A feature importing itself by deep path is fine.
+        if (own === target) continue;
+        // A declared entry point is legal; the barrel-by-filename case is its own test.
+        if (DECLARED_ENTRIES.has(rest)) continue;
+        offenders.push(`${repoPath}: @/features/${target}/${rest}`);
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+
+  it('gives every feature a barrel', () => {
+    const features = readdirSync(join(process.cwd(), 'src/features')).filter((entry) =>
+      statSync(join(process.cwd(), 'src/features', entry)).isDirectory(),
+    );
+
+    // Every feature directory must expose index.ts as its public surface.
+    const withoutBarrel = features.filter(
+      (feature) =>
+        !sourceFiles.some((file) => toRepoPath(file) === `src/features/${feature}/index.ts`),
+    );
+
+    expect(features.length).toBeGreaterThan(0);
+    expect(withoutBarrel).toEqual([]);
+  });
+
+  it('keeps server-only code out of the client-safe barrel', () => {
+    // What this protects, and why it is not theoretical: an ESM re-export is
+    // unconditional. When `index.ts` re-exported a module that reaches Prisma or
+    // `next/headers`, every Client Component importing the barrel pulled the
+    // server graph into the browser bundle and `next build` died with
+    // "You're importing a module that depends on next/headers" or an unresolved
+    // Node builtin ('dns', 'fs', 'net', 'tls'). The fix is a second entry point,
+    // `server.ts`, which only server code may import.
+    //
+    // The reach test must be TRANSITIVE. A one-level check on the barrel's direct
+    // target passes vacuously: `fetchCredits` looks clean and only reaches the
+    // server two hops down through `@/infra/tmdb/forUser`. Proven with a control
+    // (re-adding that export turns this red).
+    const SERVER_REACH =
+      /@\/infra\/(db\/prisma|tmdb\/forUser|storage)|from 'next\/headers'|import 'server-only'|@prisma\/client/;
+
+    const resolves = (target: string): string | null => {
+      for (const candidate of [target, `${target}.ts`, `${target}.tsx`, `${target}/index.ts`]) {
+        if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
+      }
+      return null;
+    };
+
+    const reachesServer = (file: string, seen: Set<string> = new Set()): boolean => {
+      if (seen.has(file)) return false;
+      seen.add(file);
+
+      const source = readFileSync(file, 'utf8');
+      // A `'use server'` action is an RPC boundary: the client may import it.
+      if (source.slice(0, 300).includes("'use server'")) return false;
+      if (SERVER_REACH.test(source)) return true;
+
+      for (const match of source.matchAll(/import\s+(type\s+)?[^;]*from\s+'(@\/[^']+|\.\.?\/[^']+)'/g)) {
+        // A type-only import is erased at compile time and cannot pull runtime code.
+        if (match[1]) continue;
+        const specifier = match[2];
+        if (!specifier) continue;
+        // A cross-feature barrel is checked by that feature's own iteration; following
+        // it here would recurse into unrelated graphs (e.g. a type re-export chain).
+        if (specifier.startsWith('@/features/')) continue;
+        const base = specifier.startsWith('@/')
+          ? join(process.cwd(), specifier.replace('@/', 'src/'))
+          : join(dirname(file), specifier);
+        const resolved = resolves(base);
+        if (resolved && reachesServer(resolved, seen)) return true;
+      }
+
+      return false;
+    };
+
+    const offenders: string[] = [];
+    const features = readdirSync(join(process.cwd(), 'src/features')).filter((entry) =>
+      statSync(join(process.cwd(), 'src/features', entry)).isDirectory(),
+    );
+
+    for (const feature of features) {
+      const barrel = join(process.cwd(), 'src/features', feature, 'index.ts');
+      if (!existsSync(barrel)) continue;
+
+      for (const match of readFileSync(barrel, 'utf8').matchAll(
+        /export\s+(type\s+)?\{[^}]*\}\s+from\s+'(\.[^']+)'/g,
+      )) {
+        // A type-only re-export is erased at compile time and ships no runtime
+        // code, so it can never drag a server module into the browser bundle.
+        if (match[1]) continue;
+        const specifier = match[2];
+        if (!specifier) continue;
+        const resolved = resolves(join(process.cwd(), 'src/features', feature, specifier));
+        if (resolved && reachesServer(resolved)) {
+          offenders.push(`${feature}/index.ts -> ${specifier}`);
+        }
+      }
+    }
+
+    expect(offenders).toEqual([]);
+  });
+});
+
+/**
+ * Article I.3 of `~/.hermes/CONSTITUTION.md`: every exported utility, hook, service
+ * call and Server Action declares its return type. Inference is not enough — three
+ * Server Actions were implicitly returning `Promise<any>` through a nested Prisma
+ * `include`, which no line-based grep can see and which silently disabled type
+ * checking on every caller.
+ *
+ * A regex cannot match a multi-line signature, so walk the parentheses.
+ */
+describe('constitution Article I — explicit return types', () => {
+  const RETURN_TYPE_SCOPE = /\/(services|lib|utils|hooks|actions|queries|mappers)\//;
+
+  const exportedArrowDeclarations = (source: string): { name: string; typed: boolean }[] => {
+    const found: { name: string; typed: boolean }[] = [];
+    const start = /^export const ([A-Za-z0-9_]+)\s*=\s*(?:async\s*)?\(/gm;
+
+    for (const match of source.matchAll(start)) {
+      const name = match[1];
+      if (!name) continue;
+
+      let index = (match.index ?? 0) + match[0].length - 1;
+      let depth = 0;
+
+      for (; index < source.length; index += 1) {
+        const char = source[index];
+        if (char === '(') depth += 1;
+        else if (char === ')') {
+          depth -= 1;
+          if (depth === 0) break;
+        }
+      }
+
+      const afterParams = source.slice(index + 1, index + 120);
+      const arrowAt = afterParams.indexOf('=>');
+      // No `=>` before the next statement: the declaration is not an arrow function.
+      if (arrowAt === -1) continue;
+
+      found.push({ name, typed: afterParams.slice(0, arrowAt).trim().startsWith(':') });
+    }
+
+    return found;
+  };
+
+  it('declares a return type on every exported arrow in services, lib, actions and queries', () => {
+    const offenders = sourceFiles
+      .filter((file) => !file.includes('.test.'))
+      .filter((file) => RETURN_TYPE_SCOPE.test(toRepoPath(file)))
+      .flatMap((file) =>
+        exportedArrowDeclarations(stripComments(readFileSync(file, 'utf8')))
+          .filter((declaration) => !declaration.typed)
+          .map((declaration) => `${toRepoPath(file)}: ${declaration.name}`),
+      );
 
     expect(offenders).toEqual([]);
   });

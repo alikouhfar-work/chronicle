@@ -1,11 +1,7 @@
-import {
-  SEARCH_PAGE_COPY,
-  SearchForm,
-  type SearchPageProps,
-  SearchResultLoading,
-} from '@/modules/discovery/search';
+import { SEARCH_PAGE_COPY, SearchForm, SearchResultLoading } from '@/features/discovery/server';
+import type { SearchPageProps } from '@/features/discovery';
 import { SearchResults } from '@/app/(main)/search/_components/SearchResults';
-import { getSearchPreview } from '@/modules/discovery/search/queries/getSearchPreview';
+import { getSearchPreview } from '@/features/discovery/server';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';
 import { DEFAULT_OG_IMAGE_SIZE, defaultOgImageUrl } from '@/shared/lib/ogImage';

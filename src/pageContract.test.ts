@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 
 /**
  * The page contract.
@@ -56,24 +56,42 @@ describe('page contract', () => {
       const source = read(file);
       if (/PageShell|AuthShell/.test(source)) return true;
 
-      const delegated = source.match(/from '(@\/modules\/[^']+)'/g) ?? [];
-      return delegated.some((specifier) => {
+      // Feature barrels are the only legal entry point now, so a delegating page
+      // imports a NAME from `@/features/<x>` and the shell lives in the file that
+      // name is re-exported from. Follow the barrel, then that file.
+      const delegated = [
+        ...source.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'(@\/features\/[^']+)'/g),
+      ];
+      return delegated.some(([, names, specifier]) => {
+        if (!specifier) return false;
         // `@/*` maps to `src/*` (tsconfig paths), not to the repo root.
-        const path = specifier.replace(/from '|'/g, '').replace('@/', 'src/');
-        // The specifier may be a file (`…/components/PersonDetails`) or a barrel
-        // (`…/index`); try the file first, then the directory index.
+        const path = specifier.replace('@/', 'src/');
         const candidates = [
           join(ROOT, `${path}.tsx`),
           join(ROOT, `${path}.ts`),
           join(ROOT, `${path}/index.tsx`),
           join(ROOT, `${path}/index.ts`),
         ];
-        return candidates.some((candidate) => {
-          try {
-            return /PageShell|AuthShell/.test(readFileSync(candidate, 'utf8'));
-          } catch {
-            return false;
-          }
+        const barrel = candidates.find((candidate) => existsSync(candidate));
+        if (!barrel) return false;
+        if (/PageShell|AuthShell/.test(read(barrel))) return true;
+
+        // Resolve each imported name to the file the barrel pulls it from.
+        const barrelSource = read(barrel);
+        return (names ?? '').split(',').some((rawName) => {
+          const name = rawName.trim().replace(/^type\s+/, '').split(' as ')[0]?.trim();
+          if (!name) return false;
+          const line = new RegExp(`export\\s+(?:type\\s+)?\\{[^}]*\\b${name}\\b[^}]*\\}\\s+from\\s+'([^']+)'`);
+          const reexport = barrelSource.match(line);
+          if (!reexport) return /PageShell|AuthShell/.test(barrelSource);
+          const target = (reexport[1] ?? '').replace('@/', 'src/');
+          // Barrel re-exports are relative (`./components/X`) or aliased (`@/features/x/...`).
+          const resolved = target.startsWith('src/')
+            ? join(ROOT, target)
+            : join(dirname(barrel), target);
+          return [resolved, `${resolved}.tsx`, `${resolved}.ts`, `${resolved}/index.ts`]
+            .filter((file) => existsSync(file) && statSync(file).isFile())
+            .some((file) => /PageShell|AuthShell/.test(read(file)));
         });
       });
     };

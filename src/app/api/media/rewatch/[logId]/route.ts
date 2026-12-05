@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
 import type { RouteContext } from '@/infra/http/routeContext';
 import { apiOk } from '@/infra/http/respond';
-import { removeRewatchLog } from '@/modules/rewatch/services/rewatchService';
+import { removeRewatchLog } from '@/features/rewatch/server';
 import {
   parseRewatchLogId,
   toRewatchRemoveFailure,
-} from '@/modules/rewatch/lib/writeContract';
+} from '@/features/rewatch';
 import { requireUserId } from '@/infra/tmdb/forUser';
 
 export const DELETE = async (_request: Request, context: RouteContext<{ logId: string }>) => {

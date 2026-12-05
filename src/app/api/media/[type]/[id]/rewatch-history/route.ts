@@ -1,6 +1,6 @@
 import type { RouteContext } from '@/infra/http/routeContext';
 import { apiError, apiOk } from '@/infra/http/respond';
-import { getRewatchHistory } from '@/modules/rewatch/services/getRewatchHistory';
+import { getRewatchHistory } from '@/features/rewatch/server';
 import { requireUserId } from '@/infra/tmdb/forUser';
 
 export const GET = async (_request: Request, context: RouteContext) => {

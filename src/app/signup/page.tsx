@@ -1,6 +1,6 @@
 import { AuthShell } from '@/shared/ui/AuthShell';
-import { SignupForm } from '@/modules/auth/components/SignupForm';
-import type { SignupPageProps } from '@/modules/auth/types/signupPage';
+import { SignupForm } from '@/features/auth';
+import type { SignupPageProps } from '@/features/auth';
 
 const SignupPage = async ({ searchParams }: SignupPageProps) => {
   const { callbackUrl } = await searchParams;

@@ -1,10 +1,10 @@
 import { auth } from '@/infra/auth/auth';
-import { searchMedia } from '@/modules/discovery/search/queries/searchMedia';
-import { searchPeople } from '@/modules/discovery/search/queries/searchPeople';
-import { UnifiedSearchResults } from '@/modules/discovery/search/components/UnifiedSearchResults';
-import { SearchResultError } from '@/modules/discovery/search/components/SearchResultError';
-import { searchUsers } from '@/modules/user/services/searchUsers';
-import type { TrackedSearchResult } from '@/modules/discovery/search/types/unifiedSearch';
+import { searchMedia } from '@/features/discovery/server';
+import { searchPeople } from '@/features/discovery/server';
+import { UnifiedSearchResults } from '@/features/discovery/server';
+import { SearchResultError } from '@/features/discovery';
+import { searchUsers } from '@/features/user/server';
+import type { TrackedSearchResult } from '@/features/discovery';
 import type { SearchPerson, SearchUser } from '@/shared/types/searchResultEntry';
 import { getErrorMessage } from '@/shared/lib/errors';
 

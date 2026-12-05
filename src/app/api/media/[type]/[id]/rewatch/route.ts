@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import type { RouteContext } from '@/infra/http/routeContext';
 import { apiOk } from '@/infra/http/respond';
-import { recordRewatch } from '@/modules/rewatch/services/rewatchService';
+import { recordRewatch } from '@/features/rewatch/server';
 import {
   parseRewatchWriteCommand,
   readRewatchWriteFields,
   toRewatchFailure,
-} from '@/modules/rewatch/lib/writeContract';
+} from '@/features/rewatch';
 import { requireUserId } from '@/infra/tmdb/forUser';
 
 export const POST = async (request: Request, context: RouteContext) => {

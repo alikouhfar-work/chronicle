@@ -1,8 +1,8 @@
 import { env } from '@/infra/env';
 import { NextResponse } from 'next/server';
 import { logError, logInfo } from '@/infra/logging/logger';
-import { purgeExpiredRemovals } from '@/modules/rewatch/services/rewatchService';
-import { REWATCH_UNDO_WINDOW_MS } from '@/modules/rewatch/lib/removalPayload';
+import { purgeExpiredRemovals } from '@/features/rewatch/server';
+import { REWATCH_UNDO_WINDOW_MS } from '@/features/rewatch';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
