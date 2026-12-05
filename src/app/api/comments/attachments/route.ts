@@ -7,7 +7,7 @@ import {
   getCommentStorage,
   isCommentAttachmentKey,
 } from '@/infra/storage/storage';
-import type { CommentMimeType } from '@/modules/comments/types/commentMimeType';
+import type { CommentMimeType } from '@/features/comments';
 
 /**
  * Registers an already-uploaded object as a comment attachment. The URL is

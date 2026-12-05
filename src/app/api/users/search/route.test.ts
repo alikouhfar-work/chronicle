@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetSearchRateLimit } from '@/modules/user/lib/searchRateLimit';
+import { resetSearchRateLimit } from '@/features/user';
 
 const mocks = vi.hoisted(() => ({
   findMany: vi.fn(),

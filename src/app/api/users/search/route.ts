@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/infra/db/prisma';
 import { requireUserId } from '@/infra/tmdb/forUser';
 import { logError } from '@/infra/logging/logger';
-import { parseUserSearchQuery } from '@/modules/user/lib/parseUserSearchQuery';
-import { consumeSearchLimit } from '@/modules/user/lib/searchRateLimit';
+import { parseUserSearchQuery } from '@/features/user';
+import { consumeSearchLimit } from '@/features/user';
 
 const MAX_RESULTS = 8;
 

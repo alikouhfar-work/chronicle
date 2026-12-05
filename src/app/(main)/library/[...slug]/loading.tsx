@@ -4,7 +4,7 @@ import {
   LibraryDetailsNavigationSkeleton,
   LibraryDetailsSimilarMediaSkeleton,
   LibraryDetailsSkeleton,
-} from '@/modules/library';
+} from '@/features/library';
 
 const LibraryDetailsPageLoading = () => {
   return (

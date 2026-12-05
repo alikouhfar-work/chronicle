@@ -1,7 +1,7 @@
-import { UpNextEpisodesSectionSkeleton } from '@/modules/episode-season';
-import { DashboardHeroSkeleton } from '@/modules/dashboard/components/DashboardHeroSkeleton';
-import { UpcomingMediaSectionSkeleton } from '@/modules/dashboard/components/upcoming/UpcomingMediaSectionSkeleton';
-import { TrendingMediaSectionSkeleton } from '@/modules/dashboard/components/trending/TrendingMediaSectionSkeleton';
+import { UpNextEpisodesSectionSkeleton } from '@/features/episode-season';
+import { DashboardHeroSkeleton } from '@/features/dashboard';
+import { UpcomingMediaSectionSkeleton } from '@/features/dashboard';
+import { TrendingMediaSectionSkeleton } from '@/features/dashboard';
 
 const DashboardPageLoading = () => {
   return (

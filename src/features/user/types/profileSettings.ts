@@ -1,0 +1,65 @@
+import type { ReactNode } from 'react';
+import type { ProfileLibraryVisibility } from '@/features/user/types/profileLibrary';
+import type { ProfileGraphPreview } from '@/features/user/types/profileGraphPreview';
+
+/** The identity panel at the top of the settings page. */
+export type ProfileSettingsIdentityProps = {
+  displayName: string;
+  email: string;
+  username: string | null;
+  image: string | null;
+  visibility: ProfileLibraryVisibility;
+  createdAt: Date;
+  /** Total tracked titles, for the identity chips. */
+  titleCount: number;
+};
+
+/** The four decisions the index lists, in reading order. */
+export type ProfileSettingsIndexEntry = {
+  id: string;
+  index: string;
+  label: string;
+  active?: boolean;
+};
+
+/** A counted row the graph card renders: one direction of the follow graph. */
+export type ProfileSettingsGraphRow = {
+  id: 'followers' | 'following';
+  label: string;
+  hint: string;
+  count: number;
+  /** Null while the account has no handle — there is no list to open yet. */
+  href: string | null;
+};
+
+/** One figure in the masthead's right-aligned row. */
+export type ProfileSettingsFigure = {
+  label: string;
+  value: string;
+};
+
+/** The Document direction's identity band above the numbered sections. */
+export type ProfileSettingsMastheadProps = {
+  displayName: string;
+  username: string | null;
+  image: string | null;
+  visibility: ProfileLibraryVisibility;
+  createdAt: Date;
+  figures: ProfileSettingsFigure[];
+};
+
+/** One numbered settings row: a label column and a control column. */
+export type ProfileSettingsSectionProps = {
+  id: string;
+  index: string;
+  title: string;
+  description: string;
+  children: ReactNode;
+};
+
+/** The graph card: both rows plus the faces that make the counts legible. */
+export type ProfileSettingsGraphProps = {
+  rows: ProfileSettingsGraphRow[];
+  hasHandle: boolean;
+  preview: ProfileGraphPreview;
+};

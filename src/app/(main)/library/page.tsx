@@ -1,13 +1,7 @@
 import { PageShell } from '@/shared/ui/PageShell';
-import {
-  LIBRARY_PAGE_COPY,
-  LibraryFilters,
-  LibraryMediaTypeSwitch,
-  LibraryMovies,
-  type LibraryPageProps,
-  LibraryMediaSectionLoading,
-  LibraryShows,
-} from '@/modules/library';
+import { LIBRARY_PAGE_COPY, LibraryFilters, LibraryMediaTypeSwitch, LibraryMediaSectionLoading } from '@/features/library';
+import type { LibraryPageProps } from '@/features/library';
+import { LibraryMovies, LibraryShows } from '@/features/library/server';
 import { Suspense } from 'react';
 
 const LibraryPage = async ({ searchParams }: LibraryPageProps) => {

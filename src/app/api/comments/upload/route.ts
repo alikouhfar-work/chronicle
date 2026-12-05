@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
 import { requireUserId } from '@/infra/tmdb/forUser';
 import { COMMENT_MAX_ATTACHMENT_SIZE_BYTES, getCommentStorage } from '@/infra/storage/storage';
-import { buildCommentAttachmentKey } from '@/modules/comments/lib/attachmentKey';
-import { readCappedBody } from '@/modules/comments/lib/readCappedBody';
-import { sniffImageType } from '@/modules/comments/lib/sniffImageType';
-import { checkAttachmentQuota } from '@/modules/comments/services/checkAttachmentQuota';
+import { buildCommentAttachmentKey } from '@/features/comments/server';
+import { readCappedBody } from '@/features/comments';
+import { sniffImageType } from '@/features/comments';
+import { checkAttachmentQuota } from '@/features/comments/server';
 import { logError, logInfo } from '@/infra/logging/logger';
 
 export const runtime = 'nodejs';

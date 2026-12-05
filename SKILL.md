@@ -11,7 +11,7 @@ Project root: `Desktop/Projects/Personal/chronicle`
 ## When to use me
 
 Use this when the task touches:
-- `src/app`, `src/modules/`, `src/infra/`, `src/shared/`, `prisma/`
+- `src/app`, `src/features/`, `src/infra/`, `src/shared/`, `prisma/`
 - dashboard, library, show/movie/episode tracking, TMDB search/trending/person, auth
 - Next.js build/dev, Prisma migrations/seed, Docker Postgres, Vitest
 
@@ -63,19 +63,19 @@ src/app/login/ signup/       # auth pages (signIn -> /login)
 src/app/api/auth/[...nextauth]/  # NextAuth handlers
 src/app/api/reset-demo/     # demo reseed endpoint (cron via .github/workflows/reset-demo.yml)
 src/proxy.ts                # auth-only route guard (no token gate)
-src/modules/dashboard/      # watch-stats header (components/, types/)
-src/modules/discovery/      # search/person/credit/genre — queries, mappers, types
-src/modules/episode-season/ # services getUpNext|UpcomingEpisodes, getTrackedEpisode, findTrackedEpisode, getEpisodeDetails; actions toggleEpisodeWatched, markSeasonWatched
-src/modules/library/        # library cards/filters/details (server-owned media-type switch), actions/addMediaToLibrary (domain op) + addMediaAction (server action wrapper)
-src/modules/media/          # shared entities, queries/fetchTrendingRaw|fetchSimilarRaw|fetchCredits|attachTrackedFlags|tmdbKind, mappers/mediaMappers, tracking.ts
-src/modules/movie/          # services/getTracked*|Upcoming, queries/getTrending|Similar|Credits, actions/add|delete|updateStatus|addLog
-src/modules/show/           # services/getTrackedShow(s)|getTrackedShowsLookup|getSyncedTrackedShow|syncStaleTrackedShows, queries/getTrending|Similar|Credits, actions/add|sync|markShowWatched|delete|updateStatus
-src/modules/auth/           # LoginForm, SignupForm
-src/modules/comments/       # MentionComposerTextarea, MediaCommentTabs (personal/public tabs), PublicReviewsPanel (owner edit/delete), services/{getCommentById,getCommentViewer,listComments,resolveMentionUsers,getUserMediaName} + actions/create|update|delete (ownership-checked; delete is permanent — row, attachments and storage objects go, notifications cascade — mentions re-derived on edit), constants.ts, lib/mentions (server extraction regex)
-src/modules/notes/          # private per-media notes: services/listNotes + isMediaInUserLibrary, actions/create|update|delete (soft-delete), components/PersonalNotesPanel|NoteComposer|RatingControl
-src/modules/notifications/  # services/listNotifications|getUnreadCount|attachNotificationHrefs (recipient-scoped), lib/notificationHrefs (pure deep-link builders), actions/markNotificationRead|markAllNotificationsRead, components/NotificationBell (header badge + popover deep-links)
-src/modules/rewatch/        # actions (thin) -> services/rewatchService (record/remove counts, cascade rules, derived season counts), components/RewatchButton|RewatchHistoryButton|RewatchHistoryModal|WatchActionModal (episode/season/show/movie rewatch-unwatch dialog), lib/seasonRewatch (Task 13 rule), lib/mediaType
-src/modules/user/           # services/getProfileSummary (DB), actions/updateUsername|ensureUsername, components/UsernameForm
+src/features/dashboard/      # watch-stats header (components/, types/)
+src/features/discovery/      # search/person/credit/genre — queries, mappers, types
+src/features/episode-season/ # services getUpNext|UpcomingEpisodes, getTrackedEpisode, findTrackedEpisode, getEpisodeDetails; actions toggleEpisodeWatched, markSeasonWatched
+src/features/library/        # library cards/filters/details (server-owned media-type switch), actions/addMediaToLibrary (domain op) + addMediaAction (server action wrapper)
+src/features/media/          # shared entities, queries/fetchTrendingRaw|fetchSimilarRaw|fetchCredits|attachTrackedFlags|tmdbKind, mappers/mediaMappers, tracking.ts
+src/features/movie/          # services/getTracked*|Upcoming, queries/getTrending|Similar|Credits, actions/add|delete|updateStatus|addLog
+src/features/show/           # services/getTrackedShow(s)|getTrackedShowsLookup|getSyncedTrackedShow|syncStaleTrackedShows, queries/getTrending|Similar|Credits, actions/add|sync|markShowWatched|delete|updateStatus
+src/features/auth/           # LoginForm, SignupForm
+src/features/comments/       # MentionComposerTextarea, MediaCommentTabs (personal/public tabs), PublicReviewsPanel (owner edit/delete), services/{getCommentById,getCommentViewer,listComments,resolveMentionUsers,getUserMediaName} + actions/create|update|delete (ownership-checked; delete is permanent — row, attachments and storage objects go, notifications cascade — mentions re-derived on edit), constants.ts, lib/mentions (server extraction regex)
+src/features/notes/          # private per-media notes: services/listNotes + isMediaInUserLibrary, actions/create|update|delete (soft-delete), components/PersonalNotesPanel|NoteComposer|RatingControl
+src/features/notifications/  # services/listNotifications|getUnreadCount|attachNotificationHrefs (recipient-scoped), lib/notificationHrefs (pure deep-link builders), actions/markNotificationRead|markAllNotificationsRead, components/NotificationBell (header badge + popover deep-links)
+src/features/rewatch/        # actions (thin) -> services/rewatchService (record/remove counts, cascade rules, derived season counts), components/RewatchButton|RewatchHistoryButton|RewatchHistoryModal|WatchActionModal (episode/season/show/movie rewatch-unwatch dialog), lib/seasonRewatch (Task 13 rule), lib/mediaType
+src/features/user/           # services/getProfileSummary (DB), actions/updateUsername|ensureUsername, components/UsernameForm
 src/infra/db/prisma.ts       # singleton PrismaClient via PrismaPg (PRISMA_TARGET personal|demo)
 src/infra/auth/auth.ts       # NextAuth config (google/credentials/guest, PrismaAdapter, jwt)
 src/infra/tmdb/client.ts     # tmdbFetch (single server token, retry 3x, backoff, GET dedupe, 24h cache)
@@ -103,7 +103,7 @@ Entry format: `## YYYY-MM-DD — WP-XX · Title (commit abc1234)` then `Change` 
 ## Conventions
 
 ```
-src/modules/<domain>/
+src/features/<domain>/
   services/     # DB reads only ('server-only' or 'use server')
   queries/      # external API reads only (tmdbFetch)
   actions/      # writes ('use server')
@@ -113,7 +113,7 @@ src/modules/<domain>/
   constants.ts  # runtime constants (limits, maps)
 ```
 
-- Module layout: `src/modules/<domain>/{services/,queries/,actions/,components/,mappers/,lib/,types/,utils/,constants.ts,index.ts}`. Keep domain logic inside its module; shared code only in `src/shared/`.
+- Module layout: `src/features/<domain>/{services/,queries/,actions/,components/,mappers/,lib/,types/,utils/,constants.ts,index.ts}`. Keep domain logic inside its module; shared code only in `src/shared/`.
 - Reads split by source (strict): **database reads go in `services/`** (`'server-only'`), **external API reads go in `queries/`** (TMDB). Writes go in `actions/` (server actions). A composite read (external + enrichment) lives in `queries/` and calls the `services/` lookup. TMDB mapping lives in `mappers/` (pure, unit-tested with `*.test.ts` next to source).
 - `services/` is the DB layer for every module (not just `rewatch/`). It also holds the thin-action→fat-service split. Types live in `types/` as type-only files (`import type` only, **zero runtime code**) — runtime constants go to `<module>/constants.ts` or `lib/`. `src/architecture.test.ts` enforces all of this.
 - Naming: PascalCase files for components (`LibraryDetailsShowWatchToggle.tsx`), camelCase for every other module (Next reserves lowercase names such as `page.tsx`/`route.ts`), no kebab-case. One exported function per `services/`/`queries/`/`actions/` file, named after the file; verb-first (`getX`, `listX`, `fetchX`, `markX`, `syncX`, `attachX`, `clearX`) and named for what it does, never a positional boolean (`markShowWatched(showId)`, not `setShowWatched(showId, true)`). Props/types are suffixed by role (`XProps`, `XParams`, `XResult`, `XResponse`, `XView`); booleans read as `is/has/can/should` or a plain state adjective. Domain vocabulary is `movie` / `show` / `season` / `episode` / `notes` / `comments` (reviews are comments in the UI); `'tv'` survives only as the TMDB path segment and the `/library/tv/...` route.
@@ -244,6 +244,6 @@ src/modules/<domain>/
 - `npm test` (Vitest + jsdom, `src/**/*.test.{ts,tsx}`) — includes `src/architecture.test.ts` (types-only rule, services/queries split, no client pages, no Prisma in client components), `src/design.test.ts` (9 token guardrails), and `src/designSheets.test.ts` (fails when the generated sheets are stale against `@theme` — regenerate with `npm run design:sheets` before committing a token change), and `src/pageContract.test.ts` (every route renders through PageShell/AuthShell, no page renders its own `h1`, no page sets its own rhythm, only the dashboard is `variant="hero"`)
 - `npm run build` — if it fails on `next/font/google` after a refactor, `rm -rf .next` and rebuild before suspecting the diff (stale Turbopack cache)
 - For DB/auth changes: `docker compose up -d`, `npx prisma migrate dev`, `npx prisma db seed`, `npm run dev`, smoke-test login/guest -> search -> add show/movie -> toggle episode -> library filters -> dashboard stats.
-- Integration suites (real Postgres): `createdb chronicle_rw_test` (name MUST end in `_test`), `DATABASE_URL=postgresql://…/chronicle_rw_test?schema=public npx prisma migrate deploy`, then the same URL with `INTEGRATION_DB=1 npx vitest run src/modules/rewatch`. That flag switches Vitest to `fileParallelism: false, maxWorkers: 1` because the suites share one database and truncate between tests. `cascade.integration.test.ts` holds the two `it.fails` cases that reproduce the timestamp-identity cascade bug until WP-04 lands.
+- Integration suites (real Postgres): `createdb chronicle_rw_test` (name MUST end in `_test`), `DATABASE_URL=postgresql://…/chronicle_rw_test?schema=public npx prisma migrate deploy`, then the same URL with `INTEGRATION_DB=1 npx vitest run src/features/rewatch`. That flag switches Vitest to `fileParallelism: false, maxWorkers: 1` because the suites share one database and truncate between tests. `cascade.integration.test.ts` holds the two `it.fails` cases that reproduce the timestamp-identity cascade bug until WP-04 lands.
 - CI (`.github/workflows/ci.yml`): tsc, lint, unit tests, `migrate deploy` on Postgres 17, `prisma migrate diff --from-config-datasource --to-schema --exit-code` (fails when a schema change has no migration), the integration suites, then the build with its documented advisory retry.
 - Logging: `src/infra/logging/logger.ts` — `logError`/`logWarn`/`logInfo` emit one JSON line with `event`, `action`, `route`, optional `digest`, and a redacted `meta`/`error`. Never `console.error` directly; sensitive keys and bodies are filtered, messages truncated to 300 chars.

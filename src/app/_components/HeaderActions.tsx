@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { IconUser } from '@tabler/icons-react';
-import { NotificationBell } from '@/modules/notifications/components/NotificationBell';
+import { NotificationBell } from '@/features/notifications';
 import type { HeaderActionsProps } from '@/app/_components/types/header';
 
 /**

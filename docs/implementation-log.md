@@ -1622,3 +1622,85 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
   The page header's action also set the header's height (91/158 px against 86/102 on
   every other route), now fixed in `PageShell` with the tap target carried by a
   pseudo-element so layout and hit area are independent.
+
+## 2026-12-04 — Constitution alignment pass (Article I, and Article VI.1 in own files)
+- Change: `~/.hermes/CONSTITUTION.md` audited against `src/` article by article, then
+  the violations fixed. Twelve exported arrows gained explicit return types
+  (Article I.3): `addMediaToLibrary`, `searchMedia`, `syncShow`,
+  `deleteShowFromLibrary`, `addShow`, `updateShowTrackingStatus`, `markShowWatched`,
+  `deleteMovieFromLibrary`, `addMovie`, `updateMovieTrackingStatus`,
+  `toggleEpisodeWatched`, `markSeasonWatched`. New type files:
+  `modules/show/types/addShowResult.ts`, `modules/movie/types/addMovieResult.ts`,
+  `modules/discovery/search/types/searchMediaResult.ts`; new shared
+  `ActionResult`/`SucceededActionResult` in `shared/types/useServerAction.ts`. The two
+  copy tables I had left in components moved to `modules/user/constants.ts`
+  (`PROFILE_TAB_ICONS`, `PROFILE_VISIBILITY_ICONS`, `PROFILE_VISIBILITY_OPTIONS`).
+  New executable guardrail in `src/architecture.test.ts`
+  ("constitution Article I — explicit return types").
+- Migration: none.
+- Verified: `npx tsc --noEmit` clean; `npx eslint src` clean; `npm test`
+  **520 passed / 44 skipped** (15 in `architecture.test.ts`); `npm run build`
+  ✓ compiled; `npm run design:audit` OK for all 15 routes. Negative control on the new
+  guardrail: deleting `: Promise<void>` from `markShowWatched` turned it red and named
+  the file+symbol; restoring it returned green.
+- Notes: the interesting finds were invisible to a grep. Three actions
+  (`addShow`, `addMovie`, `searchMedia`) were **inferred** as returning
+  `Promise<any>` — the `any` came from `tmdbFetch<T>` widening through a nested
+  Prisma `include`, so Article I.2 was being violated without the word `any`
+  appearing anywhere. Declaring the types then exposed two real defects:
+  `addShow` returned two different shapes on its existing-vs-created branches, and
+  it returned `Prisma | null` from a `findUnique` on a row it had just created.
+  Reusing `AddMediaActionResult` for the two delete actions was wrong too — it made
+  `movie` and `show` import from `library`, adding two feature→feature edges and
+  failing the layering ratchet; the shape moved to `shared/` instead.
+  Deliberately NOT changed, and reported rather than swept: the shared
+  `useServerAction` returns `Promise<unknown>` (contract), `error.tsx`/`not-found.tsx`
+  carry `'use client'` because Next requires it, route files keep `export default`
+  (framework contract), and the two `function` keywords in
+  `rewatchButton.test.tsx` are `this`-bound prototype patches that an arrow would
+  break. Five module-scope helpers in files I did not otherwise touch
+  (`resolveTab`, `mentionAtCaret`, `providerIcon`, `buildHref`, `isShow`,
+  `getStatusHeadline`, `year`, `relativeTime`, `documentVisible`,
+  `isDismissal`/`fetchPosterFile`/`copyMessage`) are Article VI.1 candidates held
+  back as a separate work package, per Article IX.2 atomic scope.
+
+## 2026-12-05 — Constitution Article III: `src/modules` → `src/features`, real barrels
+- Change: the feature layer is renamed to the name the constitution mandates —
+  `git mv src/modules src/features`, with 432 import statements and every guardrail
+  path literal rewritten (`@/modules/*` → `@/features/*`). Each of the 13 features now
+  exposes a genuine public surface instead of a partial one: `index.ts` is client-safe
+  and re-exports exactly what outside code imports (139 new export lines, derived from
+  real call sites, not from the whole module), and a second `server.ts` entry carries
+  everything that reaches Prisma, `next/headers` or `@/infra/storage`. `discovery` and
+  `media` had no barrel at all and now have one.
+- Migration: none.
+- Verified: `tsc` clean; `eslint src` clean; `npm test` **523 passed / 44 skipped**;
+  `npm run build` ✓ compiled; `npm run design:audit` OK for all 15 routes.
+- Notes: **the rename was the easy half; the barrels were where the risk was.** An ESM
+  re-export is unconditional, so the moment `index.ts` re-exported a service, every
+  Client Component importing that barrel pulled the server graph into the browser
+  bundle: `next build` failed with `You're importing a module that depends on
+  next/headers` and unresolved `dns`/`fs`/`net`/`tls`. Splitting client-safe `index.ts`
+  from `server.ts` fixed it and is now enforced by a new test
+  ("keeps server-only code out of the client-safe barrel").
+  Three of the failures it exposed were pre-existing, not caused by the move:
+  `PublicReviewsPanel` used React hooks with no `'use client'`; `addShow` and
+  `addMovie` inferred `Promise<any>`; `LibraryDetailsSeasons` imported a server
+  component through a barrel. Two guardrails were also found **vacuous** and fixed —
+  the first client/server check passed with the bug injected because it only looked one
+  hop deep (`fetchCredits` reaches the server two hops down via `@/infra/tmdb/forUser`),
+  so it is now transitive; both are proven red-on-inject.
+  Five test-environment consequences, all in `vitest.config.ts`:
+  `next-auth` needs `server.deps.inline` plus a `next/server` alias, and `DATABASE_URL`
+  gets a placeholder so pure-function suites can import a barrel that transitively
+  reaches the Prisma client.
+  Also in this pass (the remaining articles): Article VI.1 is now **fully** satisfied —
+  the last 12 module-scope helpers moved out of component files into `lib/`
+  (`resolveTab`, `mentionAtCaret`, `providerIcon`, `isShow`, `profileYear`,
+  `noteRelativeTime`, `documentVisible`, `buildHref`, `getStatusHeadline`,
+  `isDismissal`/`fetchPosterFile`/`copyMessage`), leaving zero non-component
+  declarations in `components/`. `MEDIA_COMMENT_TABS` moved to
+  `comments/constants.ts`, `PROFILE_TAB_ICONS`/`PROFILE_VISIBILITY_ICONS`/
+  `PROFILE_VISIBILITY_OPTIONS` to `user/constants.ts`. Article IX.1 is satisfied by
+  `docs/specs/README.md`, which indexes the existing plan of record rather than
+  duplicating it.
