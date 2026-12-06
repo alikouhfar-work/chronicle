@@ -188,6 +188,16 @@
   outline-offset: 2px;
 }
 
+/* The one exception: the palette's text field.
+   It is the default focus target of a dialog that just opened, it fills the row, and
+   the dialog already draws a border around it — so the ring reads as a box inside a
+   box. The blinking caret is the indicator here, which is what every command palette
+   does. This rule has to live unlayered: `outline-none` on the element is a Tailwind
+   utility, and unlayered CSS beats `@layer utilities`, so the utility could never win. */
+.palette-input:focus-visible {
+  outline: none;
+}
+
 
 /* Option 1: Apple Humanist Frosted Acrylic Glass Utilities */
 .glass-panel {

@@ -13,7 +13,7 @@ export const PersonDetails = ({ person, combinedCredits }: PersonDetailsProps) =
     <PageShell
       title={person.name}
       eyebrow={person.knownForDepartment}
-      back={{ href: '/search', label: 'Back to Search' }}
+      back={{ href: '/library', label: 'Back to Library' }}
     >
       <PersonDetailsNavigation person={person} />
       <PersonDetailsHero person={person} combinedCreditsCount={combinedCredits.length} />

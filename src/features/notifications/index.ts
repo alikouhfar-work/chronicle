@@ -1,4 +1,3 @@
-export { NotificationBell } from '@/features/notifications/components/NotificationBell';
 
 export { getUnreadCount } from '@/features/notifications/services/getUnreadCount';
 export { listNotifications } from '@/features/notifications/services/listNotifications';
@@ -27,3 +26,4 @@ export {
  * set rather than the whole module, and internals stay unexported on purpose. Add a
  * re-export here only when a genuine external consumer needs it.
  */
+export { NotificationPageList } from './components/NotificationPageList';

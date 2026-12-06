@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { HeaderNav } from './HeaderNav';
+import { navigation } from '@/shared/lib/navigation';
 
 /**
  * Regression: the Dashboard tab span forever on `/user/[username]`.
@@ -41,8 +42,12 @@ describe('HeaderNav', () => {
   it('renders every navigation item', () => {
     render(<HeaderNav />);
 
-    for (const title of ['Dashboard', 'Library', 'Discover', 'Notes']) {
-      expect(screen.getByText(title)).toBeTruthy();
+    // Derived from the nav source, not a literal list: this test asserted
+    // "Discover" long after that tab had been removed, so it kept passing a
+    // description of a nav that no longer existed.
+    expect(navigation.length).toBeGreaterThan(0);
+    for (const item of navigation) {
+      expect(screen.getByText(item.title)).toBeTruthy();
     }
   });
 
@@ -77,9 +82,9 @@ describe('HeaderNav', () => {
 
     // Every tab reads the same mocked hook here, so this asserts the wiring:
     // a pending link renders a spinner and marks itself busy.
-    for (const title of ['Dashboard', 'Library', 'Discover', 'Notes']) {
-      expect(navLink(title)?.getAttribute('aria-busy')).toBe('true');
-      expect(navLink(title)?.querySelector('.animate-spin')).toBeTruthy();
+    for (const item of navigation) {
+      expect(navLink(item.title)?.getAttribute('aria-busy')).toBe('true');
+      expect(navLink(item.title)?.querySelector('.animate-spin')).toBeTruthy();
     }
   });
 

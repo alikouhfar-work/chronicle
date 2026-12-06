@@ -54,3 +54,9 @@ generated/
 test-results/
 playwright-report/
 blob-report/
+
+# design-sheet explorations: not part of the app. The sheets are a local design
+# reference (built with `node build.mjs` + `node shoot.mjs` in each sheet directory)
+# and their PNG exports are megabytes of regenerable output — never committed.
+design-system/search-redesign/
+

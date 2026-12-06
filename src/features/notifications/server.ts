@@ -10,3 +10,4 @@
  * unresolved Node builtin.
  */
 export { revalidateUnreadCount } from './services/countUnreadNotifications';
+export { listNotifications } from './services/listNotifications';

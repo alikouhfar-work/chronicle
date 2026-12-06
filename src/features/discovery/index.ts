@@ -11,9 +11,10 @@
 export type { Credits, CreditsRaw } from './credit';
 export { mapCredits } from './credit/mappers/mapCredits';
 export type { PersonDetailsPageProps } from './person/types/personDetailsPage';
-export { SearchResultError } from './search/components/SearchResultError';
 
 export type { Genre, GenreRaw } from './genre';
-export type { SearchPageProps } from './search';
 export type { TitleDetailsPageProps } from './search/types/titleDetails';
 export type { TrackedSearchResult } from './search/types/unifiedSearch';
+export type { PaletteEntry, PaletteEntryKind, PaletteGroup } from './search/types/paletteEntry';
+export { groupPaletteEntries, idleEntries, buildPaletteEntries } from './search/lib/paletteEntries';
+export type { PaletteDestination, PaletteResults, PaletteSearchResult } from './search/types/paletteSearch';

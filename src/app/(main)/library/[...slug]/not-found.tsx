@@ -55,7 +55,7 @@ const NotFound = () => {
 
           <Link
             id="not-found-search-btn"
-            href="/search"
+            href="/library"
             prefetch
             className="apple-pill-btn inline-flex cursor-pointer items-center gap-2 border border-line bg-surface-soft px-5 py-2.5 text-xs font-semibold text-ink-secondary transition hover:bg-surface-soft-hover active:scale-95 sm:text-sm"
           >
