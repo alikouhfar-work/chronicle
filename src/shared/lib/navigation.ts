@@ -1,6 +1,5 @@
 import {
   IconBookmark,
-  IconDeviceTv,
   IconLayoutDashboard,
   IconNotes,
 } from '@tabler/icons-react';
@@ -17,12 +16,6 @@ export const navigation = [
     id: 'library',
     title: 'Library',
     icon: IconBookmark,
-  },
-  {
-    href: '/search',
-    id: 'discover',
-    title: 'Discover',
-    icon: IconDeviceTv,
   },
   {
     href: '/notes',

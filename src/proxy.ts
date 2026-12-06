@@ -23,8 +23,9 @@ const isPreviewCrawler = (req: Parameters<Parameters<typeof auth>[0]>[0]): boole
 const isPublicMediaPath = (pathname: string): boolean =>
   pathname.startsWith('/library/movie/') || pathname.startsWith('/library/tv/');
 
-const isPublicPreviewPath = (pathname: string): boolean =>
-  pathname === '/search' || pathname.startsWith('/search/');
+// `/search/[mediaType]/[id]` is the public title-preview page, so the sub-path stays
+// crawler-readable. The bare `/search` landing was removed with the command palette.
+const isPublicPreviewPath = (pathname: string): boolean => pathname.startsWith('/search/');
 
 /**
  * Social crawlers fetch `og:image` unauthenticated, so an auth-gated image URL

@@ -11,9 +11,7 @@
  */
 export { searchPeople } from './search/queries/searchPeople';
 export { PersonDetails } from './person/components/PersonDetails';
-export { SEARCH_PAGE_COPY, SearchForm, SearchResultLoading } from './search';
 export { TitleDetailsView } from './search/components/TitleDetailsView';
-export { UnifiedSearchResults } from './search/components/UnifiedSearchResults';
 export { getCombinedCredits, getPerson } from './person';
 export { getGenreDictionary } from './genre';
 export { getSearchPreview } from './search/queries/getSearchPreview';

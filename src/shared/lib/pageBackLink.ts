@@ -15,7 +15,6 @@ import type { PageShellBack } from '@/shared/types/pageShell';
 const PARENTS = {
   dashboard: { href: '/', label: 'Back to dashboard' },
   library: { href: '/library', label: 'Back to Library' },
-  search: { href: '/search', label: 'Back to Search' },
   notes: { href: '/', label: 'Back to dashboard' },
   settings: { href: '/', label: 'Back to dashboard' },
 } as const satisfies Record<string, PageShellBack>;

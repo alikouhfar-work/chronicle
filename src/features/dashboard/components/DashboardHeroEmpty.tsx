@@ -49,7 +49,7 @@ export const DashboardHeroEmpty = ({
       </div>
 
       <Link
-        href="/search"
+        href="/library"
         className="inline-flex min-h-11 w-fit items-center justify-center rounded-control bg-accent px-5 text-xs font-bold text-on-accent shadow-glow transition-colors duration-150 hover:bg-accent-bright"
       >
         {actionLabel}

@@ -8,7 +8,7 @@ const sitemap = (): MetadataRoute.Sitemap => {
   const baseUrl = getBaseUrl();
   const lastModified = new Date();
 
-  const routes = ['/', '/library', '/search', '/login', '/signup'];
+  const routes = ['/', '/library', '/notes', '/login', '/signup'];
 
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,

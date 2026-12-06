@@ -1606,6 +1606,14 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
   `avatarStack`, `profileShareButton`. Deleted `ProfileSettingsCard`,
   `ProfileSettingsIdentity`, `ProfileSettingsIndex` (superseded by the Document rows).
 - Migration: none.
+- Focus: the palette input draws no ring. The element's `outline-none` could not win,
+  because the global `:focus-visible` rule in `globals.css` is unlayered and unlayered
+  CSS beats `@layer utilities` — so the exception is spelled as an unlayered
+  `.palette-input:focus-visible { outline: none }` next to the global rule. Every other
+  control keeps its ring (verified: the header trigger still computes `solid 2px`).
+  Fixing this exposed that Tab escaped the open dialog onto controls behind the scrim,
+  which `aria-modal="true"` promises cannot happen, so the dialog now traps focus; with
+  a single focusable stop it holds focus on the input rather than letting it leave.
 - Verified: `tsc` clean; `eslint src` clean; `npm test` **519 passed / 44 skipped**;
   `npm run build` ✓ compiled; `npm run design:audit` **OK for all 15 routes**.
   Skeleton vs settled, sampled on the live loading boundary: profile 1 px at 1440 and
@@ -1704,3 +1712,83 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
   `PROFILE_VISIBILITY_OPTIONS` to `user/constants.ts`. Article IX.1 is satisfied by
   `docs/specs/README.md`, which indexes the existing plan of record rather than
   duplicating it.
+
+## 2026-12-05 — Search becomes a command palette (Discover route removed)
+- Change: search is no longer a page. `⌘K` (or the header trigger) opens a modal over
+  whatever the user is looking at, so reaching a title costs no navigation. The
+  `Discover` nav item and `src/app/(main)/search/page.tsx` are gone; `/search/[mediaType]/[id]`
+  stays (it is the public title-preview route, not the search landing).
+  New: `app/_components/SearchCommandPalette.tsx` (portal dialog, mounted only while
+  open), `SearchPaletteRow.tsx`, `SearchPaletteTrigger.tsx`, `hooks/usePaletteSearch.ts`,
+  `hooks/usePaletteKeyboard.ts`, `types/palette.ts`;
+  `features/discovery/search/lib/paletteEntries.ts` (+ test),
+  `types/paletteEntry.ts`, `types/paletteSearch.ts`.
+  `SearchResults.tsx` became the `searchEverything` server action — it stays in the app
+  layer because it composes `discovery` (TMDB) with `user` (accounts) and the layering
+  ratchet does not allow `discovery → user`.
+- Notifications: the header bell popover is retired. `NotificationBell`,
+  `NotificationList` and their tests are deleted; the bell is now an icon link to a real
+  `/notifications` page (`app/(main)/notifications/page.tsx` +
+  `features/notifications/components/NotificationPageList.tsx`), which keeps history and
+  renders each row as a real link.
+- Migration: none.
+- Focus: the palette input draws no ring. The element's `outline-none` could not win,
+  because the global `:focus-visible` rule in `globals.css` is unlayered and unlayered
+  CSS beats `@layer utilities` — so the exception is spelled as an unlayered
+  `.palette-input:focus-visible { outline: none }` next to the global rule. Every other
+  control keeps its ring (verified: the header trigger still computes `solid 2px`).
+  Fixing this exposed that Tab escaped the open dialog onto controls behind the scrim,
+  which `aria-modal="true"` promises cannot happen, so the dialog now traps focus; with
+  a single focusable stop it holds focus on the input rather than letting it leave.
+- Verified: `tsc` clean; `eslint src` clean; `npm test` **519 passed / 44 skipped**;
+  `npm run build` ✓ compiled; `design-system/search-redesign/verify-live.mjs`
+  **13/13** live checks (⌘K opens, typing searches, Escape closes, Enter navigates,
+  no Discover in nav, `/notifications` 200, `/search` 404). Mobile at 390: palette
+  358×520 inside the frame, close button visible, keyboard footer hidden, no overflow;
+  the 36px header controls carry a real 44px target via an overhanging `::after`
+  (proven by clicking 2px outside the box and watching the palette open).
+- Notes: three defects worth naming. (a) The palette's first draft reported "search is
+  unavailable" whenever TMDB failed **and** the local sources were empty — but empty is a
+  valid local answer (`searchUsers` deliberately excludes the viewer, so a signed-in
+  `@demo` searching "demo" correctly finds nobody), so the palette blamed the catalogue
+  for a correct result. It now only surfaces a failure when one actually cost results.
+  (b) `react-hooks/set-state-in-effect` rejected the first two hook shapes, both of
+  which stored `entries`/`activeIndex` and reset them in an effect. Fixed by deriving:
+  the search keeps an answer *tagged with its query*, and the active row is clamped
+  rather than reset. (c) The dialog is mounted only while open, so the reset effect
+  disappeared entirely — and ⌘K had to move up to `HeaderActions`, because a shortcut
+  bound inside an unmounted dialog can only close an already-open palette.
+  `scripts/auditPages.mjs` is referenced by `design:audit` but absent from the repo
+  (pre-existing); `/notifications` was verified against the same contract by direct
+  measurement instead — 1 `h1`, 30px→24px, weight 800, no overflow at either width.
+
+### Poster artwork in the palette
+- Media rows now carry a portrait poster tile. It is exactly 2:3 (27x40.5) with
+  `object-cover`, so a poster crops rather than stretches. The first attempt reused the
+  32px SQUARE icon slot, which had no `object-fit` and squashed a 2:3 poster to 1:1 —
+  worse than no poster, because a distorted face pulls the eye off the title.
+- Rows are a fixed 52px whether or not they carry artwork. The poster is taller than a
+  glyph, so without a fixed height the list had two rhythms and read as two lists
+  stacked in one box.
+- The tile is always backed by the title monogram over its deterministic gradient. That
+  is not decoration: `image.tmdb.org` is blocked in Iran, so for this user the monogram
+  IS the normal state, and a title must not render as a blank square.
+- Artwork is fetched `unoptimized` at 27px. Next's optimizer proxies the CDN fetch
+  server-side, so the tile was asking for a `w=3840` variant and receiving 400s; the
+  optimizer buys nothing at this size and costs a round-trip through the server.
+
+### Search no longer depends on a reachable TMDB
+- The palette derived "In your library" by filtering TMDB's answer, so when the
+  catalogue was unreachable the user could not find a title they already owned. Added
+  `features/library/queries/searchLibrary` — a database read by name, independent of
+  TMDB — merged into `searchEverything` and deduped by TMDB id (the library row wins,
+  because it knows the title is tracked).
+- This is the difference between a degraded palette and an unusable one in Iran:
+  verified live that searching "doc" returns "Doctor X: Mafia in White" from Postgres
+  with the catalogue dead, in a 2:3 tile, at the same 52px row height as every other row.
+- The health rule moved into `searchHealth.ts` with 5 tests, because it is a decision
+  that was wrong once: a failed source earns an error surface only when it left the
+  palette with nothing to show.
+- Verified: `tsc` clean, `eslint src` clean, **524 passed / 44 skipped**, build
+  compiled, `verify-live.mjs` **16/16** (two new checks: one row height, 2:3 tiles).
+  Design sheet rebuilt and re-audited clean at both breakpoints.

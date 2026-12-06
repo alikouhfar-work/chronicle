@@ -11,6 +11,7 @@ export const MediaPosterImage = ({
   sizes = '(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw',
   className,
   placeholderClassName,
+  unoptimized,
 }: MediaPosterImageProps) => {
   const src = getTmdbImageUrl(path, 'backdrop', size);
 
@@ -24,7 +25,16 @@ export const MediaPosterImage = ({
           placeholderClassName,
         )}
       />
-      {src && <Image fill alt={alt} src={src} sizes={sizes} className={className} />}
+      {src && (
+        <Image
+          fill
+          alt={alt}
+          src={src}
+          sizes={sizes}
+          className={className}
+          unoptimized={unoptimized}
+        />
+      )}
     </>
   );
 };
