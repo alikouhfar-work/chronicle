@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { IconChevronRight, IconUsers } from '@tabler/icons-react';
+import { IconUsers } from '@tabler/icons-react';
 import { Avatar } from '@/shared/ui/Avatar';
 import { ProfileFollowButton } from '@/features/user/components/ProfileFollowButton';
 import { ProfileShareButton } from '@/features/user/components/ProfileShareButton';
-import { AvatarStack } from '@/features/user/components/AvatarStack';
+import { GraphRow } from '@/features/user/components/GraphRow';
 import { VISIBILITY_COPY } from '@/features/user/constants';
 import type { ProfileRailProps } from '@/features/user/types/profileRail';
 
@@ -37,6 +37,7 @@ export const ProfileRail = ({
   graph,
   graphPreview,
   joinedLabel,
+  onOpenGraph,
 }: ProfileRailProps) => {
   const displayName = profile.name?.trim() || profile.username;
   const access = VISIBILITY_COPY[profile.libraryVisibility];
@@ -94,28 +95,22 @@ export const ProfileRail = ({
 
       <div className="mt-4 border-t border-line pt-3.5">
         <p className="text-micro font-bold tracking-label text-ink-subtle uppercase">Community</p>
-        <Link
+        <GraphRow
+          tab="followers"
           href={graph.followersHref}
-          className="flex min-h-10 items-center gap-2.5 rounded-xs pr-2 text-micro text-ink-muted transition-colors hover:bg-surface-soft hover:text-ink"
-        >
-          <AvatarStack people={graphPreview.followers} />
-          <span className="flex-1">
-            <strong className="font-extrabold text-ink tabular-nums">{graph.followers}</strong>{' '}
-            {graph.followers === 1 ? 'follower' : 'followers'}
-          </span>
-          <IconChevronRight size={13} className="shrink-0 text-ink-subtle" aria-hidden />
-        </Link>
-        <Link
+          faces={graphPreview.followers}
+          count={graph.followers}
+          noun={graph.followers === 1 ? 'follower' : 'followers'}
+          onOpen={onOpenGraph}
+        />
+        <GraphRow
+          tab="following"
           href={graph.followingHref}
-          className="flex min-h-10 items-center gap-2.5 rounded-xs pr-2 text-micro text-ink-muted transition-colors hover:bg-surface-soft hover:text-ink"
-        >
-          <AvatarStack people={graphPreview.following} />
-          <span className="flex-1">
-            <strong className="font-extrabold text-ink tabular-nums">{graph.following}</strong>{' '}
-            following
-          </span>
-          <IconChevronRight size={13} className="shrink-0 text-ink-subtle" aria-hidden />
-        </Link>
+          faces={graphPreview.following}
+          count={graph.following}
+          noun="following"
+          onOpen={onOpenGraph}
+        />
       </div>
 
       <div className="mt-4 border-t border-line pt-3.5">

@@ -1792,3 +1792,132 @@ Companion documents: `docs/gap-analysis.md` (what is wrong and why),
 - Verified: `tsc` clean, `eslint src` clean, **524 passed / 44 skipped**, build
   compiled, `verify-live.mjs` **16/16** (two new checks: one row height, 2:3 tiles).
   Design sheet rebuilt and re-audited clean at both breakpoints.
+
+### Four fixes from the first real session with the palette
+
+1. **The mobile search button was 39x36, the two beside it 36x36.** A pill beside two
+   squares read as a misalignment, not as emphasis. It is now `size-9` (36x36) below
+   `md` — the same box as the bell and the avatar — and the wide pill from `md` up.
+   Measured at 390/768/1440: 36x36, then 188x36, then 188x36.
+
+2. **The debounce was not a debounce.** 180ms sat at a typical keystroke interval, so
+   the cleanup fired and *every* character became a request: measured on :3000, typing
+   "vampire" cost 5 server actions at 200ms/key and 5 at 260ms/key, each doing a TMDB
+   call plus up to three database reads. Raised to 450ms — above the interval where a
+   human pause and a human keystroke stop looking alike — and added a guard that does
+   not re-fetch a query already answered. Re-measured: **1 request at 120, 200 and
+   260ms/key**. `usePaletteSearch.test.ts` asserts the window against four typing
+   speeds so the constant cannot drift back below a keystroke.
+
+3. **Posters never loaded: `net::ERR_CONNECTION_REFUSED`.** `image.tmdb.org` is blocked
+   at the network level here — `curl` fails in 50ms, so this was never a code bug and
+   no client-side error handling could have fixed it. Added an optional
+   `NEXT_PUBLIC_TMDB_IMAGE_PROXY_URL` (`wsrv.nl`), which asks the CDN on our behalf;
+   the same 185x278 JPEG returns in 700ms. Only the poster path travels, never a token.
+   Wired through `publicEnv`, `getTmdbImageUrl`, `next.config` `remotePatterns` and the
+   CSP `img-src`. Verified live: `loaded: true`, natural 185x278, in the 27x40.5 tile,
+   zero failed image requests. Also fixed `MediaPosterImage` requesting the *backdrop*
+   variant of a poster.
+
+4. **Followers and following now open in a drawer** from both `/settings/profile` and
+   `/user/[username]`, with a skeleton that matches the loaded rows. `Drawer` is a real
+   dialog — portal, focus trap, Escape, scroll containment — because a fixed overlay
+   inside a `backdrop-blur` ancestor is clipped to that ancestor. The skeleton renders
+   the same geometry as the list (avatar, two text bars, `min-h-14`), so the panel does
+   not change height when the read lands; verified by holding the action open and
+   counting 3 placeholder rows against a badge of 3. The lists' routes are untouched and
+   are still what render when no drawer handler is supplied.
+
+   Two defects found while wiring it, both from the same root cause — a drawer mounted
+   permanently only reads `initialTab` once, so tapping "Following" opened "Followers".
+   The wrappers now mount it only while open, which also discards the fetched rows on
+   close. Verified: Following opens on Following (2 rows), switching to Followers loads
+   its 3, Escape closes, focus returns.
+
+Gates: tsc clean, eslint clean, **530 passed / 44 skipped**, build compiled 2.9s,
+`architecture.test.ts` + `design.test.ts` caught two violations of mine (a barrel
+re-exporting from `@/shared`, and `rounded-l-card`/`rounded-t-card` outside the radius
+scale) — both fixed rather than suppressed.
+
+### An image could blank an entire route
+
+The proxy work in the previous entry surfaced a worse bug than the blocked CDN. After
+installing the proxy, `/` started failing with `Invalid src prop ... hostname "wsrv.nl"
+is not configured under images in your next.config.js` — and the throw landed in the
+route's error boundary, so a *dashboard* went down because a poster URL was not on an
+allow-list.
+
+`next/image`'s optimizer is the only code path that throws on this, and it only throws
+when a remote host is not in `remotePatterns`. Four components passed remote URLs
+straight through it:
+
+- `UpNextEpisodeCard`, `PersonDetailsFilmographyCard`, `PersonDetailsHero`,
+  `DetailsCastList`.
+
+All four now set `unoptimized` and build their URL only when a path exists (`?? ''`
+instead of a non-null assertion, which was lying about the type). Three of the four also
+passed the wrong image type — a poster requested as `'backdrop'`, a portrait as
+`'backdrop'` — so those are now `'poster'` / `'avatar'`.
+
+The rule, written down as `design.test.ts > remote images > never route remote artwork
+through the optimizer`: remote artwork is untrusted in a way local assets are not. The
+CDN can be blocked, proxied, or swapped, and none of those may become a page-level
+failure. An image costs the image.
+
+That guardrail was vacuous on its first attempt — it passed with a violation injected,
+because the word `unoptimized` also appears in the *comment* explaining the attribute.
+It strips comments before testing now, and the negative control was re-run: injecting the
+violation fails the test, restoring passes it.
+
+Verified: all 8 main routes 200 with zero console errors, and exactly 2 unconfigured-host
+errors in the dev log — both from the moment the config reloaded, none since.
+
+### Community drawer: left dock, motion, and a real backdrop
+
+- **Docked left.** `left` is now the default side and the corners come from three new
+  named utilities (`surface-docked-left/right/bottom`) rather than `rounded-l-card`.
+  One-sided rounding is a radius step applied to a side, not a step, so it sat outside
+  the scale and `design.test.ts` correctly rejected it; naming the role fixed the rule
+  instead of exempting it. Verified: `border-radius: 0 16px 16px 0`.
+
+- **Open and close both transition.** The first attempt could not work: `if (!open)
+  return null` unmounts the panel on the frame the flag flips, so there was nothing to
+  animate out, and an element created already in its final position has nothing to
+  animate in. Measured: `left` was 0 on every opening frame and the panel vanished
+  instantly. The overlay is now always mounted and `open` only changes classes —
+
+      OPEN  -440 -> -205 -> -93 -> -29 -> 0
+      CLOSE    0 -> -234 -> -411 -> -440, scrim 1 -> 0.56 -> 0.11 -> 0
+
+  No timer decides when the panel is gone: a `transitionend` that never fires (reduced
+  motion, hidden ancestor) would strand a full-screen scrim over the page forever.
+
+- **Clicking the backdrop closes it.** It did not, and the reason was a good one to
+  write down: the handler was on the wrapper checking `target === currentTarget`, but
+  the scrim is a CHILD covering the whole viewport, so every backdrop click landed on
+  the scrim and the check was never true. The handler now lives on the scrim, and the
+  panel stops propagation so a press that starts inside it cannot dismiss it. Verified
+  both directions: backdrop click closes, inert space inside stays open.
+
+- **One always-mounted portal caused a hydration mismatch** — the server rendered
+  nothing (`typeof document === 'undefined'`) while the client rendered the overlay, and
+  React regenerated the whole page tree. `useHasHydrated` (a `useSyncExternalStore` with
+  a `false` server snapshot) is the supported shape; `useState(false)` + an effect is
+  what `react-hooks/set-state-in-effect` rejects, and rightly.
+
+- **The empty state was flush with the panel edges.** `EmptyState` is a full-width
+  dashed card with its own padding, so wrapping it in a `px-4` div does nothing — the
+  wrapper's gutter is what the card fills. The gutter is passed as `className` so it
+  insets the CARD: measured `margin: 12px` with `padding: 16px` inside it.
+
+Also fixed while redesigning: the footer claimed "N follow you back" while showing rows
+the viewer follows — `isFollowed` is the viewer's edge, so on someone else's profile the
+copy named the opposite relationship. The drawer now takes `viewerHandle` and says
+"you follow" there. The header gained the subject's face (and the fallback strips `@`,
+because `getMonogram('@demo')` reads the symbol as a word and yields "@D"). Rows are
+cards with a lift, an accent edge and a wash on hover; the tab strip is segmented
+rather than underlined, because a border-bottom strip sat one rule away from the
+panel's own header rule and read as three stacked bars. A filter appears above seven
+rows, where it is worth more than the chrome it costs.
+
+Gates: tsc clean, eslint clean, **531 passed / 44 skipped**, build 2.3s.

@@ -186,3 +186,32 @@ describe('design tokens', () => {
     expect(offenders).toEqual([]);
   });
 });
+
+/**
+ * An image must never be able to cost the route.
+ *
+ * `next/image`'s optimizer is the one code path that THROWS when a remote host is not
+ * allow-listed, and the throw lands in the route's error boundary — a missing portrait
+ * blanked the whole dashboard. Remote artwork is untrusted in a way local assets are
+ * not: the CDN can be blocked, swapped, or proxied, and none of those may become a
+ * page-level failure. Every remote `<Image>` therefore bypasses the optimizer.
+ */
+describe('remote images', () => {
+  it('never route remote artwork through the optimizer', () => {
+    const offenders = componentFiles.flatMap((file) => {
+      const source = read(file);
+      // A remote src is any non-relative URL expression; only those can violate the
+      // allow-list, so local imports are left alone.
+      // Comments stripped first: a comment that *mentions* `unoptimized` (explaining
+      // why the attribute is there) must not satisfy the attribute's own check. This
+      // guardrail passed with a violation injected until the strip went in.
+      const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+      const tags = [...code.matchAll(/<Image\b[^>]*>/gs)].map((m) => m[0]);
+      return tags
+        .filter((tag) => /getTmdbImageUrl|https?:\/\//.test(tag) && !/\bunoptimized\b/.test(tag))
+        .map((tag) => `${toRepoPath(file)}: ${tag.replace(/\s+/g, ' ').slice(0, 70)}`);
+    });
+
+    expect(offenders).toEqual([]);
+  });
+});

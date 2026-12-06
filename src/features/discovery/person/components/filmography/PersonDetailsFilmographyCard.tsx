@@ -19,7 +19,11 @@ export const PersonDetailsFilmographyCard = ({
             fill
             alt={combinedCredit.name}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            src={getTmdbImageUrl(combinedCredit.posterPath, 'backdrop', 'w500')!}
+            /* `unoptimized`: see UpNextEpisodeCard — an unallow-listed CDN host makes
+               the optimizer throw, and an image must not cost the page. The path is a
+               poster and is requested as one. */
+            unoptimized
+            src={getTmdbImageUrl(combinedCredit.posterPath, 'poster', 'w500') ?? ''}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (

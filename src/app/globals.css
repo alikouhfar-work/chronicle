@@ -470,3 +470,26 @@ article[id^='comment-']:target {
     bottom: 1.5rem !important;
   }
 }
+
+/*
+ * Edge-docked surfaces.
+ *
+ * A drawer or sheet that runs to one edge of the viewport can only round the corners
+ * it does NOT touch. Tailwind can express that (`rounded-l-card`, `rounded-t-card`),
+ * but those are a radius step applied to a side rather than a radius step, so they sat
+ * outside the scale and `design.test.ts` rightly rejected them.
+ *
+ * Naming the role instead is what "round the free corners of a docked panel" actually
+ * is. The radius still comes from the scale; only the sides differ.
+ */
+.surface-docked-left {
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+}
+
+.surface-docked-right {
+  border-radius: var(--radius-card) 0 0 var(--radius-card);
+}
+
+.surface-docked-bottom {
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}

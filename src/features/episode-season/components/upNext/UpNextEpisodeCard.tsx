@@ -18,7 +18,11 @@ export const UpNextEpisodeCard = ({ episode }: UpNextEpisodeCardProps) => {
               fill
               alt={episode.showName}
               sizes="64px"
-              src={getTmdbImageUrl(episode.posterPath, 'backdrop', 'w92')!}
+              /* `unoptimized`: the optimizer is the only code path that THROWS when a
+                 CDN host is not allow-listed, and that took the whole route down with
+                 an error boundary. An image must never cost the page. */
+              unoptimized
+              src={getTmdbImageUrl(episode.posterPath, 'poster', 'w92') ?? ''}
             />
           )}
           <span className="text-micro font-bold tracking-tight text-accent-ink uppercase">TV</span>

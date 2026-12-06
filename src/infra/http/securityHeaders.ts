@@ -25,6 +25,9 @@ export const buildSecurityHeaders = (options: SecurityHeaderOptions = {}): Secur
     'data:',
     'blob:',
     'https://image.tmdb.org',
+    // The configured image proxy (see shared/lib/publicEnv). Added even when empty
+    // because a blocked CDN otherwise leaves artwork with nowhere to load from.
+    process.env.NEXT_PUBLIC_TMDB_IMAGE_PROXY_URL ?? '',
     storageOrigin,
   ]
     .filter(Boolean)

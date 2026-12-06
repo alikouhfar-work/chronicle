@@ -29,7 +29,11 @@ export const PersonDetailsHero = ({ person, combinedCreditsCount }: PersonDetail
             fill
             alt={person.name}
             sizes="(max-width: 768px) 100vw, 240px"
-            src={getTmdbImageUrl(person.profilePath, 'backdrop', 'w500')!}
+            /* `unoptimized`: the optimizer throws on an unallow-listed host, which
+               turned a missing portrait into a dead route. A person's profile is a
+               profile image, not a backdrop. */
+            unoptimized
+            src={getTmdbImageUrl(person.profilePath, 'avatar', 'w500') ?? ''}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (

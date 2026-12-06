@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ProfileLibraryVisibility } from '@/features/user/types/profileLibrary';
 import type { ProfileGraphPreview } from '@/features/user/types/profileGraphPreview';
+import type { FollowDrawerTab } from '@/shared/types/drawer';
 
 /** The identity panel at the top of the settings page. */
 export type ProfileSettingsIdentityProps = {
@@ -62,4 +63,9 @@ export type ProfileSettingsGraphProps = {
   rows: ProfileSettingsGraphRow[];
   hasHandle: boolean;
   preview: ProfileGraphPreview;
+  /**
+   * Opens the list in the drawer. Optional because the row still has a real address
+   * for anything that cannot render a portal; when absent the rows stay links.
+   */
+  onOpen?: (tab: FollowDrawerTab) => void;
 };

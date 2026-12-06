@@ -1,26 +1,36 @@
+'use client';
+
 import Link from 'next/link';
 import { IconArrowUpRight } from '@tabler/icons-react';
 import { AvatarStack } from '@/features/user/components/AvatarStack';
 import type { ProfileSettingsGraphProps } from '@/features/user/types/profileSettings';
+import type { FollowDrawerTab } from '@/shared/types/drawer';
 
 /**
- * Your two follow lists, as ways through to the pages that hold them.
+ * Your two follow lists, as ways into the people on them.
  *
  * The sheet's row leads with a 32px number, then a two-line label (the name over
- * what that list means), then the most recent faces and an arrow. The number
- * leads because the count is the card's subject; the hint under the label is what
- * stops the row reading as a bare "Followers 3" with nothing to explain it.
+ * what that list means), then the most recent faces and an arrow. The number leads
+ * because the count is the card's subject; the hint under the label is what stops
+ * the row reading as a bare "Followers 3" with nothing to explain it.
  *
- * Counts only, on purpose: the lists themselves live in one place each, so the
- * settings page cannot disagree with the profile about who is in them. An account
- * without a handle has no public profile to open, so the row stays a plain count
- * and the note says why.
+ * Tapping a row opens the list in a DRAWER rather than navigating. The counts are
+ * already on screen, so a navigation cost this page and a navigation back; the drawer
+ * keeps both. The routes still exist and still work, and are used whenever no
+ * `onOpen` handler is supplied — a row always has a real address. An account with no
+ * handle has no list to open, so that row stays an inert count.
  */
-export const ProfileSettingsGraph = ({ rows, hasHandle, preview }: ProfileSettingsGraphProps) => (
+export const ProfileSettingsGraph = ({
+  rows,
+  hasHandle,
+  preview,
+  onOpen,
+}: ProfileSettingsGraphProps) => (
   <div>
     <div className="grid gap-2">
       {rows.map((row) => {
         const faces = row.id === 'followers' ? preview.followers : preview.following;
+        const tab: FollowDrawerTab = row.id;
 
         const body = (
           <>
@@ -39,21 +49,40 @@ export const ProfileSettingsGraph = ({ rows, hasHandle, preview }: ProfileSettin
         );
 
         const className =
-          'flex min-h-[54px] items-center gap-3 rounded-control border border-line bg-surface-soft px-[14px] py-2 transition-colors';
+          'flex min-h-[54px] w-full items-center gap-3 rounded-control border border-line bg-surface-soft px-[14px] py-2 text-left transition-colors';
 
-        return row.href ? (
-          <Link
+        if (!row.href) {
+          return (
+            <div key={row.id} className={className}>
+              {body}
+            </div>
+          );
+        }
+
+        if (!onOpen) {
+          return (
+            <Link
+              key={row.id}
+              href={row.href}
+              aria-label={`${row.count} ${row.label.toLowerCase()} — ${row.hint}`}
+              className={`${className} hover:border-line-control hover:bg-surface-raised`}
+            >
+              {body}
+            </Link>
+          );
+        }
+
+        return (
+          <button
             key={row.id}
-            href={row.href}
+            type="button"
+            onClick={() => onOpen(tab)}
             aria-label={`${row.count} ${row.label.toLowerCase()} — ${row.hint}`}
-            className={`${className} hover:border-line-control hover:bg-surface-raised`}
+            aria-haspopup="dialog"
+            className={`${className} cursor-pointer hover:border-line-control hover:bg-surface-raised`}
           >
             {body}
-          </Link>
-        ) : (
-          <div key={row.id} className={className}>
-            {body}
-          </div>
+          </button>
         );
       })}
     </div>

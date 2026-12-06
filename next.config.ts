@@ -15,6 +15,17 @@ const nextConfig: NextConfig = {
         hostname: 'image.tmdb.org',
         pathname: '/t/p/**',
       },
+      // The image proxy, when configured. A blocked CDN (Iran) leaves posters with no
+      // other host to load from; see NEXT_PUBLIC_TMDB_IMAGE_PROXY_URL.
+      ...(process.env.NEXT_PUBLIC_TMDB_IMAGE_PROXY_URL
+        ? [
+            {
+              protocol: 'https' as const,
+              hostname: new URL(process.env.NEXT_PUBLIC_TMDB_IMAGE_PROXY_URL).hostname,
+              pathname: '/**',
+            },
+          ]
+        : []),
     ],
   },
   async headers() {

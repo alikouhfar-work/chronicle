@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { IconLock, IconStack2, IconUsers } from '@tabler/icons-react';
 import { auth } from '@/infra/auth/auth';
-import { getPublicProfile } from '@/features/user/server';
+import { getProfileSummary, getPublicProfile } from '@/features/user/server';
 import { getFollowState } from '@/features/user/server';
 import { canViewLibrary } from '@/features/user/server';
 import { getProfileLibrary } from '@/features/user/server';
@@ -16,7 +16,7 @@ import { buildProfileGraphCounts } from '@/features/user';
 import { formatJoinedLabel, formatMemberFor } from '@/features/user';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';
 import { DEFAULT_OG_IMAGE_SIZE, defaultOgImageUrl } from '@/shared/lib/ogImage';
-import { ProfileRail } from '@/features/user';
+import { ProfileRailWithDrawer } from '@/features/user';
 import { ProfileSplitRail } from '@/features/user';
 import { ProfileSpotlight } from '@/features/user';
 import { ProfileActivity } from '@/features/user';
@@ -92,6 +92,12 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
   const session = await auth();
   const viewerId = session?.user?.id ?? null;
   const isOwner = viewerId === profile.id;
+
+  /* The session carries an id, not a handle. The drawer needs the handle to tell "you
+     follow" from "follows you", so it is read once — and only for a signed-in viewer
+     looking at someone else's graph, where that distinction actually exists. */
+  const viewerHandle =
+    viewerId && !isOwner ? ((await getProfileSummary(viewerId))?.username ?? null) : null;
   const visibility = VISIBILITY_FROM_DB[profile.libraryVisibility];
 
   const [followState, permitted] = await Promise.all([
@@ -131,7 +137,9 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
     >
       <ProfileSplitRail
         rail={
-          <ProfileRail
+          <ProfileRailWithDrawer
+            handle={profile.username}
+            viewerHandle={viewerHandle}
             profile={{ ...profile, libraryVisibility: visibility }}
             stats={buildRailStats(stats ?? EMPTY_PROFILE_STATS)}
             followState={followState}

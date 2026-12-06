@@ -33,7 +33,10 @@ export const DetailsCastList = ({ credits }: DetailsCastListProps) => {
                       alt={member.name}
                       sizes="36px"
                       className="object-cover"
-                      src={getTmdbImageUrl(member.profilePath, 'avatar', 'w300')!}
+                      /* `unoptimized`: see above — the optimizer throws on an
+                         unallow-listed CDN host and took the route down with it. */
+                      unoptimized
+                      src={getTmdbImageUrl(member.profilePath, 'avatar', 'w300') ?? ''}
                     />
                   ) : (
                     getMonogram(member.name)

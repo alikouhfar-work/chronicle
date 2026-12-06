@@ -13,7 +13,7 @@ export const MediaPosterImage = ({
   placeholderClassName,
   unoptimized,
 }: MediaPosterImageProps) => {
-  const src = getTmdbImageUrl(path, 'backdrop', size);
+  const src = getTmdbImageUrl(path, 'poster', size);
 
   return (
     <>

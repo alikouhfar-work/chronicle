@@ -10,7 +10,7 @@ import { getProfileStats } from '@/features/user/server';
 import { getProfileGraphPreview } from '@/features/user/server';
 import { ProfileSettingsMasthead } from '@/features/user';
 import { ProfileSettingsSection } from '@/features/user';
-import { ProfileSettingsGraph } from '@/features/user';
+import { ProfileSettingsGraphPanel } from '@/features/user';
 import { ProfileSettingsSession } from '@/features/user';
 import { ProfileVisibilityForm } from '@/features/user';
 import { PageShell } from '@/shared/ui/PageShell';
@@ -151,7 +151,14 @@ const ProfileSettingsPage = async () => {
           title="Followers & following"
           description="Both lists live on your public profile and are public themselves."
         >
-          <ProfileSettingsGraph rows={graphRows} hasHandle={hasHandle} preview={preview} />
+          <ProfileSettingsGraphPanel
+            handle={user.username}
+            displayName={displayName}
+            avatarUrl={user.image}
+            rows={graphRows}
+            hasHandle={hasHandle}
+            preview={preview}
+          />
         </ProfileSettingsSection>
 
         <ProfileSettingsSection
