@@ -7,25 +7,8 @@ const isLogin = (pathname: string): boolean =>
   pathname === '/signup' ||
   pathname.startsWith('/signup/');
 
-// Link-preview crawlers (Telegram, WhatsApp, Discord, …) never carry a
-// session. Public detail pages are readable by anyone so the shared review
-// feeds can be viewed (and linked to) without an account; only search stays
-// crawler-only because it is not a share target.
-const PREVIEW_CRAWLER_PATTERN =
-  /(telegrambot|whatsapp|facebookexternalhit|twitterbot|discordbot|slackbot|linkedinbot|pinterest|embedly|redditbot|skypeuripreview|vkshare|mastodon|applebot)/i;
-
-const isPreviewCrawler = (req: Parameters<Parameters<typeof auth>[0]>[0]): boolean => {
-  if (req.method !== 'GET' && req.method !== 'HEAD') return false;
-  const userAgent = req.headers.get('user-agent') ?? '';
-  return PREVIEW_CRAWLER_PATTERN.test(userAgent);
-};
-
 const isPublicMediaPath = (pathname: string): boolean =>
   pathname.startsWith('/library/movie/') || pathname.startsWith('/library/tv/');
-
-// `/search/[mediaType]/[id]` is the public title-preview page, so the sub-path stays
-// crawler-readable. The bare `/search` landing was removed with the command palette.
-const isPublicPreviewPath = (pathname: string): boolean => pathname.startsWith('/search/');
 
 /**
  * Social crawlers fetch `og:image` unauthenticated, so an auth-gated image URL
@@ -60,9 +43,7 @@ export default auth(async (req) => {
     const isRead = req.method === 'GET' || req.method === 'HEAD';
     if (
       isRead &&
-      (isPublicMediaPath(pathname) ||
-        isPublicMetadataImage(pathname) ||
-        (isPublicPreviewPath(pathname) && isPreviewCrawler(req)))
+      (isPublicMediaPath(pathname) || isPublicMetadataImage(pathname))
     ) {
       return NextResponse.next();
     }

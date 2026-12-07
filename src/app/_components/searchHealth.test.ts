@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeSearchHealth } from '@/app/(main)/search/_components/searchHealth';
+import { describeSearchHealth } from '@/app/_components/searchHealth';
 import type { PaletteResults } from '@/features/discovery';
 
 const results = (overrides: Partial<PaletteResults> = {}): PaletteResults => ({

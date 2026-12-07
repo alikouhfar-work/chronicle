@@ -11,7 +11,7 @@ const LibraryPage = async ({ searchParams }: LibraryPageProps) => {
 
   return (
     <PageShell
-      width="wide"
+
       eyebrow={LIBRARY_PAGE_COPY.eyebrow}
       title={LIBRARY_PAGE_COPY.title}
       description={LIBRARY_PAGE_COPY.description}

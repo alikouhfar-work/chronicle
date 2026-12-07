@@ -130,7 +130,7 @@ const ProfilePage = async ({ params }: ProfilePageProps) => {
 
   return (
     <PageShell
-      width="wide"
+
       title={displayName}
       ownsHeading
       back={{ href: '/', label: 'Back to dashboard' }}

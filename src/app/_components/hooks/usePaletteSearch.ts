@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { searchEverything } from '@/app/(main)/search/_components/SearchResults';
+import { searchEverything } from '@/app/_components/searchEverything';
 import { buildPaletteEntries, idleEntries } from '@/features/discovery';
 import type { PaletteEntry } from '@/features/discovery';
 import type { UsePaletteSearchResult } from '@/app/_components/types/palette';

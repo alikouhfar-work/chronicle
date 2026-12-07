@@ -41,7 +41,6 @@ const NotesIndexPage = async ({ searchParams }: NotesIndexPageProps) => {
       eyebrow={NOTES_PAGE_COPY.eyebrow}
       title={NOTES_PAGE_COPY.title}
       description={NOTES_PAGE_COPY.description}
-      back={{ href: '/', label: 'Back to dashboard' }}
       actions={
         <span className="apple-badge border border-accent-line bg-accent-bright/10 text-micro text-accent-ink">
           {notes.length}

@@ -4,7 +4,7 @@ import { auth } from '@/infra/auth/auth';
 import { searchMedia, searchPeople } from '@/features/discovery/server';
 import { searchLibrary } from '@/features/library/server';
 import { searchUsers } from '@/features/user/server';
-import { describeSearchHealth } from '@/app/(main)/search/_components/searchHealth';
+import { describeSearchHealth } from '@/app/_components/searchHealth';
 import type { PaletteResults, PaletteSearchResult } from '@/features/discovery';
 
 /** Empty query is a valid request: the palette shows destinations, not an error. */

@@ -94,13 +94,11 @@ const EpisodePage = async ({ params }: EpisodePageProps) => {
 
   return (
     <PageShell
-      width="wide"
       title={episode.name}
       eyebrow={`${show.name} · S${season.seasonNumber}E${episode.episodeNumber}`}
       back={{ href: `/library/tv/${show.tmdbId}`, label: `Back to ${show.name}` }}
     >
-
-      <section className="glass-panel relative overflow-hidden rounded-card border border-line p-5 sm:p-7">
+      <section className="glass-panel rounded-card border-line relative overflow-hidden border p-5 sm:p-7">
         {backdropUrl && (
           <Image
             src={backdropUrl}
@@ -111,7 +109,7 @@ const EpisodePage = async ({ params }: EpisodePageProps) => {
             className="pointer-events-none object-cover opacity-15"
           />
         )}
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-surface-sunken/90 via-surface-sunken/60 to-transparent" />
+        <div className="from-surface-sunken/90 via-surface-sunken/60 pointer-events-none absolute inset-0 bg-linear-to-t to-transparent" />
 
         <div className="relative z-10 flex flex-col gap-5 sm:flex-row sm:items-end">
           {posterUrl && (
@@ -120,19 +118,19 @@ const EpisodePage = async ({ params }: EpisodePageProps) => {
               alt={show.name}
               width={120}
               height={180}
-              className="hidden shrink-0 rounded-card border border-line object-cover shadow-panel sm:block"
+              className="rounded-card border-line shadow-panel hidden shrink-0 border object-cover sm:block"
             />
           )}
 
           <div className="min-w-0 flex-1 space-y-3">
             <Link
               href={`/library/tv/${show.tmdbId}`}
-              className="text-xs font-bold tracking-wide text-accent-ink uppercase hover:text-accent-tint"
+              className="text-accent-ink hover:text-accent-tint text-xs font-bold tracking-wide uppercase"
             >
               {show.name}
             </Link>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink-secondary">
+            <div className="text-ink-secondary flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
               {episode.airDate && (
                 <span className="inline-flex items-center gap-1.5">
                   <IconCalendar size={14} className="text-ink-subtle" />
@@ -146,14 +144,16 @@ const EpisodePage = async ({ params }: EpisodePageProps) => {
                 </span>
               ) : null}
 
-              <span className="inline-flex items-center gap-1.5 text-ink-muted">
+              <span className="text-ink-muted inline-flex items-center gap-1.5">
                 <IconMessage size={14} className="text-ink-subtle" />
                 Episode discussion
               </span>
             </div>
 
             {episode.overview && (
-              <p className="max-w-3xl text-sm leading-relaxed text-ink-secondary">{episode.overview}</p>
+              <p className="text-ink-secondary max-w-3xl text-sm leading-relaxed">
+                {episode.overview}
+              </p>
             )}
           </div>
         </div>

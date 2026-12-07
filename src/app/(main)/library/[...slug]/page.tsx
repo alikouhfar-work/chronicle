@@ -115,11 +115,7 @@ const LibraryDetailsPage = async ({ params }: LibraryDetailsPageProps) => {
     if (!movie) notFound();
 
     return (
-      <PageShell
-        width="wide"
-        title={movie.name}
-        back={{ href: '/library', label: 'Back to Library' }}
-      >
+      <PageShell title={movie.name} back={{ href: '/library', label: 'Back to Library' }}>
         <LibraryDetails
           media={movie}
           mediaType="movie"
@@ -146,7 +142,7 @@ const LibraryDetailsPage = async ({ params }: LibraryDetailsPageProps) => {
   if (!show) notFound();
 
   return (
-    <PageShell width="wide" title={show.name} back={{ href: '/library', label: 'Back to Library' }}>
+    <PageShell title={show.name} back={{ href: '/library', label: 'Back to Library' }}>
       <LibraryDetails
         media={show}
         mediaType="tv"

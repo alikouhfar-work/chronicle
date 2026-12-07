@@ -98,11 +98,9 @@ Rules, all enforceable:
    from `md`. Pages no longer choose their own `space-y-*`.
 4. **A back link names its destination.** `Back to the show`, `Back to Library`,
    `Back to dashboard`. Never a default. A page with no obvious parent has none.
-5. **One reading width.** Body prose inside a shell caps at `68ch`; a page that is
-   a grid (library, dashboard) passes `width="wide"`.
-6. **No page renders `animate-fade-in` itself** — the shell owns the entry
+5. **No page renders `animate-fade-in` itself** — the shell owns the entry
    transition, so the timing cannot drift per page.
-7. **Auth pages get their own shell** (`AuthShell` already exists) with an `h1`,
+6. **Auth pages get their own shell** (`AuthShell` already exists) with an `h1`,
    and out of the app chrome.
 
 ---
@@ -177,7 +175,6 @@ Acceptance:
 
 - each has one `h1`
 - the episode page's back link reads `Back to {show name}` and points at the show
-- prose caps at 68ch; the art stays full width via `width="wide"`
 
 Gate: full suite + audit. Specifically check the episode page at 390 — it is the
 densest layout in the app.

@@ -22,7 +22,6 @@ const read = (path: string) => readFileSync(join(ROOT, path), 'utf8');
 /** Crawler-reachable pages: the proxy lets these through without a session. */
 const CRAWLER_ROUTES = [
   ['src/app/(main)/library/[...slug]/page.tsx', '/library/[type]/[id]'],
-  ['src/app/(main)/search/[mediaType]/[id]/page.tsx', '/search/[mediaType]/[id]'],
   [
     'src/app/(main)/library/tv/[id]/episode/[episodeId]/page.tsx',
     '/library/tv/[id]/episode/[episodeId]',
@@ -72,7 +71,6 @@ describe('open graph coverage', () => {
     const PAGES = [
       'src/app/(main)/user/[username]/page.tsx',
       'src/app/(main)/library/[...slug]/page.tsx',
-      'src/app/(main)/search/[mediaType]/[id]/page.tsx',
       'src/app/(main)/library/tv/[id]/episode/[episodeId]/page.tsx',
     ];
 

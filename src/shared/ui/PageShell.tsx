@@ -20,11 +20,6 @@ import type { PageShellProps } from '@/shared/types/pageShell';
  * It does NOT own the horizontal padding of the app frame — that is
  * `(main)/layout.tsx`, declared once, and a page adding its own `px-*` would
  * double-pad and desynchronise from the header.
- *
- * It does own the reading measure: `width="default"` caps the column at
- * `max-w-4xl` **and centres it** with `mx-auto`, because a capped block without
- * centring hugs the left edge of the 7xl frame instead of reading as a column.
- * `width="wide"` spans the frame and is deliberately not centred.
  */
 /**
  * `ownsHeading` exists for exactly one route. The dashboard's hero is a composed
@@ -60,7 +55,6 @@ export const PageShell = ({
   description,
   back,
   actions,
-  width = 'default',
   ownsHeading = false,
 }: PageShellProps) => {
   // `title` stays required from every route even when the body owns the heading:
@@ -69,17 +63,13 @@ export const PageShell = ({
   const hasHeader = !ownsHeading && Boolean(eyebrow || title || description || actions);
 
   return (
-    <article
-      className={`animate-fade-in space-y-6 font-sans md:space-y-8 ${
-        width === 'wide' ? 'w-full' : 'mx-auto w-full max-w-4xl'
-      }`}
-    >
+    <article className="animate-fade-in w-full space-y-6 font-sans md:space-y-8">
       {back && <BackButton href={back.href} label={back.label} />}
 
       {hasHeader && (
         <header className="space-y-2">
           {eyebrow && (
-            <p className="text-micro font-semibold tracking-label text-accent-ink uppercase">
+            <p className="text-micro tracking-label text-accent-ink font-semibold uppercase">
               {eyebrow}
             </p>
           )}
@@ -94,7 +84,7 @@ export const PageShell = ({
           </div>
 
           {description && (
-            <p className="max-w-[68ch] text-sm leading-relaxed text-ink-muted">{description}</p>
+            <p className="text-ink-muted max-w-[68ch] text-sm leading-relaxed">{description}</p>
           )}
         </header>
       )}

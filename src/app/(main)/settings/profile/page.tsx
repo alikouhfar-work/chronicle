@@ -96,7 +96,6 @@ const ProfileSettingsPage = async () => {
 
   return (
     <PageShell
-      width="wide"
       eyebrow={PROFILE_SETTINGS_COPY.eyebrow}
       title={PROFILE_SETTINGS_COPY.pageTitle}
       description={PROFILE_SETTINGS_COPY.pageDescription}
@@ -105,7 +104,7 @@ const ProfileSettingsPage = async () => {
           <Link
             href={`/user/${user.username}`}
             aria-label={PROFILE_SETTINGS_COPY.viewProfile}
-            className="inline-flex items-center gap-2 rounded-control border border-line-control bg-surface-soft px-3 text-xs font-bold text-ink-secondary transition-colors hover:border-line-strong hover:text-ink sm:px-4"
+            className="rounded-control border-line-control bg-surface-soft text-ink-secondary hover:border-line-strong hover:text-ink inline-flex items-center gap-2 border px-3 text-xs font-bold transition-colors sm:px-4"
           >
             <IconArrowUpRight size={13} aria-hidden />
             {/* The label is hidden under `sm`: at 390 the title row is 358px and a
@@ -170,7 +169,7 @@ const ProfileSettingsPage = async () => {
           <ProfileSettingsSession email={user.email} />
         </ProfileSettingsSection>
 
-        <p className="mt-5 flex items-center gap-[7px] border-t border-line pt-4 text-micro text-ink-subtle">
+        <p className="border-line text-micro text-ink-subtle mt-5 flex items-center gap-[7px] border-t pt-4">
           <IconLock size={12} aria-hidden />
           {PROFILE_SETTINGS_COPY.footnote}
         </p>

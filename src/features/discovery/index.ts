@@ -13,7 +13,6 @@ export { mapCredits } from './credit/mappers/mapCredits';
 export type { PersonDetailsPageProps } from './person/types/personDetailsPage';
 
 export type { Genre, GenreRaw } from './genre';
-export type { TitleDetailsPageProps } from './search/types/titleDetails';
 export type { TrackedSearchResult } from './search/types/unifiedSearch';
 export type { PaletteEntry, PaletteEntryKind, PaletteGroup } from './search/types/paletteEntry';
 export { groupPaletteEntries, idleEntries, buildPaletteEntries } from './search/lib/paletteEntries';

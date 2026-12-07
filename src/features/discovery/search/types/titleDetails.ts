@@ -1,8 +1,5 @@
 import type { GenreRaw } from '@/features/discovery/genre';
 import type { MediaType } from '@/shared/types/media';
-import type { Credits } from '@/features/discovery/credit';
-import type { SimilarMovie } from '@/features/movie';
-import type { SimilarShow } from '@/features/show';
 
 export type TitleDetails = {
   tmdbId: number;
@@ -26,15 +23,4 @@ export type TitleDetails = {
 export type TitleDetailsParams = {
   mediaType: string;
   id: string;
-};
-
-export type TitleDetailsPageProps = {
-  params: Promise<TitleDetailsParams>;
-};
-
-export type TitleDetailsViewProps = {
-  details: TitleDetails;
-  credits: Credits | null;
-  similar: SimilarShow[] | SimilarMovie[];
-  isTracked: boolean;
 };

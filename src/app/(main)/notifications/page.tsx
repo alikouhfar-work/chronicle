@@ -31,7 +31,6 @@ const NotificationsPage = async () => {
 
   return (
     <PageShell
-      width="default"
       eyebrow="Your account"
       title="Notifications"
       description="Mentions, replies and follows. Newest first."
