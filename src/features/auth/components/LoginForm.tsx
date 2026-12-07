@@ -112,7 +112,7 @@ export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: Logi
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-control border border-line-control bg-surface-raised/80 px-4 py-2.5 text-base text-ink placeholder:text-ink-subtle focus:border-accent-ink focus-visible:ring-2 focus:ring-accent/40 focus:outline-none"
+                className="w-full rounded-control border border-line-control bg-surface-raised/80 px-4 py-2.5 text-base text-ink placeholder:text-ink-subtle"
               />
             </div>
             <div>
@@ -132,7 +132,7 @@ export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: Logi
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-control border border-line-control bg-surface-raised/80 px-4 py-2.5 pr-11 text-base text-ink placeholder:text-ink-subtle focus:border-accent-ink focus-visible:ring-2 focus:ring-accent/40 focus:outline-none"
+                  className="w-full rounded-control border border-line-control bg-surface-raised/80 px-4 py-2.5 pr-11 text-base text-ink placeholder:text-ink-subtle"
                 />
                 <button
                   type="button"

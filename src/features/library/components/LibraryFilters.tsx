@@ -73,7 +73,7 @@ export const LibraryFilters = () => {
                 ? 'Filter series by title or genre...'
                 : 'Filter movies by title or genre...'
             }
-            className="w-full rounded-pill border border-line-control bg-surface-soft px-4 py-2.5 pr-10 pl-10 text-base font-medium text-ink placeholder:text-ink-subtle transition-all hover:border-line-strong focus-visible:ring-2 focus:ring-accent/40 focus:outline-none sm:text-xs"
+            className="w-full rounded-pill border border-line-control bg-surface-soft px-4 py-2.5 pr-10 pl-10 text-base font-medium text-ink placeholder:text-ink-subtle transition-all hover:border-line-strong sm:text-xs"
           />
           <IconSearch
             className="absolute top-3 left-3.5 text-ink-muted transition-colors group-focus-within:text-accent-ink"
@@ -101,7 +101,7 @@ export const LibraryFilters = () => {
               value={sortFilter}
               onChange={(e) => createQueryString('sort', e.target.value)}
               aria-label="Sort library"
-              className="cursor-pointer appearance-none rounded-pill border border-line-control bg-surface-soft px-3.5 py-2 pr-7 text-base font-medium text-ink-secondary transition-colors hover:border-ink-subtle focus-visible:ring-2 focus:ring-accent/40 focus:outline-none sm:text-xs"
+              className="cursor-pointer appearance-none rounded-pill border border-line-control bg-surface-soft px-3.5 py-2 pr-7 text-base font-medium text-ink-secondary transition-colors hover:border-ink-subtle sm:text-xs"
             >
               <option value="recent" className="bg-surface-raised text-ink">
                 Recently Added

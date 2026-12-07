@@ -50,7 +50,7 @@ export const ShowDetailsEpisodeCard = ({ episode, showTmdbId }: ShowDetailsEpiso
 
         <Link
           href={`/library/tv/${showTmdbId}/episode/${episode.id}`}
-          className="flex-1 space-y-1 rounded-control outline-offset-4 focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:outline-none"
+          className="flex-1 space-y-1 rounded-control"
           aria-label={`Open ${episode.name} details and discussion`}
         >
           <div className="flex flex-wrap items-center gap-2">

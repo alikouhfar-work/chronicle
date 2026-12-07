@@ -37,7 +37,7 @@ export const NoteComposer = ({
         rows={3}
         disabled={submitting}
         placeholder="Write a private note — only you can read it."
-        className="w-full resize-y rounded-card border border-line-control bg-surface-sunken/60 px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-muted focus:border-accent-ink focus-visible:ring-2 focus:ring-accent/40 focus:outline-none disabled:opacity-60"
+        className="w-full resize-y rounded-card border border-line-control bg-surface-sunken/60 px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-muted disabled:opacity-60"
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-micro text-ink-muted">

@@ -1921,3 +1921,159 @@ panel's own header rule and read as three stacked bars. A filter appears above s
 rows, where it is worth more than the chrome it costs.
 
 Gates: tsc clean, eslint clean, **531 passed / 44 skipped**, build 2.3s.
+
+### The notes index becomes a timeline
+
+The page listed notes as a flat stack of cards behind a full-width `GET` form. Four
+changes, each answering a measured problem rather than a preference.
+
+**The search was the actual defect.** It was a `type="search"` pill carrying a
+floating pill submit button — with the browser's own pill-shaped clear affordance
+painted inside it, three pill shapes stacked into one control — and it only did
+anything on submit, which meant a server round trip and a loading state to re-read
+rows the browser was already holding. The page is scoped to the viewer and capped at
+`NOTE_PAGE_SIZE`, so filtering is now local, filters as you type, and `searchParams.q`
+is gone with the form it belonged to. It is a `text` input with its own clear button
+(a native `type="search"` always wins that fight), capped at 22rem and moved into a
+toolbar row, because full-width inside the page frame it was the loudest element on a
+screen whose subject is the notes.
+
+**Search now reads the title, not just the body.** `matchesQuery` joins title,
+subtitle and content, so typing a show's name finds the notes written about it even
+when the prose never says the name — the previous behaviour only matched `content`.
+
+**The rows are grouped by the day they were written**, on a real axis: a tick per day
+and a continuous spine. Grouping is keyed on an ISO calendar date rather than a
+`Date`, because `getTimezoneOffset` differs between the server render and the client
+hydration, and a boundary computed twice disagreed with the printed timestamp for
+anything written near midnight. `groupNotesByDay` is pure and tested directly,
+including that two notes twelve hours apart on one day stay in one group.
+
+**Artwork.** Rows carry the title's poster at a true 2:3 (`0.667` measured), the
+service resolving it from the viewer's own library and falling back to the show's
+poster for episode notes, which have none of their own. When the CDN is unreachable —
+the normal state here — `MediaPosterImage` paints the gradient and monogram
+underneath, so a blocked network degrades to a legible plate rather than an empty
+rectangle.
+
+Also: the type label is a `rounded-xs` chip and the only pills on the page are the
+badge and buttons, per the brief; the title's hit area is stretched across its card
+so an 18px link still clears 44px without wrecking the line rhythm; and the empty
+state's advice adapts to the query, because "try a shorter phrase" is useless for a
+four-letter typo.
+
+Verified live: filter to "dragon" gives 2 of 4 notes across 2 day groups, "zzzz"
+gives 0 of 4 and the empty state, Escape and the clear button both restore, `/`
+focuses the field. Geometry at both breakpoints: field 44px at `rounded-control`,
+cards and plates at their scale radii, plates 52×78 desktop / 40×60 mobile, zero
+non-button/badge pills inside `main`. Gates: tsc clean, eslint clean, 540 passed /
+44 skipped, build 4.8s.
+
+### Editing and deleting from the notes index
+
+The notes page could only be read. The actions already existed and already checked
+ownership server-side, so this shipped no new authority — only the UI to reach them.
+
+**Delete goes through a real confirmation.** The pattern is extracted into
+`shared/ui/ConfirmDialog` from the one `LibraryMediaDeleteButton` had already proven:
+it portals to `document.body`, because an ancestor with a transform (a card hover
+lift, the page fade-in) becomes the containing block for `position: fixed` and traps
+the overlay inside the element it is meant to cover. It stops propagation on the
+backdrop even though it is portalled, because portal events still bubble through the
+React tree and a backdrop click would otherwise reach the card. It focuses **Cancel**,
+not Delete: the safe choice is the default, so a stray Enter cancels rather than
+destroys. It locks background scroll, closes on Escape, and fades out.
+
+The dialog is owned by `NotesTimelineView`, not by the card, for a practical reason:
+the row disappears while the dialog is still fading, so the dialog has to outlive the
+thing that opened it.
+
+**Deletes are optimistic, edits are not.** A confirmed delete removes the row at once
+and restores it if the server refuses — the row must not linger after the user said
+it should go. An edit is applied to a local map keyed by note id rather than mutating
+the server's props, and the row shows the new text immediately while
+`router.refresh()` brings back the authoritative row.
+
+**The card is not a link.** An earlier pass stretched the title's hit area across the
+whole card (`after:inset-0`) to give an 18px link a 44px target. That reads fine in a
+mockup and badly in use: the card also holds two buttons, so most of the surface
+became a link competing with the controls sitting on top of it, and nothing said where
+the link ended. The title is a plain inline link now and the buttons keep their own
+44px hit area via a pseudo-element.
+
+**The edited date is a real timestamp, in the same voice as the created date.** A row
+reads `4 days ago · edited less than a minute ago`, both with the exact ISO instant on
+`title`. The optimistic edit carries its own `updatedAt` for a reason worth writing
+down: without it the row keeps its old timestamp until `router.refresh()` lands, so
+the "edited" line appears a beat late — or not at all on a slow refresh — for a change
+the user just made.
+
+New: `shared/ui/ConfirmDialog` + its types, `notes/hooks/useNoteMutations` (7 tests
+covering the failed delete restoring the row, the failed edit leaving it untouched,
+and that asking is not deleting), and `noteMutations` types.
+
+### One focus indicator, not twenty-three
+
+Focus styling had been re-implemented per component: 23 sites carried
+`focus:outline-none` plus a `focus-visible:ring-2 ring-accent/40` pair, and they did
+not agree on colour, width or offset. `src/app/globals.css` already declared the one
+correct rule —
+
+    :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px }
+
+— so each ring was suppressing a working global indicator in order to redraw a worse
+version of it. The wrappers were the same mistake one level up: `focus-within:ring-2`
+on a parent `div` put the ring around a container whose border the child never
+touched, which is why focus looked different on every screen.
+
+All of it is gone. A control carries no focus utilities and inherits the outline. The
+two `focus-within` border swaps (the username field, the notes filter) went too: a
+border that changes colour on focus while the global outline is also being drawn is
+two indicators for one state.
+
+The guardrail inverted with it. `design.test.ts` used to require a ring wherever
+`focus:outline-none` appeared — it was enforcing the workaround. It now forbids any
+`focus*:ring|outline|border` utility in a component and names the reason: the one
+thing that must never return is `focus:outline-none`, which removes the indicator and
+leaves nothing (WCAG 2.4.7). The palette's field stays exempt by living in
+`globals.css`, where its `outline: none` is paired with the dialog's own border.
+
+The check strips comments before matching, because the doc comment explaining this
+rule necessarily contains the literal strings it forbids — the same trap that made the
+remote-image guard vacuous. Negative-controlled: injecting
+`focus-visible:ring-2 focus:outline-none` into `NoteComposer` fails the test, and
+restoring it passes.
+
+Verified live in Chromium with real Tab focus: the notes filter, the username field
+and the library search all report `outline: 2px solid rgb(167,139,250)`, `offset 2px`,
+`box-shadow: none`, and the username wrapper's ring is gone.
+
+### Text fields no longer draw a box around a box
+
+Removing the per-component rings restored the global `:focus-visible` outline, which
+had the opposite problem: every input got a 2px purple ring at a 2px offset, sitting
+outside a border the control already draws. On a 44px field that is a box drawn around
+a box, and it is what made focus feel loud everywhere.
+
+The indicator is now split by what the control can already say:
+
+  - buttons, links and custom widgets keep the 2px ring — they have no other way to
+    mark themselves;
+  - `input`, `textarea` and `select` get `outline: none`, because a field shows focus
+    three ways without it: the caret appears, the placeholder gives way to typed text,
+    and the border marks the control's own extent.
+
+`:where(input, textarea, select):focus-visible` keeps specificity at zero, so a
+component can still opt back in, and it is declared AFTER the shared rule — written
+first it would have been dead code, which is the kind of ordering bug that looks like
+"the CSS didn't apply".
+
+A blanket `:focus-visible { outline: none }` was explicitly rejected: that removes the
+indicator from buttons too, which is a WCAG 2.4.7 failure. `design.test.ts` now asserts
+both rules exist, so neither the ring nor the input exception can be dropped by
+accident. Negative-controlled by deleting the input rule (fails) and restoring it
+(passes).
+
+Verified in Chromium with real Tab focus: the notes filter, the settings username field
+and the library search all report `outline-style: none` with a solid border intact,
+while the header's Search button still reports `outline: solid 2px`.

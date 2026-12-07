@@ -57,4 +57,11 @@ export type UserNoteEntry = NoteView & {
   mediaTitle: string | null;
   mediaSubtitle: string | null;
   mediaHref: string | null;
+  /**
+   * TMDB poster path for the title the note belongs to, already resolved against
+   * the viewer's own library. Null when the title left the library or the
+   * catalogue has no artwork — the row then falls back to a monogram, which is
+   * the normal state in Iran where the CDN is unreachable.
+   */
+  mediaPosterPath: string | null;
 };

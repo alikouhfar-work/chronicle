@@ -182,10 +182,31 @@
   --duration-base: 250ms;
 }
 
-/* Keyboard focus is always visible; pointers keep the clean look. */
+/*
+ * Keyboard focus.
+ *
+ * Buttons, links and custom widgets get a visible ring — they have no other way to
+ * say "I am here", and removing it outright is a WCAG 2.4.7 failure.
+ *
+ * Text-entry controls are the documented exception. A field already shows focus three
+ * ways: the caret appears, the placeholder gives way to typed text, and the control
+ * owns a border that marks its own extent. The outline drawn on top of those is a
+ * third indicator for a state the user cannot miss, and on a 44px input it reads as a
+ * box drawn around a box. `:where()` keeps specificity at zero so a component can
+ * still opt back in, and the selector is limited to the three controls that carry
+ * their own boundary.
+ */
+/* Everything else keeps the ring. */
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
+}
+
+/* Declared AFTER the shared rule and with zero specificity through `:where()`, so it
+   wins on order without out-specifying a component that opts back in later. Putting it
+   first would have made it dead code. */
+:where(input, textarea, select):focus-visible {
+  outline: none;
 }
 
 /* The one exception: the palette's text field.

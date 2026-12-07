@@ -33,4 +33,9 @@ export { NOTE_MAX_LENGTH, NOTE_MIN_LENGTH, NOTE_PAGE_SIZE } from '@/features/not
  * re-export here only when a genuine external consumer needs it.
  */
 export { NoteTimestamp } from './components/NoteTimestamp';
+export { NotesTimelineView } from './components/NotesTimelineView';
 export { NOTES_PAGE_COPY } from './constants';
+
+// The timeline's grouping rule, exported so the page's copy and the view cannot
+// disagree about what a "day" is.
+export { countLabel, groupNotesByDay } from './lib/groupNotesByDay';

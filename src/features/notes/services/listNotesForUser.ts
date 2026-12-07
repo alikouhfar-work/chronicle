@@ -56,13 +56,13 @@ export const listNotesForUser = async (input: {
     movieIds.length
       ? prisma.movie.findMany({
           where: { userId: input.userId, tmdbId: { in: movieIds } },
-          select: { tmdbId: true, name: true },
+          select: { tmdbId: true, name: true, posterPath: true },
         })
       : [],
     showIds.length
       ? prisma.show.findMany({
           where: { userId: input.userId, tmdbId: { in: showIds } },
-          select: { tmdbId: true, name: true },
+          select: { tmdbId: true, name: true, posterPath: true },
         })
       : [],
     episodeIds.length
@@ -76,7 +76,8 @@ export const listNotesForUser = async (input: {
             season: {
               select: {
                 seasonNumber: true,
-                show: { select: { tmdbId: true, name: true } },
+                // The episode has no artwork of its own; the row borrows the show's.
+                show: { select: { tmdbId: true, name: true, posterPath: true } },
               },
             },
           },
@@ -96,9 +97,9 @@ export const listNotesForUser = async (input: {
     const episode = mediaType === 'episode' ? episodeByTmdb.get(note.tmdbId) : undefined;
 
     const target = movie
-      ? movieNoteTarget(movie.tmdbId, movie.name)
+      ? movieNoteTarget(movie.tmdbId, movie.name, movie.posterPath)
       : show
-        ? showNoteTarget(show.tmdbId, show.name)
+        ? showNoteTarget(show.tmdbId, show.name, show.posterPath)
         : episode
           ? episodeNoteTarget({
               showTmdbId: episode.season.show.tmdbId,
@@ -107,6 +108,7 @@ export const listNotesForUser = async (input: {
               seasonNumber: episode.season.seasonNumber,
               episodeNumber: episode.episodeNumber,
               name: episode.name,
+              showPosterPath: episode.season.show.posterPath,
             })
           : unavailableNoteTarget();
 

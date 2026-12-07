@@ -83,7 +83,7 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full rounded-control border border-line-control bg-surface-raised/80 px-4 py-2.5 text-base text-ink placeholder:text-ink-subtle focus:border-accent-ink focus-visible:ring-2 focus:ring-accent/40 focus:outline-none"
+            className="w-full rounded-control border border-line-control bg-surface-raised/80 px-4 py-2.5 text-base text-ink placeholder:text-ink-subtle"
           />
         </div>
         <div>
@@ -103,7 +103,7 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 8 characters"
-              className="w-full rounded-control border border-line-control bg-surface-raised/80 px-4 py-2.5 pr-11 text-base text-ink placeholder:text-ink-subtle focus:border-accent-ink focus-visible:ring-2 focus:ring-accent/40 focus:outline-none"
+              className="w-full rounded-control border border-line-control bg-surface-raised/80 px-4 py-2.5 pr-11 text-base text-ink placeholder:text-ink-subtle"
             />
             <button
               type="button"
@@ -130,10 +130,10 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             placeholder="Repeat your password"
-            className={`w-full rounded-control border bg-surface-raised/80 px-4 py-2.5 text-base text-ink placeholder:text-ink-subtle focus-visible:ring-2 focus:ring-accent/40 focus:outline-none ${
+            className={`w-full rounded-control border bg-surface-raised/80 px-4 py-2.5 text-base text-ink placeholder:text-ink-subtle ${
               mismatch
-                ? 'border-danger/30 focus:border-danger/30 focus-visible:ring-2 focus:ring-danger/30'
-                : 'border-line-control focus:border-accent-ink focus-visible:ring-2 focus:ring-accent/40'
+                ? 'border-danger/30'
+                : 'border-line-control'
             }`}
           />
           {mismatch ? (

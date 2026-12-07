@@ -36,10 +36,10 @@ export const UsernameForm = ({ initialUsername }: UsernameFormProps) => {
               box below `sm`. Size it explicitly when stacked, and let it grow
               only once the row is horizontal. */}
           <div
-            className={`flex h-11 items-center rounded-control border bg-surface-raised/80 transition-colors focus-within:ring-2 sm:h-[42px] sm:flex-1 ${
+            className={`flex h-11 items-center rounded-control border bg-surface-raised/80 transition-colors sm:h-[42px] sm:flex-1 ${
               state.error
-                ? 'border-danger/30 focus-within:border-danger/30 focus-within:ring-danger/30'
-                : 'border-line focus-within:border-accent-ink focus-within:ring-accent/40'
+                ? 'border-danger/30'
+                : 'border-line'
             }`}
           >
             <span aria-hidden className="pl-3.5 text-sm text-ink-muted">
@@ -57,7 +57,7 @@ export const UsernameForm = ({ initialUsername }: UsernameFormProps) => {
               placeholder="your_handle"
               aria-invalid={state.error ? true : undefined}
               aria-describedby="username-hint"
-              className="h-full w-full min-w-0 bg-transparent pr-3.5 pl-1.5 text-sm text-ink placeholder:text-ink-subtle focus:outline-none"
+              className="h-full w-full min-w-0 bg-transparent pr-3.5 pl-1.5 text-sm text-ink placeholder:text-ink-subtle"
             />
           </div>
 

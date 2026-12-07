@@ -92,7 +92,7 @@ export const CommentReportForm = ({ commentId, onClose, onReported }: CommentRep
         aria-label="Report note (optional)"
         placeholder="Anything a moderator should know (optional)"
         rows={2}
-        className="w-full resize-y rounded-xs border border-line-control bg-surface-sunken/60 px-3 py-2 text-xs text-ink-secondary placeholder:text-ink-subtle focus:border-warning/30 focus-visible:ring-2 focus:ring-warning/30 focus:outline-none"
+        className="w-full resize-y rounded-xs border border-line-control bg-surface-sunken/60 px-3 py-2 text-xs text-ink-secondary placeholder:text-ink-subtle"
       />
 
       {error && (

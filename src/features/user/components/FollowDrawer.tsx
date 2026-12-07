@@ -172,7 +172,7 @@ export const FollowDrawer = ({
               onChange={(event) => setFilter(event.target.value)}
               placeholder={`Filter ${tab}`}
               aria-label={`Filter ${tab}`}
-              className="h-9 w-full rounded-control border border-line-control bg-surface-soft pr-3 pl-8 text-xs text-ink transition-colors placeholder:text-ink-subtle hover:border-line-strong focus-visible:border-accent-line"
+              className="h-9 w-full rounded-control border border-line-control bg-surface-soft pr-3 pl-8 text-xs text-ink transition-colors placeholder:text-ink-subtle hover:border-line-strong"
             />
           </div>
         </div>

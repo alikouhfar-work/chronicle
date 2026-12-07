@@ -119,7 +119,7 @@ export const MentionComposerTextarea = ({
         aria-controls="mention-suggestions"
         aria-expanded={activeMention !== null}
         aria-activedescendant={users.length ? `mention-option-${activeIndex}` : undefined}
-        className="w-full resize-y rounded-card border border-line-control bg-surface-soft p-3 text-base leading-relaxed text-ink placeholder:text-ink-subtle focus-visible:ring-2 focus:ring-accent/40 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+        className="w-full resize-y rounded-card border border-line-control bg-surface-soft p-3 text-base leading-relaxed text-ink placeholder:text-ink-subtle disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
       />
       <input type="hidden" name="mentionIds" value={JSON.stringify([...mentionIds])} readOnly />
 
@@ -148,7 +148,7 @@ export const MentionComposerTextarea = ({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => selectUser(user)}
                 className={clsx(
-                  'flex w-full cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-left hover:bg-surface-soft-hover focus:bg-surface-soft-hover focus-visible:ring-2 focus:ring-accent/40 focus:outline-none',
+                  'flex w-full cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-left hover:bg-surface-soft-hover focus:bg-surface-soft-hover',
                   index === activeIndex && 'bg-surface-soft-hover',
                   user.isFollowed && 'border-l-2 border-accent-ink pl-2.5',
                 )}

@@ -48,6 +48,16 @@ const POSTER_FALLBACK_ALLOWED = [
 
 const read = (file: string): string => readFileSync(file, 'utf8');
 
+/**
+ * Comments explain rules, and an explanation necessarily names them — the palette's
+ * note about killing its outline contains the literal string `outline-none`. Matching
+ * source without stripping comments therefore makes the guard fire on the
+ * documentation of its own exception. This is the same trap the remote-image check
+ * had, and it was a vacuous test there for exactly this reason.
+ */
+const stripComments = (source: string): string =>
+  source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+
 describe('design tokens', () => {
   it('uses the type scale, never an arbitrary size', () => {
     const offenders = componentFiles
@@ -102,19 +112,43 @@ describe('design tokens', () => {
     expect(offenders.map(toRepoPath)).toEqual([]);
   });
 
-  it('replaces the focus ring instead of removing it', () => {
-    const offenders = componentFiles.flatMap((file) => {
-      const lines = read(file).split('\n');
-      return lines.flatMap((line, index) => {
-        if (!line.includes('focus:outline-none')) return [];
-        const window = lines.slice(Math.max(0, index - 30), index + 4).join('\n');
-        const hasReplacement =
-          line.includes('focus-visible:') || window.includes('focus-within:ring');
-        return hasReplacement ? [] : [`${toRepoPath(file)}:${index + 1}`];
-      });
-    });
+  it('does not hand-roll a focus ring per component', () => {
+    // Focus is one system, declared once in `globals.css`:
+    //
+    //     :focus-visible { outline: 2px solid var(--color-focus); offset 2px }
+    //
+    // Buttons, links and custom widgets get that ring. Text-entry controls do not —
+    // a field already shows focus with its caret and its own border, and an outline
+    // around a bordered 44px input reads as a box drawn around a box.
+    //
+    // Components had drifted into re-implementing focus: 23 sites carried
+    // `focus:outline-none` plus a `focus-visible:ring-2 ring-accent/40` pair, and the
+    // rings did not agree on colour, width or offset. The outline was therefore
+    // suppressed on nearly every input, so keyboard focus depended on remembering the
+    // ring, and each new control had to reproduce the ritual or look inconsistent.
+    //
+    // The rule now: a component carries NO focus utilities at all. The indicator
+    // belongs to the stylesheet, which can apply it by element rather than by
+    // memory. `focus:outline-none` must never reappear anywhere — it removes the
+    // indicator and leaves nothing, which is a WCAG 2.4.7 failure.
+    const FOCUS_UTILITY = /\b(?:focus|focus-visible|focus-within):(?:ring|outline|border)/;
+    const offenders = componentFiles
+      .filter((file) => FOCUS_UTILITY.test(stripComments(read(file))))
+      .map(toRepoPath)
+      .sort();
 
     expect(offenders).toEqual([]);
+  });
+
+  it('keeps a focus indicator on text-entry controls', () => {
+    // Making the global outline apply to everything would put a ring on inputs;
+    // removing it from everything would leave buttons with no focus state at all.
+    // Both rules have to exist, and the input exception has to target the controls
+    // that own a border rather than being a blanket `:focus-visible { outline: none }`.
+    const globals = read(join(process.cwd(), 'src/app/globals.css'));
+
+    expect(globals).toMatch(/:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--color-focus\)/);
+    expect(globals).toMatch(/:where\(input,\s*textarea,\s*select\):focus-visible\s*\{[^}]*outline:\s*none/);
   });
 
   it('uses the scrim and selected tokens instead of raw black/white fills', () => {
