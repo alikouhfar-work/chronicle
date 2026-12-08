@@ -8,6 +8,7 @@ import {
 } from '@tabler/icons-react';
 import { formatRewatchedAt } from '@/features/rewatch/lib/rewatchDate';
 import type { RewatchHistoryRowProps } from '@/features/rewatch/types/rewatchHistoryRow';
+import { Input } from '@/shared/ui/Input';
 
 /** One logged watch: its date, inline date editing, and the delete control. */
 export const RewatchHistoryRow = ({
@@ -30,12 +31,13 @@ export const RewatchHistoryRow = ({
       </span>
       <div>
         {editing ? (
-          <input
+          <Input
             type="datetime-local"
             value={editValue}
             onChange={(event) => onEditValueChange(event.target.value)}
             aria-label="Watch date and time"
-            className="rounded-xs border border-line-control bg-surface-sunken px-2 py-1 text-xs text-ink"
+            size="sm"
+            inputClassName="text-xs"
           />
         ) : (
           <p className="text-xs font-semibold text-ink-secondary">

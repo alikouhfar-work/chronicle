@@ -43,4 +43,18 @@ describe('ErrorState', () => {
     expect(screen.getByText('This title could not be loaded')).toBeTruthy();
     expect(screen.getByText('Try again shortly.')).toBeTruthy();
   });
+
+  it('defaults to the document heading and drops to h2 when embedded', () => {
+    // Its real home is `error.tsx`, where it replaces the body — so the title is
+    // the page heading. Embedded in a page that already has one, an `h1` here
+    // would ship a second heading; the page contract caught exactly that when the
+    // gallery rendered this component.
+    const { unmount } = render(<ErrorState title="Could not load" />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Could not load' })).toBeTruthy();
+    unmount();
+
+    render(<ErrorState title="Could not load" headingLevel="h2" />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Could not load' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+  });
 });

@@ -5,6 +5,7 @@ import { IconAlertCircle, IconCheck, IconLoader2 } from '@tabler/icons-react';
 import { updateUsername } from '@/features/user/actions/updateUsername';
 import type { UsernameState } from '@/features/user/types';
 import { isValidUsername, USERNAME_MAX_LENGTH } from '@/shared/lib/username';
+import { Input } from '@/shared/ui/Input';
 
 import type { UsernameFormProps } from '@/features/user/types/usernameForm';
 
@@ -32,39 +33,30 @@ export const UsernameForm = ({ initialUsername }: UsernameFormProps) => {
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
           {/* `flex-1` belongs on the row direction only. In a `flex-col` parent it
               sets `flex-basis: 0%`, which resolves against the *height* — so the
-              `h-[42px]` was overridden and the field collapsed to its 18px line
-              box below `sm`. Size it explicitly when stacked, and let it grow
-              only once the row is horizontal. */}
-          <div
-            className={`flex h-11 items-center rounded-control border bg-surface-raised/80 transition-colors sm:h-[42px] sm:flex-1 ${
-              state.error
-                ? 'border-danger/30'
-                : 'border-line'
-            }`}
-          >
-            <span aria-hidden className="pl-3.5 text-sm text-ink-muted">
-              @
-            </span>
-            <input
-              id="username"
-              name="username"
-              value={value}
-              onChange={(event) => setValue(event.target.value.toLowerCase())}
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              maxLength={USERNAME_MAX_LENGTH}
-              placeholder="your_handle"
-              aria-invalid={state.error ? true : undefined}
-              aria-describedby="username-hint"
-              className="h-full w-full min-w-0 bg-transparent pr-3.5 pl-1.5 text-sm text-ink placeholder:text-ink-subtle"
-            />
-          </div>
+              field collapsed to its line box below `sm`. Size it by the slot, then
+              let it grow only once the row is horizontal. */}
+          <Input
+            id="username"
+            name="username"
+            value={value}
+            onChange={(event) => setValue(event.target.value.toLowerCase())}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            maxLength={USERNAME_MAX_LENGTH}
+            placeholder="your_handle"
+            invalid={Boolean(state.error)}
+            aria-describedby="username-hint"
+            size="lg"
+            className="sm:flex-1"
+            prefix={<span aria-hidden className="text-sm text-ink-muted">@</span>}
+            inputClassName="text-sm"
+          />
 
           <button
             type="submit"
             disabled={!isValid || isPending}
-            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent shadow-glow transition-colors hover:bg-accent-bright disabled:cursor-not-allowed disabled:opacity-50 lg:h-10"
+            className="inline-flex h-control-lg shrink-0 items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent shadow-glow transition-colors hover:bg-accent-bright disabled:cursor-not-allowed disabled:opacity-50 sm:h-control"
           >
             {isPending ? (
               <IconLoader2 size={15} className="animate-spin motion-reduce:animate-none" />

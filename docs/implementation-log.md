@@ -2077,3 +2077,77 @@ accident. Negative-controlled by deleting the input rule (fails) and restoring i
 Verified in Chromium with real Tab focus: the notes filter, the settings username field
 and the library search all report `outline-style: none` with a solid border intact,
 while the header's Search button still reports `outline: solid 2px`.
+
+## 2026-12-08 — Design system · shared `Input` and the `/design-system` gallery (commit pending)
+- Change: `src/shared/ui/Input.tsx` — the project's first shared text field: three
+  variants (`default` sunken well / `raised` on popover surfaces / `soft` translucent
+  toolbar fill), three sizes from the `size-control` tokens, `prefix` and `suffix`
+  slots, an `invalid` state, and both escape hatches (`className`/`style` for the box,
+  `inputClassName`/`inputStyle` for the native input). Radius is `radius-control`, not a
+  pill. Axes live in `src/shared/constants/input.ts` and are typed in
+  `src/shared/types/input.ts`, so a new variant fails `tsc` until it has a class and a
+  gallery entry. New route `src/app/(main)/design-system/page.tsx` renders every shared
+  primitive and every variant it declares, plus the type/radius/control-height geometry.
+- Migration: none.
+- Verified: `tsc --noEmit` clean, `eslint` 0 errors, `vitest run` 563 passed / 44 skipped,
+  `npm run build` compiled successfully. Live in Chromium against `next dev` on :3210:
+  all three variants measure distinct fills (`#090a0e` / `#1b1c28` / `white 6%`) with the
+  same 12px radius and `#6b6b74` boundary; sizes measure 32/40/44px; `invalid` paints the
+  danger boundary; `disabled` dims to 0.5; `inputClassName`/`inputStyle` land on the
+  native input (mono, uppercase, 1.28px tracking, tabular-nums); `className`/`style`
+  produce a 160×36 accent box instead of the default 658×40. Width sweep at
+  320/360/390/414/480/640/768/834/900/1024/1440/1920 found **zero** overflowing elements
+  inside `main`; the residual document overflow at 320 and 768 is the pre-existing header
+  (`/library` measures identically).
+- Notes: **four real defects were found by measuring, not by reading the class list.**
+  (1) `h-control` emitted nothing — Tailwind v4's `--size-*` namespace feeds `size-*`, not
+  `h-*`, so the documented control-height scale could not be used as a height at all;
+  three `@utility` rules in `globals.css` are what make the token real. (2) `className`
+  overrides silently lost: two conflicting utilities resolve by Tailwind's own sort
+  order, never by attribute order, so `bg-accent-soft` measured sunken. The box's
+  defaults moved to `@layer components` (`.input-box*`), which any caller utility
+  outranks. (3) `ErrorState` hardcoded an `h1`, so embedding the failure surface in a
+  page body shipped two `h1`s — `pageContract.test.ts` caught it, and the component now
+  takes `headingLevel` (default `h1` for `error.tsx`, `h2` when embedded). (4) the gallery
+  was a Server Component rendering a Client component with an `onClick`, which threw
+  "Event handlers cannot be passed to Client Component props" and fell to the error
+  boundary while every unit test stayed green — the toast specimen is now its own client
+  leaf. `src/app/(main)/design-system/showcase.test.tsx` reads the component's own variant
+  constants (negative-controlled: adding a variant with no specimen fails), and
+  `input.test.tsx` asserts the components-layer rule statically plus the invalid class,
+  because asserting `data-invalid` alone watched the state land while the border stayed
+  neutral.
+
+## 2026-12-08 — Design system · every text field converted to the shared surface (commit pending)
+- Change: all 11 application text inputs now render `shared/ui/Input`, and the three
+  textareas render its multi-line sibling `shared/ui/Textarea` (new). Converted:
+  `SearchCommandPalette` (loses the bespoke `.palette-input` exception — the shared box
+  owns focus), `LibraryFilters` search (was a **pill**) + its sort `<select>` (was a pill,
+  now `rounded-control`), `NotesToolbar` (prefix icon, suffix = `/` hint + clear button),
+  `LoginForm` (raised variant, mail/lock prefixes, eye toggle as a suffix), `SignupForm`
+  (same, plus `invalid` on the mismatch field), `UsernameForm` (the hand-built `@` wrapper
+  became a prefix slot), `FollowDrawer` filter, `RewatchHistoryRow` and
+  `RewatchHistoryFooter` datetime fields, `MentionComposerTextarea`, `NoteComposer`,
+  `CommentReportForm`. Left native on purpose: the hidden `mentionIds` input, the file
+  input, and the report-reason radio group — none of them is a text field.
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 errors, `vitest run` 571 passed / 44 skipped,
+  `next build` compiled. Live on :3001 — login/signup measure 40px · `--raised` · 12px
+  radius with 2 and 3 slots; the signup confirm field paints the rose boundary with
+  `aria-invalid` (also confirmed by screenshot, because `getComputedStyle` returned a
+  stale value in that harness world); the notes toolbar measures 700×40 with 3 slots, the
+  `/` hint is `block` at rest and `none` once text arrives, and Clear empties the field and
+  brings the hint back; the username field measures 746×44 with its `@` prefix and value
+  `demo`.
+- Notes: **three real defects, all found by measuring rather than reading classes.**
+  (1) `input-box--invalid` was declared before the variant rules, and they have identical
+  specificity — so `border-danger/40` lost to `border-line-control` and an invalid field
+  measured neutral grey while carrying the class and `aria-invalid`. Fixed by source
+  order, guarded by a new test that asserts the order (a class-name assertion had
+  certified the bug).
+  (2) The `group` marker was dropped when the box moved into `@layer components`, which
+  silently broke the notes toolbar's `group-has-[…]` and `group-focus-within:` rules. It
+  cannot be restored with `@apply group` ("unknown utility class"), so it is a class on
+  the element — that is the only valid home for a marker class.
+  (3) The clear button was rendered always and hidden with `opacity-0`; it now mounts only
+  when there is a query, so it cannot be tabbed to while invisible.

@@ -312,6 +312,87 @@
   }
 }
 
+/* Control heights, wired to the utilities a control actually asks for.
+   ---------------------------------------------------------------------------
+   `--size-control*` are `@theme` tokens, and Tailwind v4's `--size-*` namespace
+   feeds the `size-*` utility (width AND height) — not `h-*`. So the documented
+   scale in `docs/design-system.md` §3 could not be used as a height at all:
+   `h-control` emitted nothing, silently, and a field written with it measured its
+   own line box. These three `@utility` rules are what make the token real, and
+   they support variants (`sm:h-control`) because `@utility` participates in the
+   utility layer. */
+@utility h-control-sm {
+  height: var(--size-control-sm);
+}
+@utility h-control {
+  height: var(--size-control);
+}
+@utility h-control-lg {
+  height: var(--size-control-lg);
+}
+
+/* The control box, as a component-layer default.
+   ---------------------------------------------------------------------------
+   `className` on a styled primitive has to be able to override the primitive. In
+   `@layer utilities` it cannot: Tailwind resolves two conflicting utilities by its
+   own internal sort order, never by the order they appear in the attribute, so
+   `bg-accent-soft` appended to a box that already carries `bg-surface-sunken`
+   measured **sunken** — silently, no warning, no build error. `w-40` and
+   `rounded-pill` lost the same way. That is the Tailwind-v4 version of "the class
+   is in the list and the element is unchanged".
+
+   The one place a default is *designed* to lose to an override is the layer
+   below utilities, so the box's own defaults live here and the component adds only
+   its variant/size classes plus the caller's `className`. Verified by geometry:
+   the same specimen measures 160×36 with an accent edge, not 658×40 sunken.
+
+   Colours and radii still come from tokens; `@apply` is resolved at build time, so
+   an unregistered token fails here exactly as it does inline. */
+@layer components {
+  .input-box {
+    @apply relative flex w-full items-center rounded-control border transition-colors;
+  }
+
+  /* Height from the `size-control` tokens: 44px on a finger, 40px on a mouse. */
+  .input-box--sm {
+    @apply h-control-sm;
+  }
+  .input-box--md {
+    @apply h-control-lg sm:h-control;
+  }
+  .input-box--lg {
+    @apply h-control-lg;
+  }
+
+  /* Substrate — a variant is a fill, never a shape. */
+  .input-box--default {
+    @apply border-line-control bg-surface-sunken;
+  }
+  .input-box--raised {
+    @apply border-line-control bg-surface-raised;
+  }
+  .input-box--soft {
+    @apply border-line-control bg-surface-soft;
+  }
+
+  /* Invalid is declared LAST on purpose. These three rules and the three variants
+     have identical specificity, so the later one wins by source order — with
+     `--invalid` first, its `border-danger/40` lost to `border-line-control` and the
+     field measured a neutral grey edge while carrying `aria-invalid="true"` and the
+     class. Caught by reading the computed border colour, not the class list. */
+  .input-box--invalid {
+    @apply border-danger/40;
+  }
+
+  .input-box:not(.input-box--invalid):hover {
+    border-color: var(--color-line-strong);
+  }
+  .input-box:has(:disabled) {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
 /* Monogram colour families.
    ---------------------------------------------------------------------------
    A profile, a follow graph and an activity feed are mostly people with no

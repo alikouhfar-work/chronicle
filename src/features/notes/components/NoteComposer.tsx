@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { IconLoader2 } from '@tabler/icons-react';
 import { NOTE_MAX_LENGTH } from '@/features/notes/constants';
+import { Textarea } from '@/shared/ui/Textarea';
 import type { NoteComposerProps } from '@/features/notes/types/personalNotesPanel';
 
 /** Shared create/edit form for private notes. */
@@ -29,7 +30,7 @@ export const NoteComposer = ({
       <label className="sr-only" htmlFor={`note-composer-${label.replace(/\s+/g, '-').toLowerCase()}`}>
         {label}
       </label>
-      <textarea
+      <Textarea
         id={`note-composer-${label.replace(/\s+/g, '-').toLowerCase()}`}
         value={value}
         onChange={(event) => setValue(event.target.value)}
@@ -37,7 +38,8 @@ export const NoteComposer = ({
         rows={3}
         disabled={submitting}
         placeholder="Write a private note — only you can read it."
-        className="w-full resize-y rounded-card border border-line-control bg-surface-sunken/60 px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-muted disabled:opacity-60"
+        size="lg"
+        textareaClassName="text-sm leading-relaxed placeholder:text-ink-muted"
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-micro text-ink-muted">

@@ -1,4 +1,5 @@
 import { IconCalendarPlus } from '@tabler/icons-react';
+import { Input } from '@/shared/ui/Input';
 import type { RewatchHistoryFooterProps } from '@/features/rewatch/types/rewatchHistoryFooter';
 
 /** The "add a watch with a custom date" row plus its inline error. */
@@ -20,13 +21,15 @@ export const RewatchHistoryFooter = ({
       <span>Add a watch with a custom date</span>
     </label>
     <div className="flex flex-col gap-2 sm:flex-row">
-      <input
+      <Input
         id="watch-date"
         type="datetime-local"
         value={customDate}
         onChange={(event) => onCustomDateChange(event.target.value)}
         disabled={disabled}
-        className="min-w-0 flex-1 rounded-control border border-line-control bg-surface-soft px-3 py-2 text-xs text-ink"
+        size="md"
+        className="min-w-0 flex-1"
+        inputClassName="text-xs"
       />
       <button
         type="button"

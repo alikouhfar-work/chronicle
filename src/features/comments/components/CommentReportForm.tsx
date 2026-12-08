@@ -11,6 +11,7 @@ import {
 } from '@/features/comments/constants';
 import type { CommentReportFormProps } from '@/features/comments/types/commentReport';
 import { toastError, toastSuccess } from '@/shared/lib/toast';
+import { Textarea } from '@/shared/ui/Textarea';
 
 /**
  * Inline report form: one reason plus an optional note. Reporting is per reader
@@ -85,14 +86,15 @@ export const CommentReportForm = ({ commentId, onClose, onReported }: CommentRep
         ))}
       </fieldset>
 
-      <textarea
+      <Textarea
         value={note}
         onChange={(event) => setNote(event.target.value.slice(0, COMMENT_REPORT_NOTE_MAX_LENGTH))}
         disabled={submitting}
         aria-label="Report note (optional)"
         placeholder="Anything a moderator should know (optional)"
         rows={2}
-        className="w-full resize-y rounded-xs border border-line-control bg-surface-sunken/60 px-3 py-2 text-xs text-ink-secondary placeholder:text-ink-subtle"
+        size="sm"
+        textareaClassName="text-xs text-ink-secondary"
       />
 
       {error && (

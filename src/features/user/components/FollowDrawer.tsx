@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { IconChevronRight, IconSearch, IconUserCheck, IconUsers } from '@tabler/icons-react';
 import { Avatar } from '@/shared/ui/Avatar';
 import { Drawer } from '@/shared/ui/Drawer';
+import { Input } from '@/shared/ui/Input';
 import { Skeleton } from '@/shared/ui/Skeleton';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { loadFollowDrawer } from '@/app/_components/loadFollowDrawer';
@@ -160,21 +161,17 @@ export const FollowDrawer = ({
           would be more chrome than list. */}
       {!failed && entries.length > 6 && (
         <div className="shrink-0 px-3 pt-2.5">
-          <div className="relative">
-            <IconSearch
-              size={13}
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-ink-subtle"
-            />
-            <input
-              type="text"
-              value={filter}
-              onChange={(event) => setFilter(event.target.value)}
-              placeholder={`Filter ${tab}`}
-              aria-label={`Filter ${tab}`}
-              className="h-9 w-full rounded-control border border-line-control bg-surface-soft pr-3 pl-8 text-xs text-ink transition-colors placeholder:text-ink-subtle hover:border-line-strong"
-            />
-          </div>
+          <Input
+            type="text"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            placeholder={`Filter ${tab}`}
+            aria-label={`Filter ${tab}`}
+            variant="soft"
+            size="sm"
+            prefix={<IconSearch size={13} aria-hidden />}
+            inputClassName="text-xs"
+          />
         </div>
       )}
 

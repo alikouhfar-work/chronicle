@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { IconLoader2, IconSearch, IconSearchOff, IconX } from '@tabler/icons-react';
+import { Input } from '@/shared/ui/Input';
 import { usePaletteSearch } from '@/app/_components/hooks/usePaletteSearch';
 import { usePaletteKeyboard } from '@/app/_components/hooks/usePaletteKeyboard';
 import { SearchPaletteRow } from '@/app/_components/SearchPaletteRow';
@@ -126,8 +127,7 @@ const PaletteDialog = ({ onOpenChange }: { onOpenChange: (open: boolean) => void
         className="flex h-[min(520px,calc(100vh-8rem))] w-full max-w-[660px] flex-col self-start overflow-hidden rounded-card border border-line-strong bg-surface shadow-popover"
       >
         <div className="flex min-h-14 shrink-0 items-center gap-3 border-b border-line px-4">
-          <IconSearch size={17} className="shrink-0 text-ink-subtle" aria-hidden />
-          <input
+          <Input
             ref={inputRef}
             type="text"
             value={query}
@@ -138,7 +138,11 @@ const PaletteDialog = ({ onOpenChange }: { onOpenChange: (open: boolean) => void
             aria-expanded={groups.length > 0}
             aria-controls="palette-results"
             aria-activedescendant={activeId ? `palette-row-${activeId}` : undefined}
-            className="palette-input h-full min-w-0 flex-1 border-0 bg-transparent text-base font-medium text-ink outline-none placeholder:font-normal placeholder:text-ink-subtle"
+            variant="default"
+            size="md"
+            prefix={<IconSearch size={17} aria-hidden />}
+            inputClassName="text-base font-medium"
+            className="h-full rounded-none border-0 bg-transparent hover:border-0"
           />
           {loading && <IconLoader2 size={15} className="shrink-0 animate-spin text-ink-subtle" aria-hidden />}
           <kbd className="hidden shrink-0 rounded-xs border border-line bg-surface-soft px-1.5 py-0.5 font-mono text-micro text-ink-subtle sm:inline">

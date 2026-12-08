@@ -9,6 +9,7 @@ import type {
   MentionSuggestion,
 } from '@/features/comments/types/mentionComposerTextarea';
 import { mentionAtCaret } from '@/features/comments/lib/mentionAtCaret';
+import { Textarea } from '@/shared/ui/Textarea';
 
 export const MentionComposerTextarea = ({
   value,
@@ -103,7 +104,7 @@ export const MentionComposerTextarea = ({
 
   return (
     <div className="relative">
-      <textarea
+      <Textarea
         ref={textareaRef}
         value={value}
         onChange={handleChange}
@@ -114,12 +115,14 @@ export const MentionComposerTextarea = ({
         maxLength={maxLength}
         aria-label="Write a review"
         role="combobox"
-        aria-invalid={invalid ? true : undefined}
+        invalid={invalid}
         aria-autocomplete="list"
         aria-controls="mention-suggestions"
         aria-expanded={activeMention !== null}
         aria-activedescendant={users.length ? `mention-option-${activeIndex}` : undefined}
-        className="w-full resize-y rounded-card border border-line-control bg-surface-soft p-3 text-base leading-relaxed text-ink placeholder:text-ink-subtle disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs"
+        size="md"
+        variant="soft"
+        textareaClassName="text-base leading-relaxed sm:text-xs"
       />
       <input type="hidden" name="mentionIds" value={JSON.stringify([...mentionIds])} readOnly />
 

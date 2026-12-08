@@ -232,6 +232,12 @@ header.
 | `size-control` | 40px | desktop buttons and inputs |
 | `size-control-lg` | 44px | **the touch floor** — used on mobile |
 
+**These tokens are heights only through `@utility`.** Tailwind v4's `--size-*`
+namespace feeds the `size-*` utility (width *and* height), not `h-*`, so
+`h-control` emitted nothing until `globals.css` declared
+`@utility h-control-sm|h-control|h-control-lg`. Write `h-control`, never
+`h-[40px]`; `Input`'s `sm|md|lg` sizes are exactly these three.
+
 44px is a floor, not a preference: an interactive element under 44px at a 390px
 viewport is a touch-target failure. The one deliberate exception is `BackButton`
 at 32px, because six unmigrated routes render it and restyling it would leak the
@@ -367,17 +373,64 @@ real markup. The recipes:
 | Primary action | `rounded-control min-h-11 bg-accent px-5 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-bright` |
 | Secondary | `rounded-control min-h-11 border border-line-control text-ink-secondary hover:border-line-strong hover:bg-surface-soft` |
 | Destructive | `border-danger/40 text-danger hover:bg-danger-soft` — never a solid red fill |
-| Field | `min-h-11 rounded-control border border-line-control bg-surface-sunken focus-visible:ring-2 ring-accent/40` |
+| Text field | `shared/ui/Input` — `radius-control`, `line-control` boundary, `variant` / `size` / `prefix` / `suffix` / `invalid` |
+| Multi-line field | `shared/ui/Textarea` — the same `.input-box` family; height follows `rows`, only padding comes from `size` |
 | Status chip | `rounded-pill border border-{status}/30 bg-{status}-soft text-{status} text-micro` + a word |
 | Selected control | `bg-selected text-on-selected font-bold shadow-card` |
 | Card | `.glass-card rounded-card border border-line` — no extra `shadow-*` |
 | Poster tile | `aspect-2/3 rounded-card border border-line`, caption **below** the art, badges on `scrim` |
 
+### `Input`: the field, and why its defaults are not utilities
+
+`src/shared/ui/Input.tsx` is the one text field. Two behaviours there are load
+bearing and were both measured rather than reasoned about:
+
+- **`className` must be able to override the box.** It could not while the box's
+  fill and boundary were utilities: Tailwind resolves two conflicting utilities by
+  its own internal sort order, never by the order they appear in the attribute, so
+  `bg-accent-soft` appended to a box already carrying `bg-surface-sunken` measured
+  **sunken** — with the class present and no warning. The box's defaults therefore
+  live in `@layer components` (`.input-box`, `.input-box--default|raised|soft`,
+  `.input-box--sm|md|lg`, `.input-box--invalid`); a utilities-layer class always
+  outranks a components-layer rule, so a caller's override wins by construction.
+- **The control-height tokens need `@utility`.** `--size-control*` are `@theme`
+  tokens, and v4's `--size-*` namespace feeds the `size-*` utility (width *and*
+  height) — not `h-*`. `h-control` emitted nothing at all. Three `@utility` rules
+  in `globals.css` are what make `h-control-sm|h-control|h-control-lg` real, and
+  they support variants (`sm:h-control`).
+
+The field has no pill shape: `radius-control` on a 40px box is 0.30 roundness,
+which is the soft end of the scale. A pill is a badge/avatar shape.
+
+### The gallery is a route, not a document
+
+`/design-system` (`src/app/(main)/design-system/`) is the living guide: it mounts
+the real primitives with every variant they declare, so a component that no longer
+compiles cannot leave a gallery showing an old shape. It complements rather than
+duplicates the other two artefacts:
+
+| Artefact | Owns |
+|---|---|
+| `design-system/index.html` | the **token** sheet: palette, measured contrast, type, spacing (generated, staleness-tested) |
+| `docs/design-system.md` | the written contract: what each token is for |
+| `/design-system` | the **components**, mounted and interactive, with every variant |
+
+Its specimen copy and variant lists sit in `constants.ts` and `types.ts` there;
+each page section is its own one-component file. `showcase.test.tsx` fails when a
+component's variant axis grows a value the gallery does not mount. A specimen with
+an `onClick` must be a client leaf (`ShowcaseToast`): the route is a Server
+Component, and a function cannot cross that boundary — the first version fell to
+the error boundary in the browser while every unit test passed.
+
 The reusable pieces are React components in `src/shared/ui` — `ActionButton`,
-`EmptyState`, `ErrorState`, `Skeleton`, `Avatar`, `BackButton`, `AppToast`,
+`Input`, `EmptyState`, `ErrorState`, `Skeleton`, `Avatar`, `BackButton`, `AppToast`,
 `MediaPosterImage`. Compose those rather than inventing a `.btn` class: Tailwind
 v4 emits nothing for a class it cannot resolve, so a typo'd `bg-surface-soft`
 renders unstyled with no error at all.
+
+`ErrorState` takes `headingLevel` (`'h1'` default, `'h2'` when embedded). Its home
+is `error.tsx`, where it replaces the body and its title *is* the page heading;
+embedded in a page that already has one, an `h1` ships two headings.
 
 ---
 

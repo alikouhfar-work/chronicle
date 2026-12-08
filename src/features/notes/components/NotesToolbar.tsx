@@ -1,6 +1,7 @@
 'use client';
 
-import { IconSearch } from '@tabler/icons-react';
+import { IconSearch, IconX } from '@tabler/icons-react';
+import { Input } from '@/shared/ui/Input';
 import type { NotesToolbarProps } from '@/features/notes/types/notesFilter';
 
 /**
@@ -30,53 +31,51 @@ export const NotesToolbar = ({
 
   return (
     <div className="flex flex-wrap items-center gap-3.5 sm:gap-2">
-      <div className="border-line flex h-11 w-full max-w-[22rem] items-center gap-2 rounded-control border bg-surface-sunken pr-1.5 pl-3 transition-[background] duration-150 focus-within:bg-surface sm:w-full sm:max-w-none [&:focus-within_.notes-hint]:hidden [&:has(input:not(:placeholder-shown))_.notes-hint]:hidden">
-        <IconSearch size={15} aria-hidden className="text-ink-subtle shrink-0" />
-        <input
-          ref={inputRef}
-          type="text"
-          value={state.query}
-          onChange={(event) => onQueryChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape' && state.query) {
-              event.preventDefault();
-              onClear();
-            }
-          }}
-          placeholder="Search your notes"
-          aria-label="Search your notes"
-          aria-describedby="notes-filter-status"
-          autoComplete="off"
-          spellCheck={false}
-          className="text-ink placeholder:text-ink-subtle h-full min-w-0 flex-1 border-0 bg-transparent text-sm font-medium"
-        />
-        <kbd
-          aria-hidden
-          className="notes-hint text-ink-subtle border-line rounded-xs shrink-0 border px-1.5 py-1 font-mono text-micro font-bold max-sm:hidden"
-        >
-          /
-        </kbd>
-        <button
-          type="button"
-          onClick={onClear}
-          aria-label="Clear search"
-          className={`rounded-xs after:absolute after:left-1/2 after:top-1/2 after:size-11 after:-translate-x-1/2 after:-translate-y-1/2 relative grid size-7.5 shrink-0 cursor-pointer place-items-center border-0 bg-surface-soft text-ink-muted transition-opacity duration-150 hover:bg-surface-soft-hover hover:text-ink ${
-            hasValue ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
-          }`}
-        >
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            aria-hidden
-          >
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
-      </div>
+      <Input
+        ref={inputRef}
+        type="text"
+        value={state.query}
+        onChange={(event) => onQueryChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && state.query) {
+            event.preventDefault();
+            onClear();
+          }
+        }}
+        placeholder="Search your notes"
+        aria-label="Search your notes"
+        aria-describedby="notes-filter-status"
+        autoComplete="off"
+        spellCheck={false}
+        size="md"
+        prefix={<IconSearch size={15} aria-hidden />}
+        inputClassName="text-sm font-medium"
+        suffix={
+          <>
+            {/* The `/` hint retires itself once the field is focused or has text —
+                the same two conditions the hand-rolled toolbar encoded, expressed as
+                variant rules on the slot. `group-has-[…]` needs `Input` to mark its
+                box `group`, which is why the box carries that class. */}
+            <kbd
+              aria-hidden
+              className="text-ink-subtle border-line rounded-xs border px-1.5 py-1 font-mono text-micro font-bold group-has-[input:not(:placeholder-shown)]:hidden group-focus-within:hidden max-sm:hidden"
+            >
+              /
+            </kbd>
+            {hasValue && (
+              <button
+                type="button"
+                onClick={onClear}
+                aria-label="Clear search"
+                className="grid size-7.5 shrink-0 cursor-pointer place-items-center rounded-xs bg-surface-soft text-ink-muted transition-colors hover:bg-surface-soft-hover hover:text-ink"
+              >
+                <IconX size={12} aria-hidden />
+              </button>
+            )}
+          </>
+        }
+        className="w-full max-w-[22rem] sm:max-w-none"
+      />
 
       {/* Empty at rest: the page header badge already carries the total, so this
           line exists only to announce what a filter did. */}

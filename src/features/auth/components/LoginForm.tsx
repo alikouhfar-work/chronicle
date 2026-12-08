@@ -11,10 +11,13 @@ import {
   IconEye,
   IconEyeOff,
   IconLoader2,
+  IconLock,
+  IconMail,
   IconSparkles,
 } from '@tabler/icons-react';
 import type { AuthProviderId } from '@/infra/auth/types';
 import { providerIcon } from '@/features/auth/lib/providerIcon';
+import { Input } from '@/shared/ui/Input';
 
 export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: LoginFormProps) => {
   const router = useRouter();
@@ -104,7 +107,7 @@ export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: Logi
               >
                 Email
               </label>
-              <input
+              <Input
                 id="login-email"
                 type="email"
                 required
@@ -112,7 +115,10 @@ export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: Logi
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-control border border-line-control bg-surface-raised/80 px-4 py-2.5 text-base text-ink placeholder:text-ink-subtle"
+                variant="raised"
+                size="md"
+                inputClassName="text-base"
+                prefix={<IconMail size={15} aria-hidden />}
               />
             </div>
             <div>
@@ -122,27 +128,30 @@ export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: Logi
               >
                 Password
               </label>
-              <div className="relative">
-                <input
-                  id="login-password"
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  minLength={8}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full rounded-control border border-line-control bg-surface-raised/80 px-4 py-2.5 pr-11 text-base text-ink placeholder:text-ink-subtle"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 rounded-pill p-1 text-ink-subtle transition-colors hover:text-ink-secondary"
-                >
-                  {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
-                </button>
-              </div>
+              <Input
+                id="login-password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={8}
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                variant="raised"
+                size="md"
+                inputClassName="text-base"
+                prefix={<IconLock size={15} aria-hidden />}
+                suffix={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="rounded-xs p-1 text-ink-subtle transition-colors hover:text-ink-secondary"
+                  >
+                    {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                  </button>
+                }
+              />
             </div>
             <button
               type="submit"

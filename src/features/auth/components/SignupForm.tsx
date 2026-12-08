@@ -12,8 +12,11 @@ import {
   IconEye,
   IconEyeOff,
   IconLoader2,
+  IconLock,
+  IconMail,
 } from '@tabler/icons-react';
 import { register } from '@/infra/auth/actions';
+import { Input } from '@/shared/ui/Input';
 
 export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
   const router = useRouter();
@@ -75,7 +78,7 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
           <label htmlFor="signup-email" className="mb-1.5 block text-xs font-semibold text-ink-secondary">
             Email
           </label>
-          <input
+          <Input
             id="signup-email"
             type="email"
             required
@@ -83,7 +86,10 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full rounded-control border border-line-control bg-surface-raised/80 px-4 py-2.5 text-base text-ink placeholder:text-ink-subtle"
+            variant="raised"
+            size="md"
+            inputClassName="text-base"
+            prefix={<IconMail size={15} aria-hidden />}
           />
         </div>
         <div>
@@ -93,27 +99,30 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
           >
             Password
           </label>
-          <div className="relative">
-            <input
-              id="signup-password"
-              type={showPassword ? 'text' : 'password'}
-              required
-              minLength={8}
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 8 characters"
-              className="w-full rounded-control border border-line-control bg-surface-raised/80 px-4 py-2.5 pr-11 text-base text-ink placeholder:text-ink-subtle"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
-              className="absolute top-1/2 right-3 -translate-y-1/2 rounded-pill p-1 text-ink-subtle transition-colors hover:text-ink-secondary"
-            >
-              {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
-            </button>
-          </div>
+          <Input
+            id="signup-password"
+            type={showPassword ? 'text' : 'password'}
+            required
+            minLength={8}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="At least 8 characters"
+            variant="raised"
+            size="md"
+            inputClassName="text-base"
+            prefix={<IconLock size={15} aria-hidden />}
+            suffix={
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="rounded-xs p-1 text-ink-subtle transition-colors hover:text-ink-secondary"
+              >
+                {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+              </button>
+            }
+          />
         </div>
         <div>
           <label
@@ -122,7 +131,7 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
           >
             Confirm password
           </label>
-          <input
+          <Input
             id="signup-confirm"
             type={showPassword ? 'text' : 'password'}
             required
@@ -130,11 +139,11 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             placeholder="Repeat your password"
-            className={`w-full rounded-control border bg-surface-raised/80 px-4 py-2.5 text-base text-ink placeholder:text-ink-subtle ${
-              mismatch
-                ? 'border-danger/30'
-                : 'border-line-control'
-            }`}
+            variant="raised"
+            size="md"
+            inputClassName="text-base"
+            invalid={mismatch}
+            prefix={<IconLock size={15} aria-hidden />}
           />
           {mismatch ? (
             <p className="mt-1.5 text-xs text-danger">Passwords do not match.</p>

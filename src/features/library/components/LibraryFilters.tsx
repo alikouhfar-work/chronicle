@@ -3,6 +3,7 @@
 import { IconArrowsUpDown, IconSearch, IconX } from '@tabler/icons-react';
 import { useOptimistic, useEffect, useState, useTransition } from 'react';
 import { statusFilters } from '@/features/library/lib/statusFilters';
+import { Input } from '@/shared/ui/Input';
 import { useQueryString } from '@/shared/hooks/useQueryString';
 
 export const LibraryFilters = () => {
@@ -62,34 +63,34 @@ export const LibraryFilters = () => {
   return (
     <div className="glass-card flex flex-col gap-4 rounded-card border border-line p-5 md:p-6">
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-        <div className="group relative flex-1">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Filter library by title"
-            placeholder={
-              typeFilter === 'tv'
-                ? 'Filter series by title or genre...'
-                : 'Filter movies by title or genre...'
-            }
-            className="w-full rounded-pill border border-line-control bg-surface-soft px-4 py-2.5 pr-10 pl-10 text-base font-medium text-ink placeholder:text-ink-subtle transition-all hover:border-line-strong sm:text-xs"
-          />
-          <IconSearch
-            className="absolute top-3 left-3.5 text-ink-muted transition-colors group-focus-within:text-accent-ink"
-            size={15}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label="Clear search"
-              className="absolute top-2.5 right-3 rounded-pill p-1 text-ink-muted transition-colors hover:text-ink"
-            >
-              <IconX size={13} />
-            </button>
-          )}
-        </div>
+        <Input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          aria-label="Filter library by title"
+          placeholder={
+            typeFilter === 'tv'
+              ? 'Filter series by title or genre...'
+              : 'Filter movies by title or genre...'
+          }
+          variant="soft"
+          size="md"
+          prefix={<IconSearch size={15} aria-hidden />}
+          inputClassName="font-medium sm:text-xs"
+          suffix={
+            searchQuery ? (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="rounded-xs p-1 text-ink-muted transition-colors hover:text-ink"
+              >
+                <IconX size={13} />
+              </button>
+            ) : undefined
+          }
+          className="md:flex-1"
+        />
 
         <div className="flex shrink-0 items-center gap-2 self-end text-xs md:self-auto">
           <span className="flex items-center gap-1.5 text-xs font-medium text-ink-muted">
@@ -101,7 +102,7 @@ export const LibraryFilters = () => {
               value={sortFilter}
               onChange={(e) => createQueryString('sort', e.target.value)}
               aria-label="Sort library"
-              className="cursor-pointer appearance-none rounded-pill border border-line-control bg-surface-soft px-3.5 py-2 pr-7 text-base font-medium text-ink-secondary transition-colors hover:border-ink-subtle sm:text-xs"
+              className="cursor-pointer appearance-none rounded-control border border-line-control bg-surface-soft px-3.5 py-2 pr-7 text-base font-medium text-ink-secondary transition-colors hover:border-ink-subtle sm:text-xs"
             >
               <option value="recent" className="bg-surface-raised text-ink">
                 Recently Added

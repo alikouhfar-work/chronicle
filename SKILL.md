@@ -227,6 +227,61 @@ src/features/<domain>/
 
 - TMDB scale-up (single token is fine into the hundreds of users; limit is ~40 req/s per IP, not per token): DB-backed TMDB response cache (ToS allows up to 6 months TTL), `append_to_response` to collapse season/credit fetches into detail calls, request queue for `addShow` bursts. Per-user BYO token override only if quota ever demands it.
 
+## Design system: `Input` and the `/design-system` gallery (2026-12-08)
+
+- **Every text field in the app is `shared/ui/Input`, and every textarea is
+  `shared/ui/Textarea`.** Nine inputs and three textareas were converted in one pass;
+  the only native controls left are the hidden `mentionIds`, the file input and the
+  report-reason radios. A new text field must not hand-roll a box — the two legacy
+  pills in `LibraryFilters` were exactly that. Both components render the same
+  `.input-box` family, so a one-line and a many-line control cannot drift; `Textarea`
+  takes only padding from `size` (a textarea cannot own a fixed height).
+- **Do not put an `invalid`-related rule before the variant rules in `globals.css`.**
+  `.input-box--default|raised|soft` and `.input-box--invalid` have identical
+  specificity, so source order alone decides — declared first, the danger boundary
+  lost and an invalid field measured neutral grey with the class and `aria-invalid`
+  both present. `input.test.tsx` asserts the order; a class-name assertion does not
+  catch this, only the computed border colour does.
+- **`group` is a marker class, not an `@apply`able utility.** It must live in the
+  component's className (`'input-box group'`); `@apply group` fails the build with
+  "unknown utility class". The notes toolbar's suffix depends on it for
+  `group-has-[input:not(:placeholder-shown)]:hidden`, so losing it silently broke the
+  `/` hint's retirement.
+
+- **The shared field is `src/shared/ui/Input.tsx`.** Props: `variant`
+  (`default|raised|soft`), `size` (`sm|md|lg`), `prefix`, `suffix`, `invalid`,
+  `className`/`style` (the box) and `inputClassName`/`inputStyle` (the native input),
+  plus `ref`. Radius is `radius-control`; **never a pill**. The axes live in
+  `src/shared/constants/input.ts` (arrays) and `src/shared/types/input.ts` (unions
+  derived from them). A new variant needs a class in `Input`, an entry in the
+  constants array, and a specimen — `showcase.test.tsx` compares the gallery's lists
+  against the component's own constants, so a missed one fails the suite.
+- **The box's defaults are in `@layer components`, not utilities.** Tailwind v4
+  resolves two conflicting utilities by its own sort order, never by attribute order,
+  so an appended `bg-accent-soft` lost to the box's `bg-surface-sunken` silently
+  (measured: the override was in the class list and the pixel was unchanged). The
+  `.input-box*` rules in `globals.css` are what make `className` work at all. Do not
+  "tidy" them back into the component's class string.
+- **`--size-control*` needs the `@utility h-control*` rules** in `globals.css`: v4's
+  `--size-*` namespace feeds `size-*`, not `h-*`, so `h-control` emitted nothing
+  before those three rules existed. Height never via `h-[40px]`.
+- **`/design-system` is the living gallery** (`src/app/(main)/design-system/`, session-
+  gated, `robots: noindex`): every shared primitive with all its variants, then the
+  field's full surface, then the type/radius/control-height geometry. It is a route
+  rather than a document because specimens import the real components — a component
+  that stops compiling cannot leave a stale gallery. The token sheet
+  (`design-system/index.html`) stays the palette/contrast artefact; the two do not
+  duplicate each other.
+- **A specimen that takes a callback must be a client leaf.** The route is a Server
+  Component; passing `onClick` straight into a Client component throws "Event handlers
+  cannot be passed to Client Component props" and drops the route to its error
+  boundary **while every unit test passes** — `ShowcaseToast.tsx` is that leaf. This
+  was found only by opening the page.
+- **`ErrorState` takes `headingLevel`** (`'h1'` default). Its home is `error.tsx`, where
+  its title is the page heading; embedded anywhere that already has one it must be
+  `h2`, or the page ships two `h1`s (which is how `pageContract.test.ts` caught the
+  gallery's first version).
+
 ## Do / Don't
 
 - DO scope every Show/Movie query by `userId` (`@@unique([userId, tmdbId])`); never leak cross-user library rows.
