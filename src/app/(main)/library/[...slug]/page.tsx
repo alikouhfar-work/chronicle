@@ -13,6 +13,7 @@ import { getTitleDetails } from '@/features/search/server';
 import type { LibraryDetailsPageProps } from '@/features/library';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';
+import { toAbsoluteUrl } from '@/shared/lib/absoluteUrl';
 import { auth } from '@/infra/auth/auth';
 import { getCommentViewer } from '@/features/comments';
 import { listComments } from '@/features/comments';
@@ -52,7 +53,8 @@ export const generateMetadata = async ({ params }: LibraryDetailsPageProps): Pro
     const title = details.name;
     const description = details.overview || `Details and similar titles for ${title}.`;
     const posterUrl =
-      getTmdbImageUrl(details.posterPath, 'poster', 'w500') ?? `${baseUrl}/icons/logo.png`;
+      toAbsoluteUrl(getTmdbImageUrl(details.posterPath, 'poster', 'w500'), baseUrl) ??
+      `${baseUrl}/icons/logo.png`;
     const isPoster = Boolean(details.posterPath);
 
     return {

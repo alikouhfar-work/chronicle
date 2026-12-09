@@ -222,27 +222,40 @@ describe('design tokens', () => {
 });
 
 /**
- * An image must never be able to cost the route.
+ * An image must never be able to cost the route, and it must never be able to
+ * disappear behind the optimizer's deadline.
  *
  * `next/image`'s optimizer is the one code path that THROWS when a remote host is not
  * allow-listed, and the throw lands in the route's error boundary — a missing portrait
- * blanked the whole dashboard. Remote artwork is untrusted in a way local assets are
- * not: the CDN can be blocked, swapped, or proxied, and none of those may become a
- * page-level failure. Every remote `<Image>` therefore bypasses the optimizer.
+ * blanked the whole dashboard. It is also a server-side fetch with a hardcoded 7000ms
+ * abort (`next/dist/server/image-optimizer.js`), while the image proxy's cold-cache
+ * responses regularly take longer: measured 504s at 7.01s for four of eleven w500
+ * posters that the same proxy served to curl in 0.4s, which the browser reported as
+ * `net::ERR_FAILED`.
+ *
+ * Remote artwork is untrusted in a way local assets are not: the CDN can be blocked,
+ * swapped, or proxied, and none of those may become a page-level failure or a
+ * sometimes-broken poster. Every remote `<Image>` therefore bypasses the optimizer.
+ *
+ * The rule keys off the tag, not a file list: a `src` built from an expression is
+ * remote by construction (every one in this app is a TMDB/proxy URL), while
+ * `src="/icons/logo.png"` is a local import Next can optimise safely. A
+ * hand-maintained list would have missed `MediaPosterImage`, whose tag renders a
+ * variable and so never contained `getTmdbImageUrl` for the old rule to match.
  */
 describe('remote images', () => {
   it('never route remote artwork through the optimizer', () => {
     const offenders = componentFiles.flatMap((file) => {
       const source = read(file);
-      // A remote src is any non-relative URL expression; only those can violate the
-      // allow-list, so local imports are left alone.
       // Comments stripped first: a comment that *mentions* `unoptimized` (explaining
       // why the attribute is there) must not satisfy the attribute's own check. This
       // guardrail passed with a violation injected until the strip went in.
       const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
       const tags = [...code.matchAll(/<Image\b[^>]*>/gs)].map((m) => m[0]);
+      const isBypassed = (tag: string): boolean =>
+        /\bunoptimized(?:=\{true\})?[\s/>]/.test(tag) && !/\bunoptimized=\{false\}/.test(tag);
       return tags
-        .filter((tag) => /getTmdbImageUrl|https?:\/\//.test(tag) && !/\bunoptimized\b/.test(tag))
+        .filter((tag) => /\bsrc=\{/.test(tag) && !isBypassed(tag))
         .map((tag) => `${toRepoPath(file)}: ${tag.replace(/\s+/g, ' ').slice(0, 70)}`);
     });
 

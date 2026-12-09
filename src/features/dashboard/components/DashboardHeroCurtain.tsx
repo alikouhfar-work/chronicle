@@ -22,6 +22,7 @@ export const DashboardHeroCurtain = ({ curtain }: DashboardHeroCurtainProps) => 
         alt=""
         fill
         priority
+        unoptimized
         sizes="(max-width: 1280px) 100vw, 1280px"
         className="pointer-events-none object-cover object-center opacity-30"
       />
