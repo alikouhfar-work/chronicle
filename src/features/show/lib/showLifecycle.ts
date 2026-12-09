@@ -1,16 +1,17 @@
 import type { ShowLifecycle } from '@/features/show/types/showLifecycle';
+import type { StatusTone } from '@/shared/types/statusBadge';
 
 export const showLifecycleConfig: Record<
   ShowLifecycle,
-  { title: string; colors: string }
+  { title: string; tone: StatusTone }
 > = {
   continuing: {
     title: 'Continuing',
-    colors: 'border-accent-line bg-accent-soft text-accent-ink',
+    tone: 'accent',
   },
   ended: {
     title: 'Ended',
-    colors: 'border-line bg-surface-soft text-ink-muted',
+    tone: 'neutral',
   },
 };
 

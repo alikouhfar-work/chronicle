@@ -54,14 +54,16 @@ const ProfileSettingsLoading = () => (
     </div>
 
     <div>
-      {/* Masthead: portrait + name/meta in two grid columns, figures below at 2×2
-          on the narrowest screens and in one row from 420. 134px under 420 (the
-          two-row figures), 76 from `sm` up. */}
-      <div className="grid h-[134px] grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-4 gap-y-3 overflow-hidden pb-5 min-[420px]:h-[112px] sm:flex sm:h-[76px] sm:flex-wrap">
+      {/* Masthead: portrait + name/meta/portrait-action in two grid columns, figures
+          below at 2×2 on the narrowest screens and in one row from 420. Measured with
+          the portrait action mounted: 181px under 420 and 123 from `sm`; the 420–639
+          step is 159 because the figures collapse from two rows to one (~22px). */}
+      <div className="grid h-[181px] grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-4 gap-y-3 overflow-hidden pb-5 min-[420px]:h-[159px] sm:flex sm:h-[123px] sm:flex-wrap">
         <Skeleton className="size-14 shrink-0 rounded-pill" />
         <div className="min-w-0">
           <Skeleton className="h-[25px] w-40 rounded-xs" />
           <Skeleton className="mt-1 h-[13px] w-56 rounded-xs" />
+          <Skeleton className="mt-2 h-8 w-40 rounded-control" />
         </div>
         <div className="col-span-2 grid grid-cols-2 gap-x-5 gap-y-1.5 min-[420px]:grid-cols-4 sm:col-span-1 sm:flex sm:flex-wrap sm:items-center sm:gap-5">
           {[0, 1, 2, 3].map((figure) => (

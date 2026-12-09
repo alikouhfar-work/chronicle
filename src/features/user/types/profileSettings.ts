@@ -47,6 +47,26 @@ export type ProfileSettingsMastheadProps = {
   visibility: ProfileLibraryVisibility;
   createdAt: Date;
   figures: ProfileSettingsFigure[];
+  /** The portrait control, composed by the page so the masthead stays server-only. */
+  avatarAction?: ReactNode;
+};
+
+/** The portrait form: upload, replace or clear, without leaving the settings page. */
+export type ProfileSettingsAvatarFormProps = {
+  hasImage: boolean;
+};
+
+/** One OAuth provider row the session card renders. */
+export type ProfileSignInProvider = {
+  id: string;
+  label: string;
+};
+
+/** What the session card needs to state how this account signs in. */
+export type ProfileSettingsSessionProps = {
+  email: string;
+  providers: ProfileSignInProvider[];
+  hasPassword: boolean;
 };
 
 /** One numbered settings row: a label column and a control column. */

@@ -19,31 +19,41 @@ export const LibraryDetails = ({
   initialNotes,
   initialReviews,
 }: LibraryShowDetailsProps) => {
-  const showWatchToggle =
+  const showWatchGroup =
     mediaType === 'tv' ? (
-      <LibraryDetailsShowWatchToggle
-        showId={media.id}
-        showName={media.name}
-        showWatched={media.tracking?.status === 'COMPLETED'}
-        rewatchCount={media.rewatchCount}
-      />
+      <>
+        <LibraryDetailsShowWatchToggle
+          showId={media.id}
+          showWatched={media.tracking?.status === 'COMPLETED'}
+        />
+        <RewatchButton
+          mediaType="show"
+          mediaId={media.id}
+          initialCount={media.rewatchCount}
+          watched={media.tracking?.status === 'COMPLETED'}
+          historyTitle={media.name}
+          variant="compact"
+        />
+      </>
     ) : undefined;
+
   const shareButton = (
     <LibraryDetailsShareButton media={media} mediaType={mediaType} credits={credits} />
   );
-  const menuActions = (
-    <>
+
+  // Movies keep their watch control in the overflow menu; for a show the group
+  // lives in the header beside tracking status, so the menu is share-only.
+  const menuActions =
+    mediaType === 'movie' ? (
       <RewatchButton
-        mediaType={mediaType === 'tv' ? 'show' : 'movie'}
+        mediaType="movie"
         mediaId={media.id}
         initialCount={media.rewatchCount}
         watched={media.tracking?.status === 'COMPLETED'}
         historyTitle={media.name}
         fullWidth
       />
-      {showWatchToggle}
-    </>
-  );
+    ) : null;
 
   // Ratings are owned by the Movie/Episode tracking row and are rendered
   // inside the Personal tab, next to (not merged with) the note list.
@@ -74,6 +84,7 @@ export const LibraryDetails = ({
         media={media}
         mediaType={mediaType}
         credits={credits}
+        watchAction={showWatchGroup}
         extraActions={menuActions}
       />
       {mediaType === 'tv' && <LibraryDetailsSeasons show={media} />}

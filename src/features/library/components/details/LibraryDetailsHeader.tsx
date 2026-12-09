@@ -14,6 +14,7 @@ export const LibraryDetailsHeader = ({
   mediaType,
   credits,
   controls,
+  watchAction,
   extraActions,
 }: LibraryDetailsHeaderProps) => {
   const show = 'seasons' in media ? media : null;
@@ -106,7 +107,15 @@ export const LibraryDetailsHeader = ({
 
         {/* Controls Panel */}
         <div className="flex w-full min-w-0 flex-col items-start justify-between gap-5 border-t border-line pt-4 sm:flex-row sm:items-end">
-          {controls ?? <TrackingStatusSwitch media={media} />}
+          <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
+            {controls ?? <TrackingStatusSwitch media={media} />}
+            {/* The watch group sits with tracking status, not in the overflow
+                menu: marking a show/season watched is a primary action, and the
+                menu is for share/report/delete. */}
+            {watchAction ? (
+              <div className="flex shrink-0 flex-wrap items-center gap-2">{watchAction}</div>
+            ) : null}
+          </div>
 
           <div className="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
             {movie && (

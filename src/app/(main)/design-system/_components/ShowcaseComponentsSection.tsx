@@ -6,14 +6,15 @@ import { EmptyState } from '@/shared/ui/EmptyState';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { Input } from '@/shared/ui/Input';
 import { Skeleton } from '@/shared/ui/Skeleton';
+import { StatusBadge } from '@/shared/ui/StatusBadge';
 import {
   SHOWCASE_AVATAR_SIZES,
   SHOWCASE_STATUSES,
   SHOWCASE_TOASTS,
 } from '@/app/(main)/design-system/constants';
-import { ShowcaseChip } from '@/app/(main)/design-system/_components/ShowcaseChip';
 import { ShowcaseSection } from '@/app/(main)/design-system/_components/ShowcaseSection';
 import { ShowcaseSpecimen } from '@/app/(main)/design-system/_components/ShowcaseSpecimen';
+import { ShowcaseTabsSpecimen } from '@/app/(main)/design-system/_components/ShowcaseTabs';
 import { ShowcaseToastSpecimen } from '@/app/(main)/design-system/_components/ShowcaseToast';
 
 /**
@@ -88,14 +89,22 @@ export const ShowcaseComponentsSection = () => (
         </div>
       </ShowcaseSpecimen>
 
-      <ShowcaseSpecimen label="Status chips" note="soft fill + boundary + dot; never colour alone">
+      <ShowcaseSpecimen label="StatusBadge · tones" note="rounded-xs + soft fill + dot; never colour alone">
         <div className="flex flex-wrap gap-2">
           {SHOWCASE_STATUSES.map((status) => (
-            <ShowcaseChip key={status.id} tone={status.tone}>
+            <StatusBadge key={status.id} tone={status.tone}>
               {status.label}
-            </ShowcaseChip>
+            </StatusBadge>
           ))}
+          <StatusBadge tone="warning">Needs attention</StatusBadge>
+          <StatusBadge tone="neutral" dot={false}>
+            No dot
+          </StatusBadge>
         </div>
+      </ShowcaseSpecimen>
+
+      <ShowcaseSpecimen label="Tabs · underline" note="a label on a panel, never a row of pills">
+        <ShowcaseTabsSpecimen />
       </ShowcaseSpecimen>
 
       <ShowcaseSpecimen label="Skeleton" note="an exact box, comparable to the real row">

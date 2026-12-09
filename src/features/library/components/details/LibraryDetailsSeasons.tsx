@@ -6,7 +6,6 @@ import { clsx } from 'clsx';
 import type { LibraryDetailsSeasonsProps } from '@/features/library/types/libraryDetailsSeasons';
 import { ShowDetailsEpisodeCard } from '@/features/episode-season';
 import { LibraryDetailsSeasonActions } from '@/features/library/components/details/LibraryDetailsSeasonActions';
-import { describeSeasonRewatch } from '@/features/rewatch';
 
 export const LibraryDetailsSeasons = ({ show }: LibraryDetailsSeasonsProps) => {
   // Track only the selected id so the season object is always derived from
@@ -27,12 +26,6 @@ export const LibraryDetailsSeasons = ({ show }: LibraryDetailsSeasonsProps) => {
   );
   const isSeasonWatched =
     airedEpisodes.length > 0 && airedEpisodes.every((episode) => episode.tracking?.watched);
-  const seasonRewatchProgress = describeSeasonRewatch(
-    airedEpisodes.map((episode) => ({
-      watched: episode.tracking?.watched ?? false,
-      rewatchCount: episode.rewatchCount,
-    })),
-  );
 
   return (
     <div className="grid w-full min-w-0 grid-cols-1 gap-6 md:grid-cols-3 lg:grid-cols-4">
@@ -99,7 +92,6 @@ export const LibraryDetailsSeasons = ({ show }: LibraryDetailsSeasonsProps) => {
             seasonName={activeSeason.name}
             seasonWatched={isSeasonWatched}
             seasonRewatchCount={activeSeason.rewatchCount}
-            episodesBelowBaseline={seasonRewatchProgress.episodesBelowBaseline}
           />
         </div>
 

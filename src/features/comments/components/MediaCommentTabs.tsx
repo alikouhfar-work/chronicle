@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { PersonalNotesPanel } from '@/features/notes';
 import { PublicReviewsPanel } from '@/features/comments/components/PublicReviewsPanel';
@@ -11,6 +11,7 @@ import type {
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
 import { resolveTab } from '@/features/comments/lib/resolveTab';
 import { MEDIA_COMMENT_TABS } from '@/features/comments/constants';
+import { Tabs } from '@/shared/ui/Tabs';
 
 
 const TAB_LABELS: Record<MediaCommentTab, string> = {
@@ -40,10 +41,6 @@ export const MediaCommentTabs = ({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const reducedMotion = usePrefersReducedMotion();
-  const tabRefs = useRef<Record<MediaCommentTab, HTMLButtonElement | null>>({
-    personal: null,
-    reviews: null,
-  });
 
   const tabParam = searchParams.get('tab');
   const activeTab = resolveTab(tabParam);
@@ -67,63 +64,23 @@ export const MediaCommentTabs = ({
     [activeTab, pathname, router, searchParams],
   );
 
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
-    if (!keys.includes(event.key)) return;
-
-    event.preventDefault();
-    const currentIndex = MEDIA_COMMENT_TABS.indexOf(activeTab);
-    let nextIndex = currentIndex;
-
-    if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % MEDIA_COMMENT_TABS.length;
-    if (event.key === 'ArrowLeft') {
-      nextIndex = (currentIndex - 1 + MEDIA_COMMENT_TABS.length) % MEDIA_COMMENT_TABS.length;
-    }
-    if (event.key === 'Home') nextIndex = 0;
-    if (event.key === 'End') nextIndex = MEDIA_COMMENT_TABS.length - 1;
-
-    const next = MEDIA_COMMENT_TABS[nextIndex];
-    if (!next) return;
-    selectTab(next);
-    tabRefs.current[next]?.focus();
-  };
-
   const signInHref = `/login?callbackUrl=${encodeURIComponent(`${pathname}?tab=reviews`)}`;
+
+  const tabs = MEDIA_COMMENT_TABS.map((tab) => ({
+    id: tab,
+    label: TAB_LABELS[tab],
+    domId: TAB_IDS[tab],
+    controls: PANEL_IDS[tab],
+  }));
 
   return (
     <section className="w-full" aria-label="Media comments and notes">
-      <div
-        role="tablist"
-        aria-label="Media comment sections"
-        onKeyDown={handleKeyDown}
-        className="flex items-center gap-2 border-b border-line pb-3"
-      >
-        {MEDIA_COMMENT_TABS.map((tab) => {
-          const isActive = activeTab === tab;
-          return (
-            <button
-              key={tab}
-              ref={(element) => {
-                tabRefs.current[tab] = element;
-              }}
-              id={TAB_IDS[tab]}
-              role="tab"
-              type="button"
-              aria-selected={isActive}
-              aria-controls={PANEL_IDS[tab]}
-              tabIndex={isActive ? 0 : -1}
-              onClick={() => selectTab(tab)}
-              className={`rounded-pill px-4 py-2 text-xs font-bold transition-colors motion-reduce:transition-none ${
-                isActive
-                  ? 'bg-accent text-on-accent shadow-glow'
-                  : 'text-ink-muted hover:bg-surface-soft hover:text-ink'
-              }`}
-            >
-              {TAB_LABELS[tab]}
-            </button>
-          );
-        })}
-      </div>
+      <Tabs
+        items={tabs}
+        value={activeTab}
+        onChange={selectTab}
+        ariaLabel="Media comment sections"
+      />
 
       {/*
         Both panels stay mounted so switching tabs never remounts the review

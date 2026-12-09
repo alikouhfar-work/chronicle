@@ -14,7 +14,9 @@ import type { ProfileSettingsMastheadProps } from '@/features/user/types/profile
  * shows, in the same order, so the two surfaces cannot report different figures.
  *
  * Sized from the sheet: a 56px portrait, an 18px name over an 11px meta line, and
- * a right-aligned row of 13px figures over 10px labels with a 20px gutter.
+ * a right-aligned row of 13px figures over 10px labels with a 20px gutter. The
+ * portrait action sits under the meta line, beside the image it changes, so the
+ * page keeps exactly one portrait.
  */
 export const ProfileSettingsMasthead = ({
   displayName,
@@ -23,6 +25,7 @@ export const ProfileSettingsMasthead = ({
   visibility,
   createdAt,
   figures,
+  avatarAction,
 }: ProfileSettingsMastheadProps) => (
   // A grid, not `flex-wrap`: wrapping let the meta block take the row from the
   // name at 390, so a long display name truncated while the avatar sat alone. Two
@@ -50,6 +53,7 @@ export const ProfileSettingsMasthead = ({
         </span>
         <span>Joined {formatJoinedLabel(createdAt)}</span>
       </p>
+      {avatarAction ? <div className="mt-2">{avatarAction}</div> : null}
     </div>
 
     <dl className="col-span-2 grid grid-cols-2 gap-x-5 gap-y-1.5 min-[420px]:grid-cols-4 sm:col-span-1 sm:flex sm:flex-wrap sm:items-center">

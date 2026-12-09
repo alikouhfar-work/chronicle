@@ -1,87 +1,42 @@
 'use client';
 
-import { useState } from 'react';
-import { IconEye, IconEyeCheck } from '@tabler/icons-react';
-import dynamic from 'next/dynamic';
-import { clsx } from 'clsx';
+import { IconEye } from '@tabler/icons-react';
 import { markShowWatched } from '@/features/show';
 import type { LibraryDetailsShowWatchToggleProps } from '@/features/library/types/libraryDetailsShowWatchToggle';
 import { useServerAction } from '@/shared/hooks/useServerAction';
 import { ActionButton } from '@/shared/ui/ActionButton';
-
-const WatchActionModal = dynamic(
-  () => import('@/features/rewatch/components/WatchActionModal').then((m) => m.WatchActionModal),
-  { ssr: false },
-);
+import { StatusBadge } from '@/shared/ui/StatusBadge';
 
 /**
- * Watch control for a whole show. Mirrors the episode card: an unwatched show
- * is marked watched on click, while an already-watched show opens the
- * rewatch/unwatch confirmation dialog.
+ * The whole-show bulk write, in the header's watch group.
+ *
+ * It used to live in the overflow menu as a full-width pill, next to a "Watch (n)"
+ * pill that opened the same rewatch/unwatch dialog when the show was complete — two
+ * controls, one dialog. Now an unwatched show gets the one action ("mark show
+ * watched"), and a watched show gets a status label: rewatch and unwatch are the
+ * `RewatchButton` beside it, which already owns that dialog and the history.
  */
 export const LibraryDetailsShowWatchToggle = ({
   showId,
-  showName,
   showWatched,
-  rewatchCount,
 }: LibraryDetailsShowWatchToggleProps) => {
-  const [optimistic, setOptimistic] = useState<{ watched: boolean; count: number } | null>(null);
-  const [isOptionsOpen, setIsOptionsOpen] = useState(false);
+  const { execute, isPending } = useServerAction(() => markShowWatched(showId), {
+    errorMessage: 'Couldn’t update the show. Please try again.',
+  });
 
-  const watched = optimistic?.watched ?? showWatched;
-  const count = optimistic?.count ?? rewatchCount;
-  const displayCount = Math.max(count, watched ? 1 : 0);
-
-  const { execute: markWatched, isPending } = useServerAction(
-    () => markShowWatched(showId),
-    { errorMessage: 'Couldn’t update the show. Please try again.' },
-  );
-
-  const handleClick = () => {
-    if (watched) {
-      setIsOptionsOpen(true);
-      return;
-    }
-
-    void markWatched();
-  };
+  if (showWatched) {
+    return <StatusBadge tone="success">Show watched</StatusBadge>;
+  }
 
   return (
-    <>
-      {isOptionsOpen && (
-        <WatchActionModal
-          mediaType="show"
-          mediaId={showId}
-          title={showName}
-          watchCount={displayCount}
-          onRewatch={(nextCount) => setOptimistic({ watched: true, count: nextCount })}
-          onUnwatch={(nextCount) => setOptimistic({ watched: false, count: nextCount })}
-          onClose={() => setIsOptionsOpen(false)}
-        />
-      )}
-
-      <ActionButton
-        onClick={handleClick}
-        isPending={isPending}
-        aria-haspopup={watched ? 'dialog' : undefined}
-        icon={
-          watched ? (
-            <IconEyeCheck size={14} className="text-success" />
-          ) : (
-            <IconEye size={14} className="text-accent-ink" />
-          )
-        }
-        aria-pressed={watched}
-        aria-label={watched ? `Show options for ${showName}` : 'Mark entire show as watched'}
-        className={clsx(
-          'apple-pill-btn flex w-full cursor-pointer items-center gap-1.5 px-3 py-1.5 pl-2.5 text-xs font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait aria-busy:opacity-80',
-          watched
-            ? 'border border-success/30 bg-success-soft text-success hover:bg-success-soft'
-            : 'border border-accent-line bg-accent-bright/20 text-accent-ink hover:bg-accent-bright/30',
-        )}
-      >
-        <span>{watched ? 'Show Watched' : 'Mark Show Watched'}</span>
-      </ActionButton>
-    </>
+    <ActionButton
+      onClick={() => void execute()}
+      isPending={isPending}
+      icon={<IconEye size={13} className="text-ink-muted" />}
+      aria-label="Mark entire show as watched"
+      className="h-control-sm inline-flex cursor-pointer items-center gap-1.5 rounded-control border border-line-control bg-surface-soft px-3 text-xs font-semibold text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface-soft-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait aria-busy:opacity-80"
+    >
+      <span>Mark show watched</span>
+    </ActionButton>
   );
 };

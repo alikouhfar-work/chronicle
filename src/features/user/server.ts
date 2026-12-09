@@ -18,6 +18,7 @@ export { getProfileGraphPreview } from './services/getProfileGraphPreview';
 export { getProfileLibrary } from './services/getProfileLibrary';
 export { getProfileSpotlight } from './services/getProfileSpotlight';
 export { getProfileStats } from './services/getProfileStats';
+export { getProfileSignIn } from './services/getProfileSignIn';
 export { getProfileSummary } from './services/getProfileSummary';
 export { getPublicProfile } from './services/getPublicProfile';
 export { searchUsers } from './services/searchUsers';

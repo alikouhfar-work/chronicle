@@ -372,13 +372,29 @@ real markup. The recipes:
 |---|---|
 | Primary action | `rounded-control min-h-11 bg-accent px-5 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-bright` |
 | Secondary | `rounded-control min-h-11 border border-line-control text-ink-secondary hover:border-line-strong hover:bg-surface-soft` |
-| Destructive | `border-danger/40 text-danger hover:bg-danger-soft` — never a solid red fill |
+| Destructive | `border-danger/40 text-danger hover:bg-danger-soft` — never a solid red fill, **except** the confirm dialog's confirm button (`bg-danger text-canvas`), where the dialog is already the decision |
 | Text field | `shared/ui/Input` — `radius-control`, `line-control` boundary, `variant` / `size` / `prefix` / `suffix` / `invalid` |
 | Multi-line field | `shared/ui/Textarea` — the same `.input-box` family; height follows `rows`, only padding comes from `size` |
-| Status chip | `rounded-pill border border-{status}/30 bg-{status}-soft text-{status} text-micro` + a word |
+| Status label | `shared/ui/StatusBadge` — `rounded-xs border px-2 py-0.5 text-micro` + soft fill + dot + a word |
+| Tabs | `shared/ui/Tabs` — a label on a hairline, `border-b-2 border-accent-strong` when active, never a pill row |
 | Selected control | `bg-selected text-on-selected font-bold shadow-card` |
 | Card | `.glass-card rounded-card border border-line` — no extra `shadow-*` |
 | Poster tile | `aspect-2/3 rounded-card border border-line`, caption **below** the art, badges on `scrim` |
+
+### `StatusBadge` and `Tabs`: the two shapes that were pills
+
+Both were being redrawn per surface — four status chips and two tab strips, each
+with its own radius and fill. They are now shared primitives, and the rule is the
+same for both: **a status is a label, not a button, and a tab is a label on a
+panel, not a pill.**
+
+- `StatusBadge` is `rounded-xs`, carries a dot by default (status is never colour
+  alone), and takes one of six tones from `STATUS_TONE_STYLES`. `dot={false}` is
+  for the rare case where the word already carries the state.
+- `Tabs` owns the WAI-ARIA tabs behaviour as well as the look: roving tabindex,
+  arrows wrap, Home/End jump, selection follows focus. A caller passes items and
+  an `onChange`; it cannot accidentally ship a keyboard-inert tab strip.
+
 
 ### `Input`: the field, and why its defaults are not utilities
 

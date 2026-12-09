@@ -2196,3 +2196,38 @@ while the header's Search button still reports `outline: solid 2px`.
   trusted from the browser: `wsrv.nl` never fired `load`/`error` for an `<img>` here
   while `fetch()` resolved the identical URL in 354ms. The route moves the fetch to the
   server, so the browser only ever sees same-origin paths.
+
+## 2026-12-09 — Profile portrait + sign-in provenance, shared Tabs/StatusBadge, toast/dialog, TV watch actions
+- Change: **portrait** (`features/user/components/ProfileSettingsAvatarForm`,
+  `app/api/profile/avatar/route.ts` + `[userId]/[file]/route.ts`,
+  `shared/lib/avatarKey`): multipart upload ≤4MB, magic-byte typed, key
+  `avatars/<userId>/<ts>-<rand>.<ext>`, replace deletes the previous object
+  best-effort, DELETE clears back to the monogram. The sniffing implementation moved to
+  `shared/lib/sniffImage` (comments keeps a re-export at its old path). **Sign-in
+  provenance** (`user/services/getProfileSignIn`): reads `Account.provider` +
+  `passwordHash`; `ProfileSettingsSession` now labels the methods with `StatusBadge`
+  and explains OAuth-only accounts. **Shared primitives** `shared/ui/Tabs` (underline,
+  roving tabindex, arrows/Home/End) replaced the bespoke tab strips in
+  `ProfileLibraryTabs` and `MediaCommentTabs`; `shared/ui/StatusBadge` (rounded-xs +
+  soft fill + dot, six tones) replaced the gallery's pill `ShowcaseChip` and now backs
+  `ShowLifecycleBadge`, the session methods and the season/watch state labels. **Toast**
+  and **ConfirmDialog** rebuilt on the system: raised panel, hairline, rectangular icon
+  tile, edge rail (toast), ruled footer and one filled-danger confirm button (dialog).
+  **TV details**: the show watch group (mark-watched + `Watch (n)`) moved from the
+  overflow menu into the header beside Tracking Status; the season header carries the
+  same pair; a watched show/season renders a `StatusBadge` instead of a second button
+  opening the same dialog; the season "shortfall" sentence and its prop are gone.
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 593 passed / 44 skipped,
+  `next build` compiled. Live at :3001 — avatar upload through the real file input
+  stored `…/api/profile/avatar/<id>/<ts>-<rand>.png`, the portrait decoded, Remove
+  returned the monogram; session card reads "Sign-in method · Email & password"; the
+  show header reads `…Mark show watchedWatch (0)`; season row reads
+  `Season watchedWatch (0)` with no shortfall copy; both tab strips measure 44px,
+  2px accent underline, 0 radius; status chip 18.6px at 8px radius; toast measures a
+  2px success rail, 32px/8px icon tile and a 32px/12px action; dialog 448px at 16px
+  radius with a filled danger confirm.
+- Notes: four cards were duplicating a status shape and two strips a tab shape; both
+  are single implementations now and the gallery renders them. The settings skeleton's
+  masthead heights were re-measured with the portrait action mounted (181 at 390, 123
+  at 756; the 420–639 step interpolates to 159).

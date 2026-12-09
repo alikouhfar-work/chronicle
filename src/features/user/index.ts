@@ -19,6 +19,7 @@ export { FollowDrawer } from './components/FollowDrawer';
 export { ProfileRail } from './components/ProfileRail';
 export { ProfileRailWithDrawer } from './components/ProfileRailWithDrawer';
 export { ProfileSettingsGraph } from './components/ProfileSettingsGraph';
+export { ProfileSettingsAvatarForm } from './components/ProfileSettingsAvatarForm';
 export { ProfileSettingsGraphPanel } from './components/ProfileSettingsGraphPanel';
 export { ProfileSettingsMasthead } from './components/ProfileSettingsMasthead';
 export { ProfileSettingsSection } from './components/ProfileSettingsSection';

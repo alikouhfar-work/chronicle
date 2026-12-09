@@ -1,6 +1,6 @@
 import { getShowLifecycle, showLifecycleConfig } from '@/features/show';
 import type { ShowLifecycleBadgeProps } from '@/features/library/types/showLifecycleBadge';
-import { clsx } from 'clsx';
+import { StatusBadge } from '@/shared/ui/StatusBadge';
 
 export const ShowLifecycleBadge = ({
   status,
@@ -12,22 +12,17 @@ export const ShowLifecycleBadge = ({
   if (!lifecycle) {
     if (!status) return null;
     return (
-      <span
-        className={clsx(
-          'apple-badge border border-line bg-surface-soft text-xs text-ink-secondary',
-          className,
-        )}
-      >
+      <StatusBadge tone="neutral" className={className}>
         {status}
-      </span>
+      </StatusBadge>
     );
   }
 
   const config = showLifecycleConfig[lifecycle];
 
   return (
-    <span className={clsx(`apple-badge border text-xs ${config.colors}`, className)}>
+    <StatusBadge tone={config.tone} className={className}>
       {config.title}
-    </span>
+    </StatusBadge>
   );
 };

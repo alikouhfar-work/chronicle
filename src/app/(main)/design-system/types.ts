@@ -1,7 +1,6 @@
 import type { AvatarSize } from '@/shared/types/avatar';
 import type { InputSize, InputVariant } from '@/shared/types/input';
-
-export type StatusTone = 'success' | 'warning' | 'danger' | 'info' | 'accent' | 'neutral';
+import type { StatusTone } from '@/shared/types/statusBadge';
 
 /** One input variant's gallery entry: the prop value, its label and its rule. */
 export type ShowcaseInputVariant = {

@@ -8,5 +8,7 @@ export type LibraryDetailsHeaderProps = {
   mediaType: MediaType;
   credits: Credits | null;
   controls?: ReactNode;
+  /** The watch group (mark watched + watch history) rendered beside the controls. */
+  watchAction?: ReactNode;
   extraActions?: ReactNode;
 };

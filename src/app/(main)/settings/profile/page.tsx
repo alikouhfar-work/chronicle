@@ -8,7 +8,9 @@ import { getProfileSummary } from '@/features/user/server';
 import { getFollowCounts } from '@/features/user/server';
 import { getProfileStats } from '@/features/user/server';
 import { getProfileGraphPreview } from '@/features/user/server';
+import { getProfileSignIn } from '@/features/user/server';
 import { ProfileSettingsMasthead } from '@/features/user';
+import { ProfileSettingsAvatarForm } from '@/features/user';
 import { ProfileSettingsSection } from '@/features/user';
 import { ProfileSettingsGraphPanel } from '@/features/user';
 import { ProfileSettingsSession } from '@/features/user';
@@ -61,10 +63,11 @@ const ProfileSettingsPage = async () => {
 
   if (!user) redirect('/login');
 
-  const [followCounts, stats, preview] = await Promise.all([
+  const [followCounts, stats, preview, signIn] = await Promise.all([
     getFollowCounts(userId),
     getProfileStats(userId),
     getProfileGraphPreview(userId),
+    getProfileSignIn(userId),
   ]);
 
   const displayName = user.name?.trim() || user.username || 'Your account';
@@ -124,6 +127,7 @@ const ProfileSettingsPage = async () => {
           visibility={user.libraryVisibility}
           createdAt={user.createdAt}
           figures={figures}
+          avatarAction={<ProfileSettingsAvatarForm hasImage={Boolean(user.image)} />}
         />
 
         <ProfileSettingsSection
@@ -166,7 +170,11 @@ const ProfileSettingsPage = async () => {
           title="Session"
           description="The device signed in right now. Your library and reviews are untouched."
         >
-          <ProfileSettingsSession email={user.email} />
+          <ProfileSettingsSession
+            email={user.email}
+            providers={signIn.providers}
+            hasPassword={signIn.hasPassword}
+          />
         </ProfileSettingsSection>
 
         <p className="border-line text-micro text-ink-subtle mt-5 flex items-center gap-[7px] border-t pt-4">
