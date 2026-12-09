@@ -1,4 +1,4 @@
-import type { Credits } from '@/features/discovery';
+import type { Credits } from '@/features/credit';
 import type { SimilarShow } from '@/features/show';
 import type { SimilarMovie } from '@/features/movie';
 

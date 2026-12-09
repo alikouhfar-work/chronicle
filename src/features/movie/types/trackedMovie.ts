@@ -1,4 +1,4 @@
-import type { Genre, GenreRaw } from '@/features/discovery';
+import type { Genre, GenreRaw } from '@/features/genre';
 import type { MovieTrackingStatus } from '../../../../generated/prisma/enums';
 
 type MovieTracking = {

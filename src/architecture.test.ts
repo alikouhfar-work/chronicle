@@ -148,21 +148,34 @@ describe('layer direction', () => {
   });
 
   it('only allows the feature→feature edges that already exist', () => {
-    // Snapshot of 2026-11-05 (WP-25). Shrinking is fine; adding is not — move the
-    // code down a layer instead. Genuine two-way pairs to unwind: library↔discovery,
-    // comments↔notes, show↔episode-season.
+    // Snapshot of 2026-12-09, after `discovery` was dissolved into four real
+    // features (credit / genre / person / search). Shrinking is fine; adding is
+    // not — move the code down a layer instead. Genuine two-way pairs to unwind:
+    // library↔search, comments↔notes, show↔episode-season.
     const ALLOWED: Record<string, string[]> = {
       comments: ['notes', 'notifications', 'user'],
+      credit: [],
       dashboard: ['episode-season', 'library', 'movie', 'show'],
-      discovery: ['library', 'movie', 'show'],
       'episode-season': ['media', 'rewatch', 'show'],
-      library: ['comments', 'discovery', 'episode-season', 'movie', 'notes', 'rewatch', 'show'],
-      media: ['discovery'],
-      movie: ['discovery', 'media'],
+      genre: [],
+      library: [
+        'comments',
+        'credit',
+        'episode-season',
+        'movie',
+        'notes',
+        'rewatch',
+        'search',
+        'show',
+      ],
+      media: ['credit', 'genre'],
+      movie: ['credit', 'genre', 'media'],
       notes: ['comments', 'media'],
       notifications: ['comments', 'user'],
+      person: ['genre', 'library', 'movie', 'show'],
       rewatch: ['media'],
-      show: ['discovery', 'episode-season', 'media'],
+      search: ['genre', 'movie', 'show'],
+      show: ['credit', 'genre', 'episode-season', 'media'],
     };
 
     const offenders: string[] = [];

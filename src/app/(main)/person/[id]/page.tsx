@@ -1,7 +1,7 @@
-import { getCombinedCredits, getPerson } from '@/features/discovery/server';
-import { PersonDetails } from '@/features/discovery/server';
+import { getCombinedCredits, getPerson } from '@/features/person/server';
+import { PersonDetails } from '@/features/person/server';
 import { notFound } from 'next/navigation';
-import type { PersonDetailsPageProps } from '@/features/discovery';
+import type { PersonDetailsPageProps } from '@/features/person';
 
 const PersonDetailsPage = async ({ params }: PersonDetailsPageProps) => {
   const { id } = await params;

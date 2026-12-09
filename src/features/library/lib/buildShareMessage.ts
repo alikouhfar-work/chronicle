@@ -1,5 +1,5 @@
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
-import type { Credits } from '@/features/discovery';
+import type { Credits } from '@/features/credit';
 import type { BuildShareMessageInput, SharePayload } from '@/features/library/types/shareMessage';
 import type { DateLike } from '@/features/library/types/dateLike';
 import type { TrackedMedia } from '@/features/library/types/trackedMedia';

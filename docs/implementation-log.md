@@ -2151,3 +2151,19 @@ while the header's Search button still reports `outline: solid 2px`.
   the element — that is the only valid home for a marker class.
   (3) The clear button was rendered always and hidden with `opacity-0`; it now mounts only
   when there is a query, so it cannot be tabbed to while invisible.
+
+## 2026-12-09 — Dissolve `features/discovery` into four features
+- Change: `src/features/discovery/{credit,genre,person,search}` moved to
+  `src/features/{credit,genre,person,search}` with one `index.ts` and (where a read
+  reaches TMDB) a `server.ts` each; `features/discovery/{index,server}.ts` deleted.
+  Every `@/features/discovery…` specifier rewritten — `Credits`/`mapCredits` → `credit`,
+  `Genre`/`GenreRaw`/`getGenreDictionary` → `genre` (+ `/server`), `PersonDetails`/
+  `getPerson`/`getCombinedCredits`/`PersonDetailsPageProps` → `person` (+ `/server`),
+  palette/search/title reads → `search` (+ `/server`). `architecture.test.ts` edge
+  snapshot updated (`discovery` removed, `credit`/`genre`/`person`/`search` added).
+- Migration: none.
+- Verified: `tsc --noEmit` clean, `eslint src` 0 errors, `vitest run` 571 passed /
+  44 skipped, `next build` compiled.
+- Notes: `genre/index.ts` is type-only now; `getGenreDictionary` moved to
+  `genre/server.ts` so the new top-level barrel cannot drag TMDB into a client bundle
+  (the old nested barrel was never checked by the server-reach rule).

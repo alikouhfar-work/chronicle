@@ -1,6 +1,6 @@
 import { unstable_cache } from 'next/cache';
 import { tmdbFetchForUser as tmdbFetch } from '@/infra/tmdb/forUser';
-import { getGenreDictionary } from '@/features/discovery/server';
+import { getGenreDictionary } from '@/features/genre/server';
 import type { TmdbListItemRaw } from '@/features/media/types/tmdbRaw';
 import type { PaginatedResponse } from '@/features/media/types/paginatedResponse';
 import { toTmdbKind } from '@/features/media/queries/tmdbKind';

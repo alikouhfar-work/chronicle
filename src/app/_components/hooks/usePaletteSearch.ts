@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { searchEverything } from '@/app/_components/searchEverything';
-import { buildPaletteEntries, idleEntries } from '@/features/discovery';
-import type { PaletteEntry } from '@/features/discovery';
+import { buildPaletteEntries, idleEntries } from '@/features/search';
+import type { PaletteEntry } from '@/features/search';
 import type { UsePaletteSearchResult } from '@/app/_components/types/palette';
 
 /**

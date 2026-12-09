@@ -1,4 +1,4 @@
-import type { PaletteEntry } from '@/features/discovery';
+import type { PaletteEntry } from '@/features/search';
 
 /** What `usePaletteSearch` exposes to the palette. */
 export type UsePaletteSearchResult = {

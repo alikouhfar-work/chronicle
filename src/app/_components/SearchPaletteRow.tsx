@@ -7,7 +7,7 @@ import {
   IconNotes,
   IconUser,
 } from '@tabler/icons-react';
-import type { PaletteEntryKind } from '@/features/discovery';
+import type { PaletteEntryKind } from '@/features/search';
 import type { SearchPaletteRowProps } from '@/app/_components/types/palette';
 import { MediaPosterImage } from '@/shared/ui/MediaPosterImage';
 import { getMonogram } from '@/shared/lib/monogram';

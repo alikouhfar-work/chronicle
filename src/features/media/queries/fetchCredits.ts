@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache';
 import { tmdbFetchForUser as tmdbFetch } from '@/infra/tmdb/forUser';
-import { mapCredits } from '@/features/discovery';
-import type { Credits, CreditsRaw } from '@/features/discovery';
+import { mapCredits } from '@/features/credit';
+import type { Credits, CreditsRaw } from '@/features/credit';
 import { toTmdbKind } from '@/features/media/queries/tmdbKind';
 import { MEDIA_TAG } from '@/shared/lib/cacheTags';
 import { parseTmdbId } from '@/shared/lib/validate';

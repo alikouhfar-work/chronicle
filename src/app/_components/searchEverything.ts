@@ -1,11 +1,11 @@
 'use server';
 
 import { auth } from '@/infra/auth/auth';
-import { searchMedia, searchPeople } from '@/features/discovery/server';
+import { searchMedia, searchPeople } from '@/features/search/server';
 import { searchLibrary } from '@/features/library/server';
 import { searchUsers } from '@/features/user/server';
 import { describeSearchHealth } from '@/app/_components/searchHealth';
-import type { PaletteResults, PaletteSearchResult } from '@/features/discovery';
+import type { PaletteResults, PaletteSearchResult } from '@/features/search';
 
 /** Empty query is a valid request: the palette shows destinations, not an error. */
 const EMPTY: PaletteResults = { media: [], people: [], users: [] };
@@ -13,9 +13,9 @@ const EMPTY: PaletteResults = { media: [], people: [], users: [] };
 /**
  * The command palette's one read.
  *
- * This lives in the app layer on purpose. A composite read spanning `discovery`
+ * This lives in the app layer on purpose. A composite read spanning `search`
  * (TMDB), `library` (the user's own rows) and `user` (the account graph) belongs above
- * all three, because the layering ratchet does not allow `discovery → library`.
+ * all three, because the layering ratchet does not allow `search → user`.
  *
  * Two sources of truth for media, merged:
  *

@@ -1,4 +1,4 @@
-import type { GenreRaw } from '@/features/discovery';
+import type { GenreRaw } from '@/features/genre';
 
 export type SimilarShowRaw = {
   backdrop_path: string;

@@ -1,4 +1,4 @@
-import type { GenreRaw } from '@/features/discovery';
+import type { GenreRaw } from '@/features/genre';
 import type { SeasonRaw } from '@/features/episode-season';
 import type { EpisodeRaw } from '@/features/episode-season';
 
