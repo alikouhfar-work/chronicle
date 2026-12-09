@@ -1,4 +1,4 @@
-import type { Credits } from '@/features/discovery';
+import type { Credits } from '@/features/credit';
 import type { TrackedMedia } from '@/features/library/types/trackedMedia';
 import type { MediaType } from '@/shared/types/media';
 

@@ -1,5 +1,5 @@
 import { fetchCredits } from '@/features/media/server';
-import type { Credits } from '@/features/discovery';
+import type { Credits } from '@/features/credit';
 
 export const getMovieCredits = async (id: string): Promise<Credits | null> => {
   try {

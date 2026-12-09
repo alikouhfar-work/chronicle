@@ -38,9 +38,11 @@ src/
     layout.tsx              # Root layout, fonts, metadata
     manifest.ts             # PWA manifest
     globals.css
-  modules/
-    dashboard/              # Watch-stats header
-    discovery/              # Search / discovery UI
+  features/
+    credit/                 # TMDB cast/crew types + credits mapper
+    genre/                  # genre dictionary
+    person/                 # person details + filmography
+    search/                 # catalogue search + palette entries
     episode-season/         # Up-next, upcoming episodes, season/episode logic
     library/                # Library pages, cards, filters, details views
     media/                  # Shared media entities, TMDB client, mappers

@@ -1,4 +1,4 @@
-import type { PaletteResults } from '@/features/discovery';
+import type { PaletteResults } from '@/features/search';
 
 export type SearchHealth =
   | { ok: true }

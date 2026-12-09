@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
-import { getTitleDetails } from '@/features/discovery/server';
+import { getTitleDetails } from '@/features/search/server';
 import { MediaCommentTabs } from '@/features/comments';
 import { MediaCommentTabsSkeleton } from '@/features/comments';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';

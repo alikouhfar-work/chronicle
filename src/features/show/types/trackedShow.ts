@@ -1,6 +1,6 @@
 import type { ShowTracking } from '@/features/show/types/showTracking';
 import type { Season } from '@/features/episode-season';
-import type { Genre } from '@/features/discovery';
+import type { Genre } from '@/features/genre';
 
 export type TrackedShow = {
   id: string;

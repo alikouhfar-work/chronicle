@@ -8,8 +8,8 @@ import { Input } from '@/shared/ui/Input';
 import { usePaletteSearch } from '@/app/_components/hooks/usePaletteSearch';
 import { usePaletteKeyboard } from '@/app/_components/hooks/usePaletteKeyboard';
 import { SearchPaletteRow } from '@/app/_components/SearchPaletteRow';
-import { groupPaletteEntries } from '@/features/discovery';
-import type { PaletteEntry } from '@/features/discovery';
+import { groupPaletteEntries } from '@/features/search';
+import type { PaletteEntry } from '@/features/search';
 import type { SearchCommandPaletteProps } from '@/app/_components/types/palette';
 
 /**

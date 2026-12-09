@@ -64,7 +64,10 @@ src/app/api/auth/[...nextauth]/  # NextAuth handlers
 src/app/api/reset-demo/     # demo reseed endpoint (cron via .github/workflows/reset-demo.yml)
 src/proxy.ts                # auth-only route guard (no token gate)
 src/features/dashboard/      # watch-stats header (components/, types/)
-src/features/discovery/      # search/person/credit/genre — queries, mappers, types
+src/features/credit/        # TMDB cast/crew types + the credits mapper
+src/features/genre/         # genre dictionary read (server) + genre types
+src/features/person/        # person details + combined-credits (queries, mappers, components)
+src/features/search/        # catalogue search, title details, palette entries
 src/features/episode-season/ # services getUpNext|UpcomingEpisodes, getTrackedEpisode, findTrackedEpisode, getEpisodeDetails; actions toggleEpisodeWatched, markSeasonWatched
 src/features/library/        # library cards/filters/details (server-owned media-type switch), actions/addMediaToLibrary (domain op) + addMediaAction (server action wrapper)
 src/features/media/          # shared entities, queries/fetchTrendingRaw|fetchSimilarRaw|fetchCredits|attachTrackedFlags|tmdbKind, mappers/mediaMappers, tracking.ts

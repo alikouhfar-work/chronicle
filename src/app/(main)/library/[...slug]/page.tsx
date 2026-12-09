@@ -9,7 +9,7 @@ import { getSimilarMovies } from '@/features/movie/server';
 import { getSyncedTrackedShow } from '@/features/show/server';
 import { getShowCredits } from '@/features/show/server';
 import { getSimilarShows } from '@/features/show/server';
-import { getTitleDetails } from '@/features/discovery/server';
+import { getTitleDetails } from '@/features/search/server';
 import type { LibraryDetailsPageProps } from '@/features/library';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';

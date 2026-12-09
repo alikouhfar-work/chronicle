@@ -2,7 +2,7 @@ import 'server-only';
 
 import { getTrackedMovies } from '@/features/movie/server';
 import { getTrackedShows } from '@/features/show/server';
-import type { PaletteResults } from '@/features/discovery';
+import type { PaletteResults } from '@/features/search';
 
 const LIMIT = 6;
 

@@ -1,5 +1,5 @@
 import type { SimilarShow, TrackedShow } from '@/features/show';
-import type { Credits } from '@/features/discovery';
+import type { Credits } from '@/features/credit';
 import type { SimilarMovie, TrackedMovie } from '@/features/movie';
 import type { MediaType } from '@/shared/types/media';
 import type { CommentAuthor } from '@/features/comments';
