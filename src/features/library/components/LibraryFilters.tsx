@@ -4,7 +4,7 @@ import { IconArrowsUpDown, IconSearch, IconX } from '@tabler/icons-react';
 import { useOptimistic, useEffect, useState, useTransition } from 'react';
 import { statusFilters } from '@/features/library/lib/statusFilters';
 import { Input } from '@/shared/ui/Input';
-import { Tabs } from '@/shared/ui/Tabs';
+import { StatusChange } from '@/shared/ui/StatusChange';
 import { useQueryString } from '@/shared/hooks/useQueryString';
 
 export const LibraryFilters = () => {
@@ -122,14 +122,15 @@ export const LibraryFilters = () => {
         </div>
       </div>
 
-      {/* Status Filters: the shared tab strip, not a pill row. The statuses are
-          one set of choices over one list, which is exactly what a tab is; the
-          counts are not known until the read, so the tabs carry none. */}
-      <div className="flex flex-col-reverse justify-between gap-3 border-t border-line pt-1 sm:flex-row sm:items-end">
+      {/* Status Filters: the shared status switcher, not a tab strip or a pill
+          row. These five statuses are one exclusive set over one list — the same
+          shape the details page uses to change a title's state, so the two read as
+          one control with two jobs. */}
+      <div className="flex flex-col-reverse justify-between gap-3 border-t border-line pt-3 sm:flex-row sm:items-center">
         {searchQuery || statusFilter !== 'all' ? (
           <button
             onClick={clearFilters}
-            className="text-accent-ink hover:text-accent-ink mb-1 flex cursor-pointer items-center gap-1.5 self-start text-xs font-medium hover:underline sm:self-auto"
+            className="text-accent-ink hover:text-accent-ink flex cursor-pointer items-center gap-1.5 self-start text-xs font-medium hover:underline sm:self-auto"
           >
             <IconX size={13} />
             <span>Reset Filters</span>
@@ -138,17 +139,15 @@ export const LibraryFilters = () => {
           <div />
         )}
 
-        <Tabs
+        <StatusChange
           ariaLabel="Filter by status"
-          bordered={false}
           value={optimisticStatus}
           onChange={selectStatus}
-          items={statusFilters.map((status) => ({
+          options={statusFilters.map((status) => ({
             id: status.id,
             label: status.title,
             dotClassName: status.indicatorColor,
           }))}
-          className="gap-x-4"
         />
       </div>
     </div>

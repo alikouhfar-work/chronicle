@@ -18,6 +18,7 @@ import { ShowcaseTabsSpecimen } from '@/app/(main)/design-system/_components/Sho
 import { ShowcaseToastSpecimen } from '@/app/(main)/design-system/_components/ShowcaseToast';
 import { ShowcaseStatusChangeSpecimen } from '@/app/(main)/design-system/_components/ShowcaseStatusChange';
 import { ShowcaseConfirmDialogSpecimen } from '@/app/(main)/design-system/_components/ShowcaseConfirmDialog';
+import { ShowcaseDropdownSpecimen } from '@/app/(main)/design-system/_components/ShowcaseDropdown';
 
 /**
  * Every specimen below is the real shared primitive — a gallery that re-implements
@@ -121,6 +122,13 @@ export const ShowcaseComponentsSection = () => (
         note="a decision: icon tile, question, one consequence, a ruled footer with one filled-danger confirm"
       >
         <ShowcaseConfirmDialogSpecimen />
+      </ShowcaseSpecimen>
+
+      <ShowcaseSpecimen
+        label="Dropdown · menu"
+        note="a trigger, a panel at rounded-card with rounded-xs rows; arrows, Home/End, Escape, outside click"
+      >
+        <ShowcaseDropdownSpecimen />
       </ShowcaseSpecimen>
 
       <ShowcaseSpecimen label="Skeleton" note="an exact box, comparable to the real row">

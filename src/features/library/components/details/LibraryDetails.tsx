@@ -21,21 +21,25 @@ export const LibraryDetails = ({
 }: LibraryShowDetailsProps) => {
   const showWatchGroup =
     mediaType === 'tv' ? (
-      <>
-        <LibraryDetailsShowWatchToggle
-          showId={media.id}
-          showWatched={media.tracking?.status === 'COMPLETED'}
-        />
-        <RewatchButton
-          mediaType="show"
-          mediaId={media.id}
-          initialCount={media.rewatchCount}
-          watched={media.tracking?.status === 'COMPLETED'}
-          historyTitle={media.name}
-          variant="compact"
-        />
-      </>
+      <RewatchButton
+        mediaType="show"
+        mediaId={media.id}
+        initialCount={media.rewatchCount}
+        watched={media.tracking?.status === 'COMPLETED'}
+        historyTitle={media.name}
+        variant="compact"
+      />
     ) : undefined;
+
+  // The bulk write is a menu row, not a header control: it is used once per show,
+  // and in the tracking row it read like a fourth state beside the status set.
+  const bulkWatch =
+    mediaType === 'tv' ? (
+      <LibraryDetailsShowWatchToggle
+        showId={media.id}
+        showWatched={media.tracking?.status === 'COMPLETED'}
+      />
+    ) : null;
 
   const shareButton = (
     <LibraryDetailsShareButton media={media} mediaType={mediaType} credits={credits} />
@@ -78,13 +82,18 @@ export const LibraryDetails = ({
         link that used to share this row now comes from `PageShell`.
       */}
       <div className="flex justify-end sm:hidden">
-        <LibraryDetailsActionsMenu extraActions={menuActions} shareButton={shareButton} />
+        <LibraryDetailsActionsMenu
+          bulkAction={bulkWatch}
+          extraActions={menuActions}
+          shareButton={shareButton}
+        />
       </div>
       <LibraryDetailsHeader
         media={media}
         mediaType={mediaType}
         credits={credits}
         watchAction={showWatchGroup}
+        bulkAction={bulkWatch}
         extraActions={menuActions}
       />
       {mediaType === 'tv' && <LibraryDetailsSeasons show={media} />}

@@ -1,42 +1,38 @@
 'use client';
 
-import { IconEye } from '@tabler/icons-react';
+import { IconEye, IconLoader2 } from '@tabler/icons-react';
 import { markShowWatched } from '@/features/show';
 import type { LibraryDetailsShowWatchToggleProps } from '@/features/library/types/libraryDetailsShowWatchToggle';
 import { useServerAction } from '@/shared/hooks/useServerAction';
-import { ActionButton } from '@/shared/ui/ActionButton';
-import { StatusBadge } from '@/shared/ui/StatusBadge';
+import { DropdownItem } from '@/shared/ui/Dropdown';
 
 /**
- * The whole-show bulk write, in the header's watch group.
+ * The whole-show bulk write, as a row in the title's overflow menu.
  *
- * It used to live in the overflow menu as a full-width pill, next to a "Watch (n)"
- * pill that opened the same rewatch/unwatch dialog when the show was complete — two
- * controls, one dialog. Now an unwatched show gets the one action ("mark show
- * watched"), and a watched show gets a status label: rewatch and unwatch are the
- * `RewatchButton` beside it, which already owns that dialog and the history.
+ * It used to sit in the tracking row as a secondary button, competing with the
+ * status control for the same line and reading like a fourth state. It is a
+ * one-off shortcut, so it belongs with the other one-off actions; once the show is
+ * watched it disappears, because the status set already says `Completed` and
+ * rewatch/unwatch are `Watch (n)`.
  */
 export const LibraryDetailsShowWatchToggle = ({
   showId,
   showWatched,
 }: LibraryDetailsShowWatchToggleProps) => {
   const { execute, isPending } = useServerAction(() => markShowWatched(showId), {
+    successMessage: 'Show marked as watched.',
     errorMessage: 'Couldn’t update the show. Please try again.',
   });
 
-  if (showWatched) {
-    return <StatusBadge tone="success">Show watched</StatusBadge>;
-  }
+  if (showWatched) return null;
 
   return (
-    <ActionButton
-      onClick={() => void execute()}
-      isPending={isPending}
-      icon={<IconEye size={13} className="text-ink-muted" />}
-      aria-label="Mark entire show as watched"
-      className="h-control-sm inline-flex cursor-pointer items-center gap-1.5 rounded-control border border-line-control bg-surface-soft px-3 text-xs font-semibold text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface-soft-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait aria-busy:opacity-80"
+    <DropdownItem
+      icon={isPending ? IconLoader2 : IconEye}
+      disabled={isPending}
+      onSelect={() => void execute()}
     >
-      <span>Mark show watched</span>
-    </ActionButton>
+      {isPending ? 'Marking every episode…' : 'Mark all episodes watched'}
+    </DropdownItem>
   );
 };

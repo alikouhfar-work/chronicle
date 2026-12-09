@@ -8,10 +8,12 @@ export type LibraryDetailsHeaderProps = {
   mediaType: MediaType;
   credits: Credits | null;
   /**
-   * The watch group (mark watched + watch history), drawn on the tracking label
-   * row: the two derived states (Watching/Completed) come from it, and the state
-   * set needs the panel's full width to stay on one line.
+   * The watch group (watch history), drawn on the tracking label row: the two
+   * derived states (Watching/Completed) come from it, and the state set needs the
+   * panel's full width to stay on one line.
    */
   watchAction?: ReactNode;
+  /** The show-level bulk write, rendered as a row inside the actions menu. */
+  bulkAction?: ReactNode;
   extraActions?: ReactNode;
 };

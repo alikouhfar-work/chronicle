@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { IconLoader2 } from '@tabler/icons-react';
 import { PROFILE_SETTINGS_COPY } from '@/features/user/constants';
 import type { ProfileSettingsAvatarCropProps } from '@/features/user/types/profileSettings';
@@ -121,12 +122,17 @@ export const ProfileSettingsAvatarCrop = ({
     );
   };
 
-  return (
+  // Portalled to `document.body`: the settings page's masthead sits inside an
+  // `animate-fade-in` article, and a transform on an ancestor makes it the
+  // containing block for `position: fixed` — the dialog would centre on the card
+  // instead of the viewport. A portal also takes it out of the masthead's grid,
+  // where its fixed box would otherwise be clipped by the page column.
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Position your photo"
-      className="fixed inset-0 z-[110] flex items-center justify-center p-4 animate-fade-in"
+      className="fixed inset-0 z-[110] overflow-y-auto animate-fade-in"
     >
       <button
         type="button"
@@ -138,7 +144,8 @@ export const ProfileSettingsAvatarCrop = ({
         className="absolute inset-0 cursor-default bg-scrim-strong backdrop-blur-sm"
       />
 
-      <div className="animate-dialog-in relative w-full max-w-sm overflow-hidden rounded-card border border-line bg-surface-raised shadow-popover">
+      <div className="relative flex min-h-full flex-col p-4">
+        <div className="animate-dialog-in m-auto w-full max-w-sm overflow-hidden rounded-card border border-line bg-surface-raised shadow-popover">
         <div className="space-y-4 p-5">
           <div>
             <h2 className="text-base font-bold tracking-compact text-ink">
@@ -263,7 +270,9 @@ export const ProfileSettingsAvatarCrop = ({
             {PROFILE_SETTINGS_COPY.avatar.usePhoto}
           </button>
         </div>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

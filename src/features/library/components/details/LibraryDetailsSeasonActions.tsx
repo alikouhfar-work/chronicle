@@ -1,6 +1,6 @@
 'use client';
 
-import { IconCircleCheck } from '@tabler/icons-react';
+import { IconCheck, IconLoader2 } from '@tabler/icons-react';
 import { markSeasonWatched } from '@/features/episode-season';
 import type { LibraryDetailsSeasonActionsProps } from '@/features/library/types/libraryDetailsSeasonActions';
 import { RewatchButton } from '@/features/rewatch';
@@ -9,16 +9,12 @@ import { ActionButton } from '@/shared/ui/ActionButton';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 
 /**
- * The season header's watch group: the one bulk write and the watch history.
+ * The season header's watch group.
  *
- * Three changes of placement, each removing a duplicate rather than adding one:
- *  - an unwatched season gets a single "mark season watched" action, and a watched
- *    season gets a status label instead of a button that re-opened the rewatch
- *    dialog the history control already opens;
- *  - the group sits on the season header's own line, not stacked above it in an
- *    end-aligned column;
- *  - the "shortfall" sentence is gone. It explained a derived rewatch threshold to
- *    someone who had simply watched a season once, and read like an error.
+ * Marking a season watched is a secondary bulk write, so it is one 32px check
+ * button next to `Watch (n)` rather than a labelled boxed button that outweighed
+ * the season title. Once the season is watched the button is replaced by a
+ * `Watched` label — rewatch and unwatch are `Watch (n)`, which owns that dialog.
  */
 export const LibraryDetailsSeasonActions = ({
   showId,
@@ -28,23 +24,26 @@ export const LibraryDetailsSeasonActions = ({
   seasonRewatchCount,
 }: LibraryDetailsSeasonActionsProps) => {
   const { execute, isPending } = useServerAction(() => markSeasonWatched(showId, seasonId), {
+    successMessage: `${seasonName} marked as watched.`,
     errorMessage: 'Couldn’t mark the season as watched. Please try again.',
   });
 
   return (
-    <div className="flex flex-wrap items-center gap-2 self-end">
+    <div className="flex shrink-0 items-center gap-1.5">
       {seasonWatched ? (
-        <StatusBadge tone="success">Season watched</StatusBadge>
+        <StatusBadge tone="success" dot={false}>
+          Watched
+        </StatusBadge>
       ) : (
         <ActionButton
           onClick={() => void execute()}
           isPending={isPending}
-          icon={<IconCircleCheck size={13} className="text-ink-muted" />}
           aria-label={`Mark ${seasonName} as watched`}
-          className="h-control-sm inline-flex cursor-pointer items-center gap-1.5 rounded-control border border-line-control bg-surface-soft px-3 text-xs font-semibold text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface-soft-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-wait aria-busy:opacity-80"
-        >
-          <span>Mark season watched</span>
-        </ActionButton>
+          title={`Mark ${seasonName} as watched`}
+          pendingIcon={<IconLoader2 size={14} className="animate-spin motion-reduce:animate-none" />}
+          icon={<IconCheck size={15} aria-hidden />}
+          className="text-ink-muted hover:text-ink inline-flex size-8 items-center justify-center rounded-control border border-line-control bg-surface-soft transition-colors hover:border-line-strong hover:bg-surface-soft-hover aria-busy:cursor-wait aria-busy:opacity-80"
+        />
       )}
 
       <RewatchButton

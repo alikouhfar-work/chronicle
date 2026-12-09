@@ -2265,3 +2265,47 @@ while the header's Search button still reports `outline: solid 2px`.
   40px back control on `line-control`. Details: four segments on one row at 600px
   (144px each), 2×2 at 308px; gallery renders StatusChange live and a working
   ConfirmDialog specimen (focus on Keep it).
+
+## 2026-12-09 — Shared dropdown, compact status switcher, title in the details header
+- Change: **`shared/ui/Dropdown`** (`types/dropdown.ts`) is now the only menu: trigger
+  slot, `role="menu"` panel at `rounded-card`/`surface-raised`, one `rounded-xs` row per
+  action, a `danger` tone, first row focused on open, arrows/Home/End, Escape back to
+  the trigger, Tab and outside-click closing. `LibraryDetailsActionsMenu` and
+  `LibraryDetailsShareButton` were rebuilt on it (the share control is a menu row, not
+  a nested pill). **`StatusChange` compacted**: 32px segments, 2px frame padding,
+  content-sized and wrapping (no container-query grid), so the library's five status
+  filters use it instead of the tab strip and the title page's four states read as a
+  light bar. **FollowDrawer** uses `Tabs` (counts in the tab, underline) instead of a
+  filled segmented group. **Title in the header**: `LibraryDetailsHeader` renders the
+  `h1` beside the poster, `PageShell` takes `ownsHeading` for the route, and the poster
+  no longer repeats the name; the page-contract budget is three composed headings.
+  **Watch actions**: the show-wide bulk write is a row in the actions menu ("Mark all
+  episodes watched", hidden once watched); the season's is a 32px check button beside
+  `Watch (n)` with a `Watched` label once done, and the season header states
+  `watched/aired` beside its name. **Crop** is portalled to `document.body` and centred
+  on the viewport with a scrolling shell; **skeletons** for the details header and
+  season header were rebuilt to the new shape (title in the card, label row + compact
+  bar, season counter + icon action).
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 593 passed / 44 skipped.
+  Live at :3001 — library filter is a 450×38 switcher (32px segments, no tablist) and
+  writes `?status=completed`; details title measures 30px inside the panel with no
+  title above it; tracking row reads "Tracking Status / Watch (0)"; the actions menu
+  contains "Mark all episodes watched" + Share (209px, keyboard: first row focused,
+  ArrowDown → next, End → last, Escape → trigger); Season 2 header reads
+  "Season 2 Episodes 0/8" with a 32×32 check button and Watch (0); crop dialog's
+  parent is BODY, panel centred (dx 0), scroll height 525 in a 413px viewport; gallery
+  Dropdown specimen opens (205px, three rows, danger tone) with no overflow.
+
+## 2026-12-09 — Back control on the card surface; inert disabled states
+- Change: **BackButton** now uses the episode-card surface (`glass-card` + `border-line`,
+  `rounded-control`) instead of a translucent `surface-soft` fill on `line-control`, so
+  the back control belongs to the same material as the content it precedes. **StatusChange**
+  applies its hover fill/ink only to enabled segments: a derived, disabled state is dimmed
+  and inert, with no hover paint (previously the hover utilities were always present and
+  Tailwind's sort order, not the class order, decided the result).
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 593 passed / 44 skipped,
+  `next build` compiled. Live — back control and episode card both compute
+  `background color(srgb 0.078 0.082 0.122 / 0.65)` and `border rgba(255,255,255,0.1) 1px`;
+  disabled segments carry no `hover:bg-surface-soft`, enabled ones do.

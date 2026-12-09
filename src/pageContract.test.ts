@@ -252,13 +252,13 @@ describe('page contract', () => {
   });
 
   it('declares ownsHeading only on composed pages that own their h1', () => {
-    // Two composed headings are the budget, and each one is a *surface*, not a
+    // Three composed headings are the budget, and each one is a *surface*, not a
     // title block: the dashboard's hero (artwork + headline + figures in one
-    // panel) and the public profile's rail (portrait + name + handle + counts in
-    // one card). The "Split rail" sheet has no title above its columns — the
-    // name inside the rail *is* the page heading — so the route cannot take the
-    // shell's title block as well. Anchored on the prop, not the word, so a
-    // comment cannot satisfy it.
+    // panel), the public profile's rail (portrait + name + handle + counts in one
+    // card), and a library title's header (poster + title + meta + controls in one
+    // panel — the name belongs to the artwork beside it, and a title block above
+    // the card repeated it). Anchored on the prop, not the word, so a comment
+    // cannot satisfy it.
     const owners = pageFiles
       .filter((file) => /<PageShell\b[^>]*\bownsHeading\b/.test(read(file)))
       .map(toRepoPath)
@@ -266,6 +266,7 @@ describe('page contract', () => {
 
     expect(owners).toEqual([
       'src/app/(main)/(dashboard)/page.tsx',
+      'src/app/(main)/library/[...slug]/page.tsx',
       'src/app/(main)/user/[username]/page.tsx',
     ]);
   });

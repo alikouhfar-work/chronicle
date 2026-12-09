@@ -376,9 +376,10 @@ real markup. The recipes:
 | Text field | `shared/ui/Input` — `radius-control`, `line-control` boundary, `variant` / `size` / `prefix` / `suffix` / `invalid` |
 | Multi-line field | `shared/ui/Textarea` — the same `.input-box` family; height follows `rows`, only padding comes from `size` |
 | Status label | `shared/ui/StatusBadge` — `rounded-xs border px-2 py-0.5 text-micro` + soft fill + dot + a word |
-| Status change | `shared/ui/StatusChange` — a hairline frame at `rounded-control` around rectangular segments; the active one takes the selected fill; derived states stay visible, disabled |
+| Status change | `shared/ui/StatusChange` — a hairline frame at `rounded-control` around 32px rectangular segments; the active one takes the selected fill; derived states stay visible, disabled |
 | Tabs | `shared/ui/Tabs` — a label on a hairline, `border-b-2 border-accent-strong` when active, never a pill row; `TabNav` is the same strip for links |
-| Back control | `shared/ui/BackButton` — `h-control rounded-control border-line-control`, chevron in accent ink, the destination named |
+| Menu | `shared/ui/Dropdown` — a trigger plus a `surface-raised` panel at `rounded-card`, one `rounded-xs` row per action, `shadow-popover`, danger tone for the destructive row |
+| Back control | `shared/ui/BackButton` — `glass-card` + `border-line` (the episode-card surface) at `rounded-control`, chevron in accent ink, the destination named |
 | Selected control | `bg-selected text-on-selected font-bold shadow-card` |
 | Card | `.glass-card rounded-card border border-line` — no extra `shadow-*` |
 | Poster tile | `aspect-2/3 rounded-card border border-line`, caption **below** the art, badges on `scrim` |
@@ -397,12 +398,17 @@ panel, not a pill.**
   arrows wrap, Home/End jump, selection follows focus. A caller passes items and
   an `onChange`; it cannot accidentally ship a keyboard-inert tab strip.
 - `StatusChange` is the set of states *one item* can be in (Watching, Plan to
-  Watch, Completed, Dropped): one hairline frame, rectangular segments, the
+  Watch, Completed, Dropped): one hairline frame, 32px rectangular segments, the
   current state on the selected fill. States derived from watching stay in the set
-  but are disabled, because the set is the truth even where it is not editable. It
-  measures its own width with a container query — four segments sit on one row
-  when the panel can hold them and fold into a 2×2 pad when it cannot, instead of
-  wrapping raggedly.
+  but are disabled, because the set is the truth even where it is not editable. The
+  control is sized by its words, so it stays light in a header and lets five
+  library filters sit on one toolbar line.
+- `Dropdown` is every menu: a trigger the caller draws (a 32px icon button in a page
+  header, a labelled control in a toolbar) over a `surface-raised` panel with one
+  `rounded-xs` row per action. It owns the behaviour a per-surface menu kept
+  forgetting — first row focused on open, arrows/Home/End, Escape back to the
+  trigger, Tab and outside-click closing, `aria-haspopup`/`aria-expanded`/`role="menu"`
+  — and the `danger` tone is the only place a red row appears.
 
 
 ### `Input`: the field, and why its defaults are not utilities

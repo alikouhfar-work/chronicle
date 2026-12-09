@@ -32,10 +32,14 @@ export const LibraryDetailsSkeleton = () => {
 
           {/* Episode Checklists for selected season */}
           <div className="space-y-3.5 md:col-span-3">
-            <div className="flex items-center justify-between border-b border-line pb-2">
-              <div className="h-6 w-48 animate-pulse rounded-xs bg-surface-strong" />
-              <div className="flex items-center gap-2">
-                <div className="h-7 w-25 animate-pulse rounded-pill border border-line bg-surface-soft" />
+            <div className="flex items-center justify-between gap-3 border-b border-line pb-2">
+              <div className="flex items-baseline gap-2">
+                <div className="h-6 w-48 animate-pulse rounded-xs bg-surface-strong" />
+                <div className="h-3 w-8 animate-pulse rounded-xs bg-surface-strong/70" />
+              </div>
+              <div className="flex items-center gap-1.5">
+                <div className="size-8 animate-pulse rounded-control border border-line-control bg-surface-soft" />
+                <div className="h-8 w-20 animate-pulse rounded-control border border-line-control bg-surface-soft" />
               </div>
             </div>
 

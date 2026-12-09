@@ -24,6 +24,7 @@ export const LibraryDetailsSeasons = ({ show }: LibraryDetailsSeasonsProps) => {
   const airedEpisodes = activeSeason.episodes.filter(
     (episode) => episode.airDate && episode.airDate <= new Date(),
   );
+  const watchedAired = airedEpisodes.filter((episode) => episode.tracking?.watched).length;
   const isSeasonWatched =
     airedEpisodes.length > 0 && airedEpisodes.every((episode) => episode.tracking?.watched);
 
@@ -84,8 +85,13 @@ export const LibraryDetailsSeasons = ({ show }: LibraryDetailsSeasonsProps) => {
       </div>
 
       <div className="min-w-0 space-y-3.5 md:col-span-2 lg:col-span-3">
-        <div className="flex flex-col justify-between gap-2 border-b border-line pb-2 md:flex-row md:items-center">
-          <h4 className="text-base font-bold text-ink">{activeSeason.name} Episodes</h4>
+        <div className="flex items-center justify-between gap-3 border-b border-line pb-2">
+          <h4 className="flex min-w-0 items-baseline gap-2 text-base font-bold text-ink">
+            <span className="truncate">{activeSeason.name} Episodes</span>
+            <span className="text-micro text-ink-subtle shrink-0 font-semibold tabular-nums">
+              {watchedAired}/{airedEpisodes.length}
+            </span>
+          </h4>
           <LibraryDetailsSeasonActions
             showId={show.id}
             seasonId={activeSeason.id}

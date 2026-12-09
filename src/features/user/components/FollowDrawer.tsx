@@ -7,17 +7,13 @@ import { Avatar } from '@/shared/ui/Avatar';
 import { Drawer } from '@/shared/ui/Drawer';
 import { Input } from '@/shared/ui/Input';
 import { Skeleton } from '@/shared/ui/Skeleton';
+import { Tabs } from '@/shared/ui/Tabs';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { loadFollowDrawer } from '@/app/_components/loadFollowDrawer';
 import { FOLLOW_LIST_COPY } from '@/features/user/constants';
 import type { FollowDrawerProps, FollowDrawerTab, FollowDrawerEntry } from '@/shared/types/drawer';
 
 type Answer = { tab: FollowDrawerTab; entries: FollowDrawerEntry[]; error: string | null };
-
-const TABS: readonly { id: FollowDrawerTab; label: string }[] = [
-  { id: 'followers', label: 'Followers' },
-  { id: 'following', label: 'Following' },
-];
 
 /**
  * Followers and following, as a drawer over the page that shows the counts.
@@ -119,41 +115,24 @@ export const FollowDrawer = ({
         </>
       }
     >
-      {/* Segmented tabs, not an underlined strip: a border-bottom strip sat one rule away
-          from the panel's own header rule and the drawer read as three stacked bars. A
-          filled group reads as one control with two positions. */}
+      {/* The shared tab strip: a label on a hairline, the count at `rounded-xs`.
+          The drawer's panel header already carries a rule, so the strip is the one
+          underline under it — the same shape as the profile shelf and the graph
+          pages, which is the point of having one tab component. */}
       <div className="shrink-0 px-3 pt-3">
-        <div className="flex gap-1 rounded-control border border-line bg-surface-sunken p-1">
-          {TABS.map(({ id, label }) => {
-            const active = tab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  setFailed(null);
-                  setFilter('');
-                  onTabChange(id);
-                }}
-                aria-current={active ? 'true' : undefined}
-                className={`flex min-h-9 flex-1 cursor-pointer items-center justify-center gap-2 rounded-xs text-xs font-bold transition-all duration-200 ${
-                  active
-                    ? 'bg-surface-raised text-ink shadow-card'
-                    : 'text-ink-muted hover:bg-surface-soft hover:text-ink-secondary'
-                }`}
-              >
-                {label}
-                <span
-                  className={`rounded-pill px-1.5 py-px text-micro font-semibold tabular-nums transition-colors duration-200 ${
-                    active ? 'bg-accent-soft text-accent-ink' : 'bg-surface-soft text-ink-subtle'
-                  }`}
-                >
-                  {counts[id]}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <Tabs<FollowDrawerTab>
+          ariaLabel="Follow graph sections"
+          value={tab}
+          onChange={(next) => {
+            setFailed(null);
+            setFilter('');
+            onTabChange(next);
+          }}
+          items={[
+            { id: 'followers', label: 'Followers', count: counts.followers },
+            { id: 'following', label: 'Following', count: counts.following },
+          ]}
+        />
       </div>
 
       {/* Not decoration: these lists are capped at 100 rows and the drawer opens over the

@@ -14,6 +14,7 @@ export const LibraryDetailsHeader = ({
   mediaType,
   credits,
   watchAction,
+  bulkAction,
   extraActions,
 }: LibraryDetailsHeaderProps) => {
   const show = 'seasons' in media ? media : null;
@@ -49,13 +50,17 @@ export const LibraryDetailsHeader = ({
               {show ? show.firstAirDate?.getFullYear() : movie?.releaseDate?.getFullYear()}
             </span>
           </div>
-
-          <p className="text-base leading-tight font-bold text-ink">{media.name}</p>
         </div>
       </div>
 
       <div className="relative z-10 flex w-full min-w-0 flex-1 flex-col justify-between space-y-5">
         <div className="space-y-4">
+          {/* The page heading lives in the header card: the title belongs to the
+              artwork beside it, and a separate title block above the card repeated
+              the name the poster already carried. `PageShell` is told the body owns
+              the h1 (`ownsHeading`), so the document still has exactly one. */}
+          <h1 className="page-title min-w-0">{media.name}</h1>
+
           {media.tagline && (
             <p className="text-xs text-ink-muted italic">&#34;{media.tagline}&#34;</p>
           )}
@@ -105,7 +110,7 @@ export const LibraryDetailsHeader = ({
         </div>
 
         {/* Controls Panel */}
-        <div className="flex w-full min-w-0 flex-col items-start justify-between gap-5 border-t border-line pt-4 sm:flex-row sm:items-end">
+        <div className="flex w-full min-w-0 flex-col items-start justify-between gap-5 border-t border-line pt-4 sm:flex-row sm:items-start">
           <div className="flex w-full min-w-0 flex-col gap-3 sm:gap-4">
             {/* The watch group rides the tracking label row: marking a show or
                 season watched is the action that produces two of the four states,
@@ -132,6 +137,7 @@ export const LibraryDetailsHeader = ({
                 LibraryDetails), where its dropdown fits the viewport. */}
             <div className="hidden sm:block">
               <LibraryDetailsActionsMenu
+                bulkAction={bulkAction}
                 extraActions={extraActions}
                 shareButton={
                   <LibraryDetailsShareButton media={media} mediaType={mediaType} credits={credits} />
