@@ -72,7 +72,6 @@ export const SearchPaletteRow = ({ entry, active, onHover, onSelect }: SearchPal
               size="w185"
               sizes="27px"
               className="object-cover"
-              unoptimized
             />
           )}
           {/* Always drawn, under the image: the monogram is what remains when the

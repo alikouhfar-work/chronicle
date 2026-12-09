@@ -1,4 +1,5 @@
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
+import { toAbsoluteUrl } from '@/shared/lib/absoluteUrl';
 import type { Credits } from '@/features/credit';
 import type { BuildShareMessageInput, SharePayload } from '@/features/library/types/shareMessage';
 import type { DateLike } from '@/features/library/types/dateLike';
@@ -51,7 +52,7 @@ export const buildShareMessage = ({
   origin,
 }: BuildShareMessageInput): SharePayload => {
   const url = `${origin}/search?query=${encodeURIComponent(media.name)}`;
-  const posterUrl = getTmdbImageUrl(media.posterPath);
+  const posterUrl = toAbsoluteUrl(getTmdbImageUrl(media.posterPath), origin);
 
   // The headline lives inside the text itself (not just the payload title),
   // because share targets routinely drop native share's separate `title`

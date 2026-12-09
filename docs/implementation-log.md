@@ -2167,3 +2167,32 @@ while the header's Search button still reports `outline: solid 2px`.
 - Notes: `genre/index.ts` is type-only now; `getGenreDictionary` moved to
   `genre/server.ts` so the new top-level barrel cannot drag TMDB into a client bundle
   (the old nested barrel was never checked by the server-reach rule).
+
+## 2026-12-09 — TMDB artwork: first-party proxy route, no optimizer
+- Change: new `GET /api/images/<size>/<file>` route (`src/app/api/images/[...path]/route.ts`)
+  with a strict two-segment contract (`shared/lib/tmdbImagePath`), a 20s upstream
+  deadline, an 8MB cap, an `image/*` content-type check and immutable caching.
+  `getTmdbImageUrl` now returns `/api/images/...` when
+  `NEXT_PUBLIC_TMDB_IMAGE_PROXY_URL` is set (direct CDN otherwise), and
+  `shared/lib/absoluteUrl` makes it absolute for Open Graph tags and share text.
+  `MediaPosterImage` always renders `unoptimized`; the episode page, dashboard
+  curtain, public preview and cast/person artwork carry the attribute too.
+  `design.test.ts` now flags every `<Image src={…}>` without `unoptimized` (keyed on
+  the tag, not a file list), and a negative control (`unoptimized={false}`) turned it
+  red before the fix went back in. Env default changed to `https://images.weserv.nl`.
+- Migration: none.
+- Verified: route `curl` → 200 `image/jpeg` 500×750 in 1.05s with
+  `cache-control: … immutable`; `/api/images/w999/abc.jpg` and a traversal filename →
+  404. Live at :3001 — all six library posters render `/api/images/w500/…` with
+  `naturalWidth=500`; dashboard hero backdrop `/api/images/w1280/…` and trending
+  `/api/images/w185/…` load. `tsc` clean, `eslint src` 0 problems, `vitest` 583 passed,
+  `next build` compiled.
+- Notes: **two independent defects, both measured.** (1) Next's optimizer aborts an
+  upstream fetch at a hardcoded 7000ms (`server/image-optimizer.js`) and the proxy's
+  cold-cache responses exceed it — 4 of 11 w500 posters returned 504 at 7.01s while the
+  same proxy answered curl in 0.4s; the browser shows those as `ERR_FAILED`.
+  `MediaPosterImage` was invisible to the old guardrail because its tag renders a
+  variable, so the rule now keys on `src={…}` instead. (2) A third-party host cannot be
+  trusted from the browser: `wsrv.nl` never fired `load`/`error` for an `<img>` here
+  while `fetch()` resolved the identical URL in 354ms. The route moves the fetch to the
+  server, so the browser only ever sees same-origin paths.

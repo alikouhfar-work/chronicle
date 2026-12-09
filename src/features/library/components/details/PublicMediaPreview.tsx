@@ -35,6 +35,7 @@ export const PublicMediaPreview = async ({ mediaType, id }: PublicMediaPreviewPr
             alt={details.name}
             width={300}
             height={450}
+            unoptimized
             className="rounded-card border border-line"
           />
         )}

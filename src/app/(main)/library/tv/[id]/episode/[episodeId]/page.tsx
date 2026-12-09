@@ -16,6 +16,7 @@ import { DEFAULT_COMMENT_LIMIT } from '@/features/comments';
 import { listNotes } from '@/features/notes';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import { getAppBaseUrl } from '@/shared/lib/appUrl';
+import { toAbsoluteUrl } from '@/shared/lib/absoluteUrl';
 import { PageShell } from '@/shared/ui/PageShell';
 import { formatMinutes } from '@/shared/lib/formatMinutes';
 
@@ -39,7 +40,10 @@ export const generateMetadata = async ({ params }: EpisodePageProps): Promise<Me
       details.episode.overview ||
       `${details.show.name} — episode discussion, reviews and notes on Chronicle.`;
     const posterUrl =
-      getTmdbImageUrl(details.show.posterPath, 'poster', 'w500') ?? `${baseUrl}/icons/logo.png`;
+      toAbsoluteUrl(
+        getTmdbImageUrl(details.show.posterPath, 'poster', 'w500'),
+        baseUrl,
+      ) ?? `${baseUrl}/icons/logo.png`;
     const isPoster = Boolean(details.show.posterPath);
     const url = `${baseUrl}/library/tv/${id}/episode/${episodeId}`;
 
@@ -105,6 +109,7 @@ const EpisodePage = async ({ params }: EpisodePageProps) => {
             alt=""
             fill
             priority
+            unoptimized
             sizes="(max-width: 1280px) 100vw, 1280px"
             className="pointer-events-none object-cover opacity-15"
           />
@@ -118,6 +123,7 @@ const EpisodePage = async ({ params }: EpisodePageProps) => {
               alt={show.name}
               width={120}
               height={180}
+              unoptimized
               className="rounded-card border-line shadow-panel hidden shrink-0 border object-cover sm:block"
             />
           )}

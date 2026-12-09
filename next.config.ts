@@ -9,23 +9,16 @@ const nextConfig: NextConfig = {
     agentUpgrade: 'security',
   },
   images: {
+    // Artwork is rendered with `unoptimized` (see `shared/ui/MediaPosterImage`): the
+    // optimizer's 7s upstream deadline broke posters behind a proxy, and the proxy
+    // route already serves a right-sized file. This allow-list stays for the direct
+    // CDN mode, where a stray optimised image must still resolve rather than throw.
     remotePatterns: [
       {
         protocol: 'https',
         hostname: 'image.tmdb.org',
         pathname: '/t/p/**',
       },
-      // The image proxy, when configured. A blocked CDN (Iran) leaves posters with no
-      // other host to load from; see NEXT_PUBLIC_TMDB_IMAGE_PROXY_URL.
-      ...(process.env.NEXT_PUBLIC_TMDB_IMAGE_PROXY_URL
-        ? [
-            {
-              protocol: 'https' as const,
-              hostname: new URL(process.env.NEXT_PUBLIC_TMDB_IMAGE_PROXY_URL).hostname,
-              pathname: '/**',
-            },
-          ]
-        : []),
     ],
   },
   async headers() {

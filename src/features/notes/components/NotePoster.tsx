@@ -27,7 +27,6 @@ export const NotePoster = ({ title, posterPath, size }: NotePosterProps) => (
       alt={title}
       size="w185"
       sizes="52px"
-      unoptimized
       className="size-full object-cover"
     />
     {!posterPath && (
