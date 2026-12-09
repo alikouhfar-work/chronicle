@@ -13,7 +13,13 @@ import { RewatchHistoryButton } from '@/features/rewatch';
  * only the actions that cannot be reached through the link (watch toggle,
  * rewatch history).
  */
-export const ShowDetailsEpisodeCard = ({ episode, showTmdbId }: ShowDetailsEpisodeCardProps) => {
+export const ShowDetailsEpisodeCard = ({
+  episode,
+  showTmdbId,
+  seasonName,
+  previousUnwatchedCount,
+  previousWatchedCount,
+}: ShowDetailsEpisodeCardProps) => {
   const isWatched = episode.tracking?.watched ?? false;
   const isUpcomingEpisode = !episode.airDate || episode.airDate > new Date();
 
@@ -43,8 +49,11 @@ export const ShowDetailsEpisodeCard = ({ episode, showTmdbId }: ShowDetailsEpiso
             episodeId={episode.id}
             episodeName={episode.name}
             episodeNumber={episode.episodeNumber}
+            seasonName={seasonName}
             isWatched={isWatched}
             rewatchCount={episode.rewatchCount}
+            previousUnwatchedCount={previousUnwatchedCount}
+            previousWatchedCount={previousWatchedCount}
           />
         )}
 

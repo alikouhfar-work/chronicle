@@ -2309,3 +2309,33 @@ while the header's Search button still reports `outline: solid 2px`.
   `next build` compiled. Live — back control and episode card both compute
   `background color(srgb 0.078 0.082 0.122 / 0.65)` and `border rgba(255,255,255,0.1) 1px`;
   disabled segments carry no `hover:bg-surface-soft`, enabled ones do.
+
+## 2026-12-09 — Episode watch scope, no rewatch controls on show/season, matching skeletons
+- Change: removed the show-level and season-level `RewatchButton`s — viewing is tracked
+  per episode, so the "Watch (n)" pills on a title and a season header are gone; the
+  season header keeps a single bulk write (`IconChecks`, "all of them") that becomes a
+  `Watched` label, and the show-wide bulk write stays an actions-menu row.
+- Change: an episode click now asks about its season when the earlier aired episodes are
+  in the opposite state — `EpisodeWatchScopeDialog` ("mark the earlier episodes too?" /
+  "rewatch the earlier episodes too?", plus just-this-episode). Both answers go through
+  one action, `addEpisodeRangeRewatch(episodeId, 'watch' | 'rewatch')` →
+  `recordEpisodeRangeRewatch`, which selects the earlier episodes from the database,
+  writes one rewatch group parented to the clicked episode, increments the per-episode
+  counters, re-derives the season counter and the show status. `Unwatch or open the watch
+  history` hands back to `WatchActionModal`, so unwatch still has one implementation.
+- Change: `loading.tsx` now renders the page's real frame — the live `BackButton`, the
+  mobile menu corner, the header card, the seasons panel (nothing for a movie), the
+  comments skeleton and the cast/similar grid — and the skeletons were rebuilt to the
+  final shapes (title in the card, two-row badges, five-line synopsis, label + 32px bar,
+  season header with one 32px action, episode rows with the 28px toggle and history tile,
+  underline tab stubs). The stale `LibraryDetailsNavigationSkeleton` was deleted.
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 593 passed / 44 skipped.
+  Live at :3001 — no `Watch (n)` on the show or a season; season action renders
+  `IconChecks` ("Mark Season 3 as watched"); clicking S3E2 opened "Mark the earlier
+  episodes too? / Episode 2 · Season 3", choosing "Mark 2 episodes" marked both
+  (0/8 → 2/8, one rewatch group of two rows in `rewatch_logs`) and the episodes were
+  unwatched back to 0/8; clicking S1E5 (all earlier watched) opened "Rewatch the earlier
+  episodes too?" with "4 earlier episodes … were watched too", and its history link
+  opened the Episode Options dialog. Skeleton vs live header at 700px: 883 vs 897px;
+  episode row 104→114 vs 127 (inside the scroll box).

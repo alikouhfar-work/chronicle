@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { IconCircle } from '@tabler/icons-react';
 import type { ShowDetailsEpisodeCardToggleButtonProps } from '@/features/episode-season/types/showDetailsEpisodeCardToggleButtonProps';
-import { addRewatch } from '@/features/rewatch';
+import type { EpisodeWatchScope } from '@/features/episode-season/types/episodeWatchScope';
+import { addEpisodeRangeRewatch, addRewatch } from '@/features/rewatch';
+import type { AddRewatchActionResult } from '@/features/rewatch';
 import { toastError } from '@/shared/lib/toast';
 import { ActionButton } from '@/shared/ui/ActionButton';
 
@@ -13,13 +15,32 @@ const WatchActionModal = dynamic(
   () => import('@/features/rewatch/components/WatchActionModal').then((m) => m.WatchActionModal),
   { ssr: false },
 );
+const EpisodeWatchScopeDialog = dynamic(
+  () =>
+    import('@/features/episode-season/components/EpisodeWatchScopeDialog').then(
+      (m) => m.EpisodeWatchScopeDialog,
+    ),
+  { ssr: false },
+);
 
+/**
+ * One episode's watch control.
+ *
+ * The click logs the episode, but the episode is part of a season: when earlier
+ * episodes are in the opposite state, the control asks first (task of the scope
+ * dialog) instead of quietly writing one row and leaving seven gaps. When there
+ * is nothing to ask about — a premiere, or a season already in step — one click
+ * is still one watch.
+ */
 export const ShowDetailsEpisodeCardToggleButton = ({
   episodeId,
   episodeName,
   episodeNumber,
+  seasonName,
   isWatched,
   rewatchCount,
+  previousUnwatchedCount,
+  previousWatchedCount,
 }: ShowDetailsEpisodeCardToggleButtonProps) => {
   const router = useRouter();
   const [optimistic, setOptimistic] = useState<{
@@ -27,6 +48,7 @@ export const ShowDetailsEpisodeCardToggleButton = ({
     count: number;
   } | null>(null);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
+  const [scope, setScope] = useState<EpisodeWatchScope | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const watched = optimistic?.watched ?? isWatched;
@@ -34,23 +56,11 @@ export const ShowDetailsEpisodeCardToggleButton = ({
   // A watched episode always represents at least one viewing.
   const displayCount = Math.max(count, 1);
 
-  const handleWatch = () => {
-    if (isPending) return;
-
-    // A watched episode already has at least one log: clicking the badge asks
-    // whether this is a rewatch or an unwatch instead of silently adding one.
-    if (watched || count >= 1) {
-      setIsOptionsOpen(true);
-      return;
-    }
-
-    setOptimistic({ watched: true, count: rewatchCount + 1 });
-
+  const log = (action: () => Promise<AddRewatchActionResult>) => {
     startTransition(async () => {
-      const result = await addRewatch('episode', episodeId);
+      const result = await action();
 
       if (!result.success) {
-        setOptimistic(null);
         toastError(result.error);
         return;
       }
@@ -60,8 +70,60 @@ export const ShowDetailsEpisodeCardToggleButton = ({
     });
   };
 
+  const handleWatch = () => {
+    if (isPending) return;
+
+    // A watched episode already has at least one log: the click is a rewatch or
+    // an unwatch, and the earlier episodes may want the same treatment.
+    if (watched || count >= 1) {
+      if (previousWatchedCount > 0) {
+        setScope('rewatch');
+        return;
+      }
+
+      setIsOptionsOpen(true);
+      return;
+    }
+
+    if (previousUnwatchedCount > 0) {
+      setScope('watch');
+      return;
+    }
+
+    log(() => addRewatch('episode', episodeId));
+  };
+
+  const handleScope = (includePrevious: boolean) => {
+    const chosen = scope;
+    setScope(null);
+
+    if (!includePrevious || !chosen) {
+      log(() => addRewatch('episode', episodeId));
+      return;
+    }
+
+    log(() => addEpisodeRangeRewatch(episodeId, chosen));
+  };
+
+  const openOptions = () => {
+    setScope(null);
+    setIsOptionsOpen(true);
+  };
+
   return (
     <>
+      {scope && (
+        <EpisodeWatchScopeDialog
+          scope={scope}
+          episodeNumber={episodeNumber}
+          seasonName={seasonName}
+          previousCount={scope === 'watch' ? previousUnwatchedCount : previousWatchedCount}
+          onChoose={handleScope}
+          onMoreOptions={openOptions}
+          onClose={() => setScope(null)}
+        />
+      )}
+
       {isOptionsOpen && (
         <WatchActionModal
           mediaType="episode"
@@ -78,7 +140,7 @@ export const ShowDetailsEpisodeCardToggleButton = ({
       <ActionButton
         onClick={handleWatch}
         isPending={isPending}
-        aria-haspopup={watched || count >= 1 ? 'dialog' : undefined}
+        aria-haspopup={watched || count >= 1 || previousUnwatchedCount > 0 ? 'dialog' : undefined}
         pendingIcon={
           <span className="block size-4 animate-spin rounded-pill border-2 border-current border-t-transparent" />
         }

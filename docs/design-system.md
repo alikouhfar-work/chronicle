@@ -379,6 +379,7 @@ real markup. The recipes:
 | Status change | `shared/ui/StatusChange` — a hairline frame at `rounded-control` around 32px rectangular segments; the active one takes the selected fill; derived states stay visible, disabled |
 | Tabs | `shared/ui/Tabs` — a label on a hairline, `border-b-2 border-accent-strong` when active, never a pill row; `TabNav` is the same strip for links |
 | Menu | `shared/ui/Dropdown` — a trigger plus a `surface-raised` panel at `rounded-card`, one `rounded-xs` row per action, `shadow-popover`, danger tone for the destructive row |
+| Watch question | an episode's scope dialog — glass panel, two option rows (the accent row is the wider scope), a quiet Cancel; it asks, it does not confirm a destructive act |
 | Back control | `shared/ui/BackButton` — `glass-card` + `border-line` (the episode-card surface) at `rounded-control`, chevron in accent ink, the destination named |
 | Selected control | `bg-selected text-on-selected font-bold shadow-card` |
 | Card | `.glass-card rounded-card border border-line` — no extra `shadow-*` |

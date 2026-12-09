@@ -97,18 +97,31 @@ export const LibraryDetailsSeasons = ({ show }: LibraryDetailsSeasonsProps) => {
             seasonId={activeSeason.id}
             seasonName={activeSeason.name}
             seasonWatched={isSeasonWatched}
-            seasonRewatchCount={activeSeason.rewatchCount}
           />
         </div>
 
         <ul className="max-h-120 space-y-2 overflow-y-auto">
-          {activeSeason.episodes.map((episode) => (
-            <ShowDetailsEpisodeCard
-              episode={episode}
-              showTmdbId={show.tmdbId}
-              key={`${activeSeason.id}-${episode.episodeNumber}`}
-            />
-          ))}
+          {activeSeason.episodes.map((episode) => {
+            // The scope question is about aired episodes only: an unaired one can
+            // never be marked, so including it would promise a write that cannot
+            // happen. Both counts are per row, which is what the dialog asks about.
+            const earlierAired = airedEpisodes.filter(
+              (row) => row.episodeNumber < episode.episodeNumber,
+            );
+
+            return (
+              <ShowDetailsEpisodeCard
+                episode={episode}
+                showTmdbId={show.tmdbId}
+                seasonName={activeSeason.name}
+                previousUnwatchedCount={
+                  earlierAired.filter((row) => !row.tracking?.watched).length
+                }
+                previousWatchedCount={earlierAired.filter((row) => row.tracking?.watched).length}
+                key={`${activeSeason.id}-${episode.episodeNumber}`}
+              />
+            );
+          })}
         </ul>
       </div>
     </div>

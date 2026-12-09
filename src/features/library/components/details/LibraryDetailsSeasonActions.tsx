@@ -1,27 +1,26 @@
 'use client';
 
-import { IconCheck, IconLoader2 } from '@tabler/icons-react';
+import { IconChecks, IconLoader2 } from '@tabler/icons-react';
 import { markSeasonWatched } from '@/features/episode-season';
 import type { LibraryDetailsSeasonActionsProps } from '@/features/library/types/libraryDetailsSeasonActions';
-import { RewatchButton } from '@/features/rewatch';
 import { useServerAction } from '@/shared/hooks/useServerAction';
 import { ActionButton } from '@/shared/ui/ActionButton';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 
 /**
- * The season header's watch group.
+ * The season header's watch action: one bulk write, one icon.
  *
- * Marking a season watched is a secondary bulk write, so it is one 32px check
- * button next to `Watch (n)` rather than a labelled boxed button that outweighed
- * the season title. Once the season is watched the button is replaced by a
- * `Watched` label — rewatch and unwatch are `Watch (n)`, which owns that dialog.
+ * The double tick says "all of them", which is the whole meaning of the button;
+ * a single tick read like the per-episode toggle sitting right below it. Once the
+ * season is watched the button is replaced by a `Watched` label — the season has
+ * no rewatch control of its own any more, that lives per episode (and the show's
+ * actions menu holds the show-wide write).
  */
 export const LibraryDetailsSeasonActions = ({
   showId,
   seasonId,
   seasonName,
   seasonWatched,
-  seasonRewatchCount,
 }: LibraryDetailsSeasonActionsProps) => {
   const { execute, isPending } = useServerAction(() => markSeasonWatched(showId, seasonId), {
     successMessage: `${seasonName} marked as watched.`,
@@ -41,19 +40,10 @@ export const LibraryDetailsSeasonActions = ({
           aria-label={`Mark ${seasonName} as watched`}
           title={`Mark ${seasonName} as watched`}
           pendingIcon={<IconLoader2 size={14} className="animate-spin motion-reduce:animate-none" />}
-          icon={<IconCheck size={15} aria-hidden />}
+          icon={<IconChecks size={16} aria-hidden />}
           className="text-ink-muted hover:text-ink inline-flex size-8 items-center justify-center rounded-control border border-line-control bg-surface-soft transition-colors hover:border-line-strong hover:bg-surface-soft-hover aria-busy:cursor-wait aria-busy:opacity-80"
         />
       )}
-
-      <RewatchButton
-        mediaType="season"
-        mediaId={seasonId}
-        initialCount={seasonRewatchCount}
-        watched={seasonWatched}
-        historyTitle={seasonName}
-        variant="compact"
-      />
     </div>
   );
 };

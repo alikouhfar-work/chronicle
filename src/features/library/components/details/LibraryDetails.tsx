@@ -19,18 +19,6 @@ export const LibraryDetails = ({
   initialNotes,
   initialReviews,
 }: LibraryShowDetailsProps) => {
-  const showWatchGroup =
-    mediaType === 'tv' ? (
-      <RewatchButton
-        mediaType="show"
-        mediaId={media.id}
-        initialCount={media.rewatchCount}
-        watched={media.tracking?.status === 'COMPLETED'}
-        historyTitle={media.name}
-        variant="compact"
-      />
-    ) : undefined;
-
   // The bulk write is a menu row, not a header control: it is used once per show,
   // and in the tracking row it read like a fourth state beside the status set.
   const bulkWatch =
@@ -92,7 +80,6 @@ export const LibraryDetails = ({
         media={media}
         mediaType={mediaType}
         credits={credits}
-        watchAction={showWatchGroup}
         bulkAction={bulkWatch}
         extraActions={menuActions}
       />

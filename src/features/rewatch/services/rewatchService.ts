@@ -519,6 +519,125 @@ const recordEpisodeRewatch = async (
   };
 };
 
+/**
+ * Logs one watch for an episode and, when asked, for the earlier episodes of the
+ * same season. The two scopes are the two questions the UI asks:
+ *   - `watch` fills a gap: only earlier episodes that are not watched yet, so the
+ *     user does not have to tick seven checkboxes to say "I'm on episode eight";
+ *   - `rewatch` repeats the viewing: only earlier episodes that were already
+ *     watched, so a rewatch of the show is not logged against unseen episodes.
+ *
+ * Every row lands in one rewatch group whose parent is the clicked episode, so
+ * removing that log removes the batch as one undoable unit.
+ */
+export const recordEpisodeRangeRewatch = async (input: {
+  userId: string;
+  mediaId: unknown;
+  scope: unknown;
+}): Promise<RecordRewatchResult & { episodeIds: string[] }> => {
+  const mediaId = parseDbId(input.mediaId, 'mediaId');
+
+  if (input.scope !== 'watch' && input.scope !== 'rewatch') {
+    throw new ValidationError('scope must be "watch" or "rewatch"');
+  }
+  const scope = input.scope;
+
+  try {
+    return await prisma.$transaction(
+      async (tx) => {
+        const episode = await tx.episode.findUnique({
+          where: { id: mediaId },
+          select: {
+            id: true,
+            episodeNumber: true,
+            rewatchCount: true,
+            season: {
+              select: {
+                id: true,
+                showId: true,
+                show: { select: { userId: true, tmdbId: true } },
+              },
+            },
+          },
+        });
+
+        if (!episode || episode.season.show.userId !== input.userId) {
+          throw new NotFoundError(`Episode not found: ${mediaId}`);
+        }
+
+        const now = new Date();
+        const earlier = await tx.episode.findMany({
+          where: {
+            seasonId: episode.season.id,
+            episodeNumber: { lt: episode.episodeNumber },
+            airDate: { not: null, lte: now },
+          },
+          select: { id: true, tracking: { select: { watched: true } } },
+          orderBy: { episodeNumber: 'asc' },
+        });
+
+        const earlierIds = earlier
+          .filter((row) =>
+            scope === 'watch' ? !row.tracking?.watched : row.tracking?.watched === true,
+          )
+          .map((row) => row.id);
+
+        const groupId = randomUUID();
+        await tx.rewatchLog.create({
+          data: {
+            id: groupId,
+            groupId,
+            userId: input.userId,
+            mediaType: DbRewatchMediaType.EPISODE,
+            mediaId: episode.id,
+            rewatchedAt: now,
+            showId: episode.season.showId,
+            seasonId: episode.season.id,
+            episodeId: episode.id,
+          },
+        });
+
+        await createRewatchLogs(
+          tx,
+          earlierIds.map((episodeId) => ({
+            userId: input.userId,
+            mediaType: DbRewatchMediaType.EPISODE,
+            mediaId: episodeId,
+            rewatchedAt: now,
+            groupId,
+            showId: episode.season.showId,
+            seasonId: episode.season.id,
+            episodeId,
+          })),
+        );
+
+        const targetIds = [episode.id, ...earlierIds];
+        await tx.episode.updateMany({
+          where: { id: { in: targetIds } },
+          data: { rewatchCount: { increment: 1 } },
+        });
+        await markEpisodesWatched(tx, targetIds, now);
+        await syncSeasonRewatchCount(tx, episode.season.id);
+        await refreshShowTracking(tx, episode.season.showId, input.userId, now);
+
+        return {
+          mediaType: 'episode' as const,
+          mediaId: episode.id,
+          tmdbId: episode.season.show.tmdbId,
+          rewatchCount: episode.rewatchCount + 1,
+          logId: groupId,
+          rewatchedAt: now,
+          episodeIds: targetIds,
+        };
+      },
+      { timeout: 30_000, maxWait: 10_000 },
+    );
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new DatabaseError(`Failed to record the watch range for "${mediaId}"`, { cause: error });
+  }
+};
+
 const recordSeasonRewatch = async (
   tx: Prisma.TransactionClient,
   userId: string,

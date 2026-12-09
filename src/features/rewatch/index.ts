@@ -21,6 +21,7 @@ export type {
  * re-export here only when a genuine external consumer needs it.
  */
 export { addRewatch } from './actions/addRewatch';
+export { addEpisodeRangeRewatch } from './actions/addEpisodeRangeRewatch';
 export { REWATCH_UNDO_WINDOW_MS } from './lib/removalPayload';
 export { SEASON_REWATCH_THRESHOLDS, describeSeasonRewatch } from './lib/seasonRewatch';
 export { parseRewatchLogId, parseRewatchWriteCommand, readRewatchWriteFields, toRewatchFailure, toRewatchRemoveFailure } from './lib/writeContract';

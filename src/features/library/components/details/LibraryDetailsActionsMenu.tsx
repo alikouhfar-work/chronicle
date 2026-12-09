@@ -21,7 +21,7 @@ export const LibraryDetailsActionsMenu = ({
     label="Title actions"
     triggerLabel="More actions"
     trigger={<IconDotsVertical size={15} className="text-accent-ink" aria-hidden />}
-    triggerClassName="size-9 px-0"
+    triggerClassName="size-8 px-0"
   >
     {bulkAction}
     {extraActions}

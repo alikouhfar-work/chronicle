@@ -3,5 +3,4 @@ export type LibraryDetailsSeasonActionsProps = {
   seasonId: string;
   seasonName: string;
   seasonWatched: boolean;
-  seasonRewatchCount: number;
 };
