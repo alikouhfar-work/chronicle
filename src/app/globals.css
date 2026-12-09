@@ -522,6 +522,24 @@
   animation: fadeOut 0.15s ease-out forwards;
 }
 
+/* A dialog does not slide in like a page section: it arrives in place, from just
+   under full size, so the panel reads as the thing that appeared rather than as
+   part of the page still settling. */
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-dialog-in {
+  animation: dialogIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /*
  * Deep-link pulse for `#comment-<id>` targets. The reviews feed already
  * carries a persistent `target:` ring; this adds a two-beat glow that draws

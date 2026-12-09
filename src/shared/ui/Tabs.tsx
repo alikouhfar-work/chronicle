@@ -2,10 +2,54 @@
 
 import { useRef } from 'react';
 import type { KeyboardEvent } from 'react';
+import Link from 'next/link';
 import { clsx } from 'clsx';
-import type { TabsProps } from '@/shared/types/tabs';
+import type { TabItem, TabNavProps, TabsProps } from '@/shared/types/tabs';
 
 const NAV_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+
+/**
+ * The one tab label, shared by the stateful strip and the link strip, so the two
+ * cannot drift: a 2px rule under the active word, a 14px icon, a rectangular
+ * counter at `rounded-xs`.
+ */
+const tabClass = (isActive: boolean): string =>
+  clsx(
+    '-mb-px inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-b-2 px-0.5 text-xs transition-colors motion-reduce:transition-none',
+    isActive
+      ? 'border-accent-strong font-bold text-ink'
+      : 'border-transparent font-semibold text-ink-muted hover:border-line-strong hover:text-ink-secondary',
+  );
+
+const TabDecoration = <T extends string>({
+  item,
+  isActive,
+}: {
+  item: TabItem<T>;
+  isActive: boolean;
+}) => {
+  const Icon = item.icon;
+
+  return (
+    <>
+      {item.dotClassName ? (
+        <span aria-hidden className={clsx('size-1.5 shrink-0 rounded-pill', item.dotClassName)} />
+      ) : null}
+      {Icon ? <Icon size={14} className={isActive ? 'text-accent-ink' : 'text-ink-subtle'} /> : null}
+      {item.label}
+      {typeof item.count === 'number' ? (
+        <span
+          className={clsx(
+            'rounded-xs px-1.5 py-0.5 text-micro font-bold tabular-nums',
+            isActive ? 'bg-accent-soft text-accent-ink' : 'bg-surface-soft text-ink-muted',
+          )}
+        >
+          {item.count}
+        </span>
+      ) : null}
+    </>
+  );
+};
 
 /**
  * The shared tab strip: an underline on a hairline, never a row of pills.
@@ -24,6 +68,7 @@ export const Tabs = <T extends string>({
   value,
   onChange,
   ariaLabel,
+  bordered = true,
   className,
 }: TabsProps<T>) => {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -56,11 +101,14 @@ export const Tabs = <T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
-      className={clsx('flex flex-wrap items-center gap-x-5 border-b border-line', className)}
+      className={clsx(
+        'flex flex-wrap items-center gap-x-5',
+        bordered && 'border-b border-line',
+        className,
+      )}
     >
       {items.map((item) => {
         const isActive = item.id === value;
-        const Icon = item.icon;
 
         return (
           <button
@@ -75,30 +123,52 @@ export const Tabs = <T extends string>({
             aria-controls={item.controls}
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(item.id)}
-            className={clsx(
-              '-mb-px inline-flex min-h-11 cursor-pointer items-center gap-1.5 border-b-2 px-0.5 text-xs transition-colors motion-reduce:transition-none',
-              isActive
-                ? 'border-accent-strong font-bold text-ink'
-                : 'border-transparent font-semibold text-ink-muted hover:border-line-strong hover:text-ink-secondary',
-            )}
+            className={tabClass(isActive)}
           >
-            {Icon ? (
-              <Icon size={14} className={isActive ? 'text-accent-ink' : 'text-ink-subtle'} />
-            ) : null}
-            {item.label}
-            {typeof item.count === 'number' ? (
-              <span
-                className={clsx(
-                  'rounded-xs px-1.5 py-0.5 text-micro font-bold tabular-nums',
-                  isActive ? 'bg-accent-soft text-accent-ink' : 'bg-surface-soft text-ink-muted',
-                )}
-              >
-                {item.count}
-              </span>
-            ) : null}
+            <TabDecoration item={item} isActive={isActive} />
           </button>
         );
       })}
     </div>
   );
 };
+
+/**
+ * The same strip for tabs that are addresses, not state.
+ *
+ * The graph and the library's media switch are two URLs, so the strip is a `<nav>`
+ * of links with `aria-current="page"` — the tab ARIA pattern would promise an
+ * in-page panel that does not exist. Nothing else about the look changes, because
+ * both consumers read `tabClass`.
+ */
+export const TabNav = <T extends string>({
+  items,
+  activeId,
+  ariaLabel,
+  bordered = true,
+  className,
+}: TabNavProps<T>) => (
+  <nav
+    aria-label={ariaLabel}
+    className={clsx(
+      'flex flex-wrap items-center gap-x-5',
+      bordered && 'border-b border-line',
+      className,
+    )}
+  >
+    {items.map((item) => {
+      const isActive = item.id === activeId;
+
+      return (
+        <Link
+          key={item.id}
+          href={item.href}
+          aria-current={isActive ? 'page' : undefined}
+          className={tabClass(isActive)}
+        >
+          <TabDecoration item={item} isActive={isActive} />
+        </Link>
+      );
+    })}
+  </nav>
+);

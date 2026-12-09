@@ -47,13 +47,27 @@ export type ProfileSettingsMastheadProps = {
   visibility: ProfileLibraryVisibility;
   createdAt: Date;
   figures: ProfileSettingsFigure[];
-  /** The portrait control, composed by the page so the masthead stays server-only. */
-  avatarAction?: ReactNode;
+  /**
+   * The portrait, composed by the page so the masthead stays server-only. The
+   * form owns the image itself (it is the control), so when this is passed the
+   * masthead does not draw an `Avatar` of its own.
+   */
+  portrait?: ReactNode;
 };
 
-/** The portrait form: upload, replace or clear, without leaving the settings page. */
+/** The portrait form: the avatar itself is the control that opens it. */
 export type ProfileSettingsAvatarFormProps = {
-  hasImage: boolean;
+  name: string;
+  image: string | null;
+};
+
+/** The 1:1 crop step, before the blob is uploaded. */
+export type ProfileSettingsAvatarCropProps = {
+  file: File;
+  /** True while the cropped blob is uploading: both buttons lock. */
+  pending?: boolean;
+  onCancel: () => void;
+  onConfirm: (blob: Blob) => void;
 };
 
 /** One OAuth provider row the session card renders. */

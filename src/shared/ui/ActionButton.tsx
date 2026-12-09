@@ -14,7 +14,12 @@ export const ActionButton = ({
   <button
     aria-busy={isPending}
     disabled={disabled || isPending}
-    className={clsx(className, isPending && 'cursor-wait opacity-80')}
+    className={clsx(
+      className,
+      isPending && 'cursor-wait opacity-80',
+      !isPending && disabled && 'cursor-not-allowed',
+      !isPending && !disabled && 'cursor-pointer',
+    )}
     {...rest}
   >
     {isPending ? (pendingIcon ?? <IconLoader2 size={14} className="animate-spin" />) : icon}

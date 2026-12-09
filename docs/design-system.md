@@ -376,7 +376,9 @@ real markup. The recipes:
 | Text field | `shared/ui/Input` — `radius-control`, `line-control` boundary, `variant` / `size` / `prefix` / `suffix` / `invalid` |
 | Multi-line field | `shared/ui/Textarea` — the same `.input-box` family; height follows `rows`, only padding comes from `size` |
 | Status label | `shared/ui/StatusBadge` — `rounded-xs border px-2 py-0.5 text-micro` + soft fill + dot + a word |
-| Tabs | `shared/ui/Tabs` — a label on a hairline, `border-b-2 border-accent-strong` when active, never a pill row |
+| Status change | `shared/ui/StatusChange` — a hairline frame at `rounded-control` around rectangular segments; the active one takes the selected fill; derived states stay visible, disabled |
+| Tabs | `shared/ui/Tabs` — a label on a hairline, `border-b-2 border-accent-strong` when active, never a pill row; `TabNav` is the same strip for links |
+| Back control | `shared/ui/BackButton` — `h-control rounded-control border-line-control`, chevron in accent ink, the destination named |
 | Selected control | `bg-selected text-on-selected font-bold shadow-card` |
 | Card | `.glass-card rounded-card border border-line` — no extra `shadow-*` |
 | Poster tile | `aspect-2/3 rounded-card border border-line`, caption **below** the art, badges on `scrim` |
@@ -394,6 +396,13 @@ panel, not a pill.**
 - `Tabs` owns the WAI-ARIA tabs behaviour as well as the look: roving tabindex,
   arrows wrap, Home/End jump, selection follows focus. A caller passes items and
   an `onChange`; it cannot accidentally ship a keyboard-inert tab strip.
+- `StatusChange` is the set of states *one item* can be in (Watching, Plan to
+  Watch, Completed, Dropped): one hairline frame, rectangular segments, the
+  current state on the selected fill. States derived from watching stay in the set
+  but are disabled, because the set is the truth even where it is not editable. It
+  measures its own width with a container query — four segments sit on one row
+  when the panel can hold them and fold into a 2×2 pad when it cannot, instead of
+  wrapping raggedly.
 
 
 ### `Input`: the field, and why its defaults are not utilities

@@ -2231,3 +2231,37 @@ while the header's Search button still reports `outline: solid 2px`.
   are single implementations now and the gallery renders them. The settings skeleton's
   masthead heights were re-measured with the portrait action mounted (181 at 390, 123
   at 756; the 420–639 step interpolates to 159).
+
+## 2026-12-09 — Portrait as the control, 1:1 crop, shared status switcher, tabs everywhere
+- Change: **portrait** (`ProfileSettingsAvatarForm`, new `ProfileSettingsAvatarCrop`):
+  the image is the trigger — hover/focus dims it with a camera glyph, a corner badge
+  keeps the affordance on touch, and a two-item menu posts replace/remove. A chosen
+  file opens a 1:1 crop (drag, arrow keys, zoom slider 1–3×) that renders a 512px
+  JPEG from the square under the frame; only that blob is uploaded. Removal goes
+  through `ConfirmDialog` and the previous object is deleted. The masthead now takes
+  a `portrait` node instead of an action row, so the skeleton masthead is back to its
+  measured 134/112/76px. **Status change** (`shared/ui/StatusChange`): its own set of
+  states, not four buttons side by side — hairline frame at `rounded-control`,
+  rectangular segments, selected fill on the current state, derived states visible
+  but disabled and dimmed, and a container query that folds four segments into 2×2
+  below 24rem instead of wrapping raggedly. `TrackingStatusSwitch` takes an `action`
+  slot so the watch group rides the label row while the set gets the panel width.
+  **ConfirmDialog** rebuilt (icon tile, question, one consequence, ruled footer, one
+  filled-danger confirm, focus trap, `animate-dialog-in`); the library delete button
+  now uses it instead of its own portal. **BackButton** is a 40px hairline control
+  with the chevron in accent ink, no pill and no hover scale. **Tabs** grew `TabNav`
+  (same strip, links, `aria-current`) and both the library page (media type + the
+  five status filters) and the followers/following page now use it. **ActionButton**
+  sets `cursor-pointer` when enabled, `cursor-not-allowed` when disabled.
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 593 passed / 44 skipped,
+  `next build` compiled. Live at :3001 — portrait menu (208px, 12px radius) →
+  crop (256px frame, image 331px at cover, zoom 2 → transform +36/+16) → stored
+  `512×512` JPEG (8.9KB) and the avatar rendered it; remove → confirm (416px, 16px
+  radius, focus on Keep photo, filled danger at 40px) → monogram, object deleted.
+  Library: 5 status tabs at 44px/2px underline and a 2-link media `TabNav`; status
+  tab click wrote `?status=completed` and kept `type=movie`; zero `.apple-pill-btn`
+  in the filter card. Graph strip shows counts, `aria-current` on the active side,
+  40px back control on `line-control`. Details: four segments on one row at 600px
+  (144px each), 2×2 at 308px; gallery renders StatusChange live and a working
+  ConfirmDialog specimen (focus on Keep it).

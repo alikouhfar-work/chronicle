@@ -26,3 +26,16 @@ export const STATUS_TONE_STYLES: Record<StatusTone, { frame: string; dot: string
   danger: { frame: 'border-danger/30 bg-danger-soft text-danger', dot: 'bg-danger' },
   info: { frame: 'border-info/30 bg-info-soft text-info', dot: 'bg-info' },
 };
+
+/**
+ * The dot alone, for a control that marks the same states without a chip: the
+ * status switcher, the library filter tabs. One tone, one dot, everywhere.
+ */
+export const STATUS_TONE_DOTS: Record<StatusTone, string> = {
+  neutral: 'bg-ink-subtle',
+  accent: 'bg-accent-strong',
+  success: 'bg-success',
+  warning: 'bg-warning',
+  danger: 'bg-danger',
+  info: 'bg-info',
+};

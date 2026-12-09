@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 /**
  * A destructive confirmation, portalled to `document.body`.
@@ -32,6 +32,8 @@ export type ConfirmDialogProps = {
   leaving: boolean;
   onCancel: () => void;
   onConfirm: () => void;
+  /** The subject of the confirmation, drawn in the icon tile (alert by default). */
+  icon?: ComponentType<{ size?: number | string; className?: string }>;
   /** Optional extra content between the copy and the buttons. */
   children?: ReactNode;
 };

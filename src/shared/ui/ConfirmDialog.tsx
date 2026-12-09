@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { IconAlertTriangle, IconLoader2 } from '@tabler/icons-react';
 import type { ConfirmDialogProps } from '@/shared/types/confirmDialog';
@@ -12,14 +12,18 @@ import type { ConfirmDialogProps } from '@/shared/types/confirmDialog';
  */
 export const CONFIRM_CLOSE_ANIMATION_MS = 150;
 
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 /**
  * A destructive confirmation. See `confirmDialog.ts` for why it portals, why it
  * stops propagation, and why Cancel holds focus.
  *
- * The shape is the design system's dialog: a `surface-raised` panel with a hairline,
- * an icon tile at the `rounded-xs` step, a real title rank, and a footer ruled off
- * from the copy. The confirm control is the only filled-danger button in the app,
- * which is what makes it read as destructive rather than as one more soft chip.
+ * The panel is a decision, not a form: one icon tile naming the subject, the
+ * question at the 16px title rank, one sentence of consequence, then a footer ruled
+ * off from the copy with two equal halves. Cancel is the quiet control on a
+ * hairline; the confirm is the only filled-danger fill in the product, so the
+ * destructive choice is the one that looks different.
  */
 export const ConfirmDialog = ({
   open,
@@ -31,13 +35,37 @@ export const ConfirmDialog = ({
   leaving,
   onCancel,
   onConfirm,
+  icon: Icon = IconAlertTriangle,
   children,
 }: ConfirmDialogProps) => {
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const descriptionId = useId();
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !pending) onCancel();
+      if (event.key === 'Escape' && !pending) {
+        onCancel();
+        return;
+      }
+
+      // Focus stays inside the panel: it is modal, so Tab must not walk into the
+      // page behind it. Two controls make this cheap, but the loop is written for
+      // whatever a caller puts in `children`.
+      if (event.key !== 'Tab' || !panelRef.current) return;
+      const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!first || !last) return;
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     },
     [onCancel, pending],
   );
@@ -64,6 +92,7 @@ export const ConfirmDialog = ({
       role="alertdialog"
       aria-modal="true"
       aria-label={title}
+      aria-describedby={descriptionId}
       className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${
         leaving ? 'animate-fade-out' : 'animate-fade-in'
       }`}
@@ -77,29 +106,33 @@ export const ConfirmDialog = ({
       <div className="absolute inset-0 bg-scrim-strong backdrop-blur-sm" />
 
       <div
-        className="relative w-full max-w-md overflow-hidden rounded-card border border-line bg-surface-raised shadow-popover"
+        ref={panelRef}
+        className={`relative w-full max-w-[26rem] overflow-hidden rounded-card border border-line bg-surface-raised shadow-popover ${
+          leaving ? '' : 'animate-dialog-in'
+        }`}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="space-y-4 p-5 sm:p-6">
-          <div className="flex items-start gap-3">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xs border border-danger/30 bg-danger-soft text-danger">
-              <IconAlertTriangle size={17} aria-hidden />
-            </span>
-            <div className="min-w-0 space-y-1.5">
-              <h2 className="text-base font-bold tracking-tight text-ink">{title}</h2>
-              <p className="text-sm leading-relaxed text-ink-secondary">{description}</p>
-            </div>
+        <div className="flex items-start gap-3 p-5 sm:p-6">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xs border border-danger/30 bg-danger-soft text-danger">
+            <Icon size={18} aria-hidden />
+          </span>
+          <div className="min-w-0 pt-0.5">
+            <h2 className="text-base font-bold tracking-compact text-ink">{title}</h2>
+            <p id={descriptionId} className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+              {description}
+            </p>
           </div>
-          {children}
         </div>
 
-        <div className="flex flex-col-reverse gap-2 border-t border-line px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+        {children ? <div className="px-5 pb-5 sm:px-6">{children}</div> : null}
+
+        <div className="grid grid-cols-2 gap-2 border-t border-line bg-surface-sunken/60 px-5 py-4 sm:px-6">
           <button
             ref={cancelRef}
             type="button"
             onClick={onCancel}
             disabled={pending}
-            className="h-control-sm cursor-pointer rounded-control border border-line-control bg-surface-soft px-4 text-xs font-semibold text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface-soft-hover hover:text-ink disabled:cursor-wait disabled:opacity-60"
+            className="h-control cursor-pointer rounded-control border border-line-control bg-transparent px-4 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink disabled:cursor-wait disabled:opacity-60"
           >
             {cancelLabel}
           </button>
@@ -108,10 +141,10 @@ export const ConfirmDialog = ({
             onClick={onConfirm}
             disabled={pending}
             aria-busy={pending}
-            className="h-control-sm inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-control border border-danger/40 bg-danger px-4 text-xs font-bold text-canvas transition-colors hover:bg-danger/90 disabled:cursor-wait disabled:opacity-60"
+            className="h-control inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-control bg-danger px-4 text-xs font-bold text-canvas transition-colors hover:bg-danger/90 disabled:cursor-wait disabled:opacity-60"
           >
             {pending && (
-              <IconLoader2 size={13} className="animate-spin motion-reduce:animate-none" />
+              <IconLoader2 size={13} className="animate-spin motion-reduce:animate-none" aria-hidden />
             )}
             {confirmLabel}
           </button>

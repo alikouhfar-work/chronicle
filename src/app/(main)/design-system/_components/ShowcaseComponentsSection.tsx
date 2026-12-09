@@ -16,6 +16,8 @@ import { ShowcaseSection } from '@/app/(main)/design-system/_components/Showcase
 import { ShowcaseSpecimen } from '@/app/(main)/design-system/_components/ShowcaseSpecimen';
 import { ShowcaseTabsSpecimen } from '@/app/(main)/design-system/_components/ShowcaseTabs';
 import { ShowcaseToastSpecimen } from '@/app/(main)/design-system/_components/ShowcaseToast';
+import { ShowcaseStatusChangeSpecimen } from '@/app/(main)/design-system/_components/ShowcaseStatusChange';
+import { ShowcaseConfirmDialogSpecimen } from '@/app/(main)/design-system/_components/ShowcaseConfirmDialog';
 
 /**
  * Every specimen below is the real shared primitive — a gallery that re-implements
@@ -107,6 +109,20 @@ export const ShowcaseComponentsSection = () => (
         <ShowcaseTabsSpecimen />
       </ShowcaseSpecimen>
 
+      <ShowcaseSpecimen
+        label="StatusChange · tracking states"
+        note="the segmented bar at rounded-control, segments at rounded-xs; derived states stay visible but disabled"
+      >
+        <ShowcaseStatusChangeSpecimen />
+      </ShowcaseSpecimen>
+
+      <ShowcaseSpecimen
+        label="ConfirmDialog · destructive"
+        note="a decision: icon tile, question, one consequence, a ruled footer with one filled-danger confirm"
+      >
+        <ShowcaseConfirmDialogSpecimen />
+      </ShowcaseSpecimen>
+
       <ShowcaseSpecimen label="Skeleton" note="an exact box, comparable to the real row">
         <div className="space-y-2">
           <Skeleton className="w-2/3" height={14} />
@@ -127,7 +143,7 @@ export const ShowcaseComponentsSection = () => (
         <EmptyState icon={IconSearch} title="No matches" description="Try a shorter query." compact />
       </ShowcaseSpecimen>
 
-      <ShowcaseSpecimen label="BackButton" note="names its real destination">
+      <ShowcaseSpecimen label="BackButton" note="a control on a hairline, naming its real destination">
         <BackButton href="/library" label="Back to library" />
       </ShowcaseSpecimen>
 

@@ -4,6 +4,7 @@ import { IconArrowsUpDown, IconSearch, IconX } from '@tabler/icons-react';
 import { useOptimistic, useEffect, useState, useTransition } from 'react';
 import { statusFilters } from '@/features/library/lib/statusFilters';
 import { Input } from '@/shared/ui/Input';
+import { Tabs } from '@/shared/ui/Tabs';
 import { useQueryString } from '@/shared/hooks/useQueryString';
 
 export const LibraryFilters = () => {
@@ -121,12 +122,14 @@ export const LibraryFilters = () => {
         </div>
       </div>
 
-      {/* Status Filters */}
-      <div className="flex flex-col justify-between gap-3 border-t border-line pt-3 sm:flex-row sm:items-center">
+      {/* Status Filters: the shared tab strip, not a pill row. The statuses are
+          one set of choices over one list, which is exactly what a tab is; the
+          counts are not known until the read, so the tabs carry none. */}
+      <div className="flex flex-col-reverse justify-between gap-3 border-t border-line pt-1 sm:flex-row sm:items-end">
         {searchQuery || statusFilter !== 'all' ? (
           <button
             onClick={clearFilters}
-            className="flex cursor-pointer items-center gap-1.5 self-start text-xs font-medium text-accent-ink hover:text-accent-ink hover:underline sm:self-auto"
+            className="text-accent-ink hover:text-accent-ink mb-1 flex cursor-pointer items-center gap-1.5 self-start text-xs font-medium hover:underline sm:self-auto"
           >
             <IconX size={13} />
             <span>Reset Filters</span>
@@ -135,30 +138,18 @@ export const LibraryFilters = () => {
           <div />
         )}
 
-        <div className="flex flex-wrap items-center gap-1.5 self-start sm:self-auto">
-          <span className="mr-1 text-xs font-medium text-ink-muted">Status:</span>
-          <div className="flex flex-wrap gap-1 rounded-control border border-line bg-surface-raised/90 p-1 sm:rounded-pill">
-            {statusFilters.map((status) => {
-              const isSelected = optimisticStatus === status.id;
-
-              return (
-                <button
-                  key={status.id}
-                  onClick={() => selectStatus(status.id)}
-                  aria-pressed={isSelected}
-                  className={`apple-pill-btn flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-xs transition-all duration-150 ${
-                    isSelected
-                      ? 'bg-selected font-bold text-on-selected shadow-card'
-                      : 'text-ink-muted hover:bg-surface-soft hover:text-ink'
-                  }`}
-                >
-                  <span className={`h-1.5 w-1.5 rounded-pill ${status.indicatorColor}`} />
-                  <span>{status.title}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <Tabs
+          ariaLabel="Filter by status"
+          bordered={false}
+          value={optimisticStatus}
+          onChange={selectStatus}
+          items={statusFilters.map((status) => ({
+            id: status.id,
+            label: status.title,
+            dotClassName: status.indicatorColor,
+          }))}
+          className="gap-x-4"
+        />
       </div>
     </div>
   );

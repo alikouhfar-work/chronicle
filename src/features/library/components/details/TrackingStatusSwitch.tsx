@@ -1,35 +1,26 @@
-import { showStatusFilters } from '@/features/show';
-import { movieStatusFilters } from '@/features/movie';
 import { LibraryShowStatusChangeButton } from '@/features/library/components/shows/LibraryShowStatusChangeButton';
 import { LibraryMovieStatusChangeButton } from '@/features/library/components/movies/LibraryMovieStatusChangeButton';
 import type { TrackingStatusSwitchProps } from '@/features/library/types/trackingStatusSwitch';
 import { isShow } from '@/features/library/lib/isShow';
 
-export const TrackingStatusSwitch = ({ media }: TrackingStatusSwitchProps) => (
-  <div className="w-full min-w-0 space-y-2 sm:w-auto">
-    <p className="text-xs font-semibold text-ink-muted">Tracking Status</p>
+/**
+ * The label row, the watch group, and the state set.
+ *
+ * The states live on their own line and take the panel's full width: four
+ * segments do not fit beside a poster and two watch buttons, and a control that
+ * wrapped in half the row read as a 2×2 form. The watch group shares the label
+ * row above it, which is also where the two derived states come from.
+ */
+export const TrackingStatusSwitch = ({ media, action }: TrackingStatusSwitchProps) => (
+  <div className="w-full min-w-0 space-y-2">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+      <p className="text-xs font-semibold text-ink-muted">Tracking Status</p>
+      {action ? <div className="flex flex-wrap items-center gap-2">{action}</div> : null}
+    </div>
     {isShow(media) ? (
-      <div className="flex max-w-full min-w-0 flex-wrap gap-1 rounded-control border border-line bg-surface-raised/90 p-1 sm:rounded-pill">
-        {showStatusFilters.map((statusFilter) => (
-          <LibraryShowStatusChangeButton
-            showId={media.id}
-            key={statusFilter.key}
-            statusFilter={statusFilter}
-            showStatus={media.tracking?.status}
-          />
-        ))}
-      </div>
+      <LibraryShowStatusChangeButton showId={media.id} showStatus={media.tracking?.status} />
     ) : (
-      <div className="flex max-w-full min-w-0 flex-wrap gap-1 rounded-control border border-line bg-surface-raised/90 p-1 sm:rounded-pill">
-        {movieStatusFilters.map((statusFilter) => (
-          <LibraryMovieStatusChangeButton
-            movieId={media.id}
-            key={statusFilter.key}
-            statusFilter={statusFilter}
-            movieStatus={media.tracking?.status}
-          />
-        ))}
-      </div>
+      <LibraryMovieStatusChangeButton movieId={media.id} movieStatus={media.tracking?.status} />
     )}
   </div>
 );

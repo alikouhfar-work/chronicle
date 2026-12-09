@@ -1,45 +1,52 @@
 'use client';
 
-import { clsx } from 'clsx';
-import { ActionButton } from '@/shared/ui/ActionButton';
+import { useState } from 'react';
 import { useServerAction } from '@/shared/hooks/useServerAction';
+import { StatusChange } from '@/shared/ui/StatusChange';
+import { TRACKING_STATUS_DOT } from '@/features/library/constants';
 import type { LibraryStatusChangeButtonProps } from '@/features/library/types/libraryStatusChangeButton';
 
+/**
+ * The tracking state, as the shared segmented control.
+ *
+ * One button per state became one control over the set: the states are exclusive,
+ * so drawing them as four independent buttons made a single decision look like
+ * four. The wrapper keeps the entity-specific parts — which server action runs and
+ * which states are derived (a show is Watching because episodes were watched) — and
+ * `StatusChange` owns the shape.
+ */
 export const LibraryStatusChangeButton = ({
   entityId,
   entityLabel,
   currentStatus,
-  statusFilter,
-  disabled = false,
+  statusFilters,
+  disabledKeys = [],
   updateStatus,
 }: LibraryStatusChangeButtonProps) => {
+  const [pendingKey, setPendingKey] = useState<string | null>(null);
   const { execute: changeStatus, isPending } = useServerAction(
-    () => updateStatus(entityId, statusFilter.key),
+    (key: string) => updateStatus(entityId, key),
     {
-      successMessage: `${entityLabel} marked as ${statusFilter.title.toLowerCase()}.`,
+      successMessage: 'Tracking status updated.',
       errorMessage: `Couldn’t update the ${entityLabel.toLowerCase()} status. Please try again.`,
     },
   );
 
-  const isActive = currentStatus === statusFilter.key;
-
   return (
-    <ActionButton
-      disabled={disabled}
-      isPending={isPending}
-      onClick={changeStatus}
-      aria-label={`Mark ${entityLabel.toLowerCase()} as ${statusFilter.title}`}
-      className={clsx(
-        disabled && 'cursor-not-allowed',
-        'aria-busy:cursor-wait aria-busy:opacity-80',
-        'apple-pill-btn px-3.5 py-1.5 text-xs transition-all duration-150',
-        !disabled && !isActive && 'cursor-pointer hover:text-ink-secondary',
-        isActive
-          ? 'bg-selected font-bold text-on-selected shadow-card'
-          : 'text-ink-muted hover:bg-surface-soft hover:text-ink',
-      )}
-    >
-      {statusFilter.title}
-    </ActionButton>
+    <StatusChange
+      ariaLabel={`Change ${entityLabel.toLowerCase()} status`}
+      value={currentStatus}
+      disabledIds={disabledKeys}
+      pendingId={isPending ? pendingKey : null}
+      options={statusFilters.map((filter) => ({
+        id: filter.key,
+        label: filter.title,
+        dotClassName: TRACKING_STATUS_DOT[filter.key],
+      }))}
+      onChange={(key) => {
+        setPendingKey(key);
+        changeStatus(key);
+      }}
+    />
   );
 };

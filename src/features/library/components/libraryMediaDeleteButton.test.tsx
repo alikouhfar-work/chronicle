@@ -69,20 +69,20 @@ describe('LibraryMediaDeleteButton', () => {
     expect(dialog.parentElement).toBe(document.body);
     expect(container.contains(dialog)).toBe(false);
     expect(dialog).toHaveClass('fixed', 'inset-0', 'z-[100]');
-    expect(screen.getByText('Remove from library?')).toBeInTheDocument();
+    expect(screen.getByText('Remove this series?')).toBeInTheDocument();
   });
 
   it('focuses cancel on open and locks background scroll', () => {
     openDialog();
 
-    expect(document.activeElement?.textContent).toBe('Cancel');
+    expect(document.activeElement?.textContent).toBe('Keep it');
     expect(document.body.style.overflow).toBe('hidden');
   });
 
   it('closes on cancel with a fade-out, restoring scroll', () => {
     openDialog();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
     expect(screen.getByRole('alertdialog')).toHaveClass('animate-fade-out');
 
     act(() => {
@@ -145,7 +145,7 @@ describe('LibraryMediaDeleteButton', () => {
     expect(linkNavigate).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove from library' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
     act(() => {
       vi.advanceTimersByTime(200);
     });

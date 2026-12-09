@@ -183,14 +183,22 @@ export const PROFILE_SETTINGS_COPY = {
     'Your email never appears on reviews, mentions or notifications — only your name, handle and avatar.',
   /** The document's closing note, shorter than the session card's. */
   footnote: 'Your email is never shown on reviews, mentions or notifications.',
-  /** Portrait controls, mounted in the masthead rather than in a numbered row. */
+  /** Portrait controls, on the portrait itself rather than in a row below it. */
   avatar: {
+    add: 'Add photo',
     change: 'Change photo',
-    remove: 'Remove',
-    hint: 'JPEG, PNG or WebP · up to 4MB',
+    replace: 'Upload a new photo',
+    remove: 'Remove photo',
+    menuLabel: 'Profile photo options',
+    hint: 'Drag to move · slide to zoom',
+    cropTitle: 'Position your photo',
+    cropBody: 'Drag to move, pinch or slide to zoom. The square becomes your portrait.',
+    usePhoto: 'Use photo',
     uploading: 'Uploading…',
     success: 'Portrait updated.',
     removed: 'Portrait removed — your monogram is back.',
+    confirmTitle: 'Remove your photo?',
+    confirmBody: 'The portrait is deleted and your monogram takes its place. Upload another any time.',
   },
   /** The session row's sign-in provenance (OAuth is visible, not inferred). */
   signIn: {

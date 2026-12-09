@@ -1,15 +1,23 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { IconTrash } from '@tabler/icons-react';
 import { deleteShowFromLibrary } from '@/features/show';
 import type { LibraryMediaDeleteButtonProps } from '@/features/library/types/libraryMediaDeleteButton';
 import { deleteMovieFromLibrary } from '@/features/movie';
 import { useServerAction } from '@/shared/hooks/useServerAction';
 import { ActionButton } from '@/shared/ui/ActionButton';
-import { LIBRARY_DELETE_CLOSE_ANIMATION_MS } from '@/features/library/constants';
+import { ConfirmDialog, CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/ui/ConfirmDialog';
 
+/**
+ * The card's destructive control, on the shared dialog.
+ *
+ * It used to carry its own portal, its own focus handling and its own soft-danger
+ * buttons, which is how one product ended up with two confirmations that disagreed
+ * about the shape of a confirmation. The trigger stays here; the dialog is
+ * `ConfirmDialog`, so the wording, focus rule and filled-danger confirm are the
+ * same ones the note and portrait confirmations use.
+ */
 export const LibraryMediaDeleteButton = ({
   mediaId,
   mediaType,
@@ -18,7 +26,6 @@ export const LibraryMediaDeleteButton = ({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const closeTimer = useRef<number | null>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
   const { execute: removeMedia, isPending } = useServerAction(
     isSeries ? deleteShowFromLibrary : deleteMovieFromLibrary,
     {
@@ -32,7 +39,7 @@ export const LibraryMediaDeleteButton = ({
     closeTimer.current = window.setTimeout(() => {
       setConfirmOpen(false);
       setLeaving(false);
-    }, LIBRARY_DELETE_CLOSE_ANIMATION_MS);
+    }, CONFIRM_CLOSE_ANIMATION_MS);
   }, []);
 
   useEffect(
@@ -42,40 +49,15 @@ export const LibraryMediaDeleteButton = ({
     [],
   );
 
-  // Escape-to-close, background scroll lock, and initial focus while open.
-  useEffect(() => {
-    if (!confirmOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close();
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    cancelRef.current?.focus();
-
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [confirmOpen, close]);
-
-  const handleConfirm = () => {
-    close();
-    removeMedia(mediaId);
-  };
-
-  // The dialog portals to document.body (outside the card <Link>): ancestors
-  // with transforms (card hover lift, fade-in animations) would otherwise
-  // become the containing block for `fixed` positioning and trap/clip the
-  // overlay, and buttons nested in an <a> are invalid HTML.
   return (
     <>
       <ActionButton
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
+        onClick={(event) => {
+          // The card is a link: the trigger must not navigate, and the dialog's
+          // portal events still bubble through the React tree, which is why the
+          // dialog itself also stops propagation.
+          event.preventDefault();
+          event.stopPropagation();
           setConfirmOpen(true);
         }}
         isPending={isPending}
@@ -83,60 +65,24 @@ export const LibraryMediaDeleteButton = ({
         aria-label="Remove from library"
         aria-haspopup="dialog"
         title="Remove from library"
-        className="cursor-pointer rounded-pill border border-line bg-scrim p-2 text-ink-muted backdrop-blur-md transition-all duration-200 hover:bg-danger/90/30 hover:text-danger aria-busy:cursor-wait aria-busy:opacity-80"
+        className="rounded-pill border-line bg-scrim text-ink-muted hover:bg-danger/90/30 hover:text-danger aria-busy:cursor-wait aria-busy:opacity-80 border p-2 backdrop-blur-md transition-all duration-200"
       />
 
-      {confirmOpen &&
-        createPortal(
-          <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-label={`Remove this ${isSeries ? 'series' : 'movie'} from your library?`}
-            className={`fixed inset-0 z-[100] flex items-center justify-center p-4 ${
-              leaving ? 'animate-fade-out' : 'animate-fade-in'
-            }`}
-            // stopPropagation is required even though the dialog is portaled:
-            // portal events bubble through the React tree (not the DOM), so
-            // without it the click reaches the card <Link>'s onClick and
-            // navigates to the details page.
-            onClick={(e) => {
-              e.stopPropagation();
-              close();
-            }}
-          >
-            <div className="absolute inset-0 bg-scrim-strong backdrop-blur-sm" />
-            <div
-              className="glass-card relative w-full max-w-xs space-y-4 rounded-card border border-line p-5"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="space-y-1">
-                <h3 className="text-sm font-bold text-ink">Remove from library?</h3>
-                <p className="text-xs leading-relaxed text-ink-muted">
-                  This will permanently remove this {isSeries ? 'series' : 'movie'} and all of
-                  its tracking history.
-                </p>
-              </div>
-              <div className="flex items-center justify-end gap-2">
-                <button
-                  ref={cancelRef}
-                  type="button"
-                  onClick={close}
-                  className="apple-pill-btn cursor-pointer border border-line bg-surface-soft px-3.5 py-1.5 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-soft-hover hover:text-ink"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={handleConfirm}
-                  className="apple-pill-btn cursor-pointer border border-danger/30 bg-danger-soft px-3.5 py-1.5 text-xs font-bold text-danger transition-colors hover:bg-danger/90/30"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body,
-        )}
+      <ConfirmDialog
+        open={confirmOpen}
+        leaving={leaving}
+        pending={isPending}
+        title={`Remove this ${isSeries ? 'series' : 'movie'}?`}
+        description={`${isSeries ? 'This series' : 'This movie'} and all of its tracking history are deleted permanently.`}
+        confirmLabel="Delete"
+        cancelLabel="Keep it"
+        icon={IconTrash}
+        onCancel={close}
+        onConfirm={() => {
+          close();
+          removeMedia(mediaId);
+        }}
+      />
     </>
   );
 };

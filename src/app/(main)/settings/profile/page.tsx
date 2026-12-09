@@ -127,7 +127,7 @@ const ProfileSettingsPage = async () => {
           visibility={user.libraryVisibility}
           createdAt={user.createdAt}
           figures={figures}
-          avatarAction={<ProfileSettingsAvatarForm hasImage={Boolean(user.image)} />}
+          portrait={<ProfileSettingsAvatarForm name={displayName} image={user.image} />}
         />
 
         <ProfileSettingsSection
