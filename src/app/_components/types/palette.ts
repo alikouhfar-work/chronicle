@@ -29,6 +29,11 @@ export type SearchCommandPaletteProps = {
   onOpenChange: (open: boolean) => void;
 };
 
+/** The mounted palette body's only prop: closing is the caller's state. */
+export type PaletteDialogProps = {
+  onOpenChange: (open: boolean) => void;
+};
+
 export type SearchPaletteRowProps = {
   entry: PaletteEntry;
   active: boolean;

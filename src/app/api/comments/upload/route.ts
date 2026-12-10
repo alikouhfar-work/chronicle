@@ -36,7 +36,7 @@ const declaredLength = (request: Request): number | null => {
  * - the image type comes from magic bytes, and the stored content type and key
  *   are derived from that, not from `file.type`.
  */
-export const POST = async (request: Request) => {
+export const POST = async (request: Request): Promise<Response>=> {
   let userId: string;
   try {
     userId = await requireUserId();

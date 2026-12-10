@@ -1,12 +1,4 @@
-import type { ReactNode } from 'react';
-
-export type ShowcaseSectionProps = {
-  id: string;
-  index: string;
-  title: string;
-  description: string;
-  children: ReactNode;
-};
+import type { ShowcaseSectionProps } from '@/app/(main)/design-system/types';
 
 /**
  * One section of the gallery: a numbered heading, a one-line rule, and a grid of

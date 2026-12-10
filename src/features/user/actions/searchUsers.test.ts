@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetSearchRateLimit } from '@/features/user';
+import { resetSearchRateLimit } from '@/features/user/lib/searchRateLimit';
 
 const mocks = vi.hoisted(() => ({
   findMany: vi.fn(),
@@ -12,12 +12,9 @@ vi.mock('@/infra/db/prisma', () => ({
 }));
 vi.mock('@/infra/tmdb/forUser', () => ({ requireUserId: mocks.requireUserId }));
 
-import { GET } from '@/app/api/users/search/route';
+import { searchUsers } from '@/features/user/actions/searchUsers';
 
-const request = (q: string) =>
-  new Request(`http://localhost/api/users/search?q=${encodeURIComponent(q)}`);
-
-describe('GET /api/users/search', () => {
+describe('searchUsers', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     resetSearchRateLimit();
@@ -29,9 +26,9 @@ describe('GET /api/users/search', () => {
   it('requires authentication', async () => {
     mocks.requireUserId.mockRejectedValue(new Error('Unauthorized'));
 
-    const response = await GET(request('ali'));
+    const result = await searchUsers('ali');
 
-    expect(response.status).toBe(401);
+    expect(result).toEqual({ ok: false, error: 'Authentication required.' });
     expect(mocks.findMany).not.toHaveBeenCalled();
   });
 
@@ -40,15 +37,14 @@ describe('GET /api/users/search', () => {
       { id: 'user-1', username: 'alice', name: 'Alice', image: null },
     ]);
 
-    const shortResponse = await GET(request('a'));
-    const response = await GET(request('Al'));
-    const payload = await response.json();
+    const short = await searchUsers('a');
+    const result = await searchUsers('Al');
 
-    expect(shortResponse.status).toBe(400);
-    expect(response.status).toBe(200);
-    expect(payload.users).toEqual([
-      { id: 'user-1', username: 'alice', name: 'Alice', image: null, isFollowed: false },
-    ]);
+    expect(short.ok).toBe(false);
+    expect(result).toEqual({
+      ok: true,
+      users: [{ id: 'user-1', username: 'alice', name: 'Alice', image: null, isFollowed: false }],
+    });
     expect(mocks.findMany).toHaveBeenCalledWith({
       where: { username: { startsWith: 'Al', mode: 'insensitive' } },
       select: { id: true, username: true, name: true, image: true },
@@ -64,16 +60,35 @@ describe('GET /api/users/search', () => {
     ]);
     mocks.findFollows.mockResolvedValue([{ followingId: 'user-2' }]);
 
-    const response = await GET(request('ali'));
-    const payload = await response.json();
+    const result = await searchUsers('ali');
 
-    expect(response.status).toBe(200);
-    expect(payload.users).toEqual([
-      { id: 'user-1', username: 'alice', name: 'Alice', image: null, isFollowed: false },
-      { id: 'user-2', username: 'alina', name: 'Alina', image: null, isFollowed: true },
-    ]);
+    expect(result).toEqual({
+      ok: true,
+      users: [
+        { id: 'user-1', username: 'alice', name: 'Alice', image: null, isFollowed: false },
+        { id: 'user-2', username: 'alina', name: 'Alina', image: null, isFollowed: true },
+      ],
+    });
     expect(mocks.findFollows).toHaveBeenCalledWith({
       where: { followerId: expect.any(String), followingId: { in: ['user-1', 'user-2'] } },
+      select: { followingId: true },
+    });
+  });
+
+  it('drops accounts without a handle, because a mention needs one', async () => {
+    mocks.findMany.mockResolvedValue([
+      { id: 'user-1', username: null, name: 'No Handle', image: null },
+      { id: 'user-2', username: 'alina', name: 'Alina', image: null },
+    ]);
+
+    const result = await searchUsers('ali');
+
+    expect(result).toEqual({
+      ok: true,
+      users: [{ id: 'user-2', username: 'alina', name: 'Alina', image: null, isFollowed: false }],
+    });
+    expect(mocks.findFollows).toHaveBeenCalledWith({
+      where: { followerId: expect.any(String), followingId: { in: ['user-2'] } },
       select: { followingId: true },
     });
   });
@@ -83,12 +98,12 @@ describe('GET /api/users/search', () => {
     mocks.requireUserId.mockResolvedValue(userId);
     mocks.findMany.mockResolvedValue(Array.from({ length: 8 }, (_, id) => ({ id })));
 
-    let response!: Response;
-    for (let attempt = 0; attempt < 31; attempt += 1) {
-      response = await GET(request('ab'));
+    let result = await searchUsers('ab');
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      result = await searchUsers('ab');
     }
 
-    expect(response.status).toBe(429);
+    expect(result).toEqual({ ok: false, error: 'Too many user searches. Try again shortly.' });
     expect(mocks.findMany).toHaveBeenCalledTimes(30);
     expect(mocks.findMany.mock.calls[0]![0]!.take).toBe(8);
   });

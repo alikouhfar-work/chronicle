@@ -5,10 +5,10 @@ import { clsx } from 'clsx';
 import type {
   ActiveMention,
   MentionComposerTextareaProps,
-  MentionSearchPayload as SearchPayload,
   MentionSuggestion,
 } from '@/features/comments/types/mentionComposerTextarea';
 import { mentionAtCaret } from '@/features/comments/lib/mentionAtCaret';
+import { searchUsers } from '@/features/user';
 import { Button } from '@/shared/ui/Button';
 import { Textarea } from '@/shared/ui/Textarea';
 
@@ -32,28 +32,24 @@ export const MentionComposerTextarea = ({
   useEffect(() => {
     if (activeQuery === undefined || activeQuery.length < 2) return;
 
-    const controller = new AbortController();
+    let cancelled = false;
     const timeout = window.setTimeout(async () => {
       setLoading(true);
       try {
-        const response = await fetch(
-          `/api/users/search?q=${encodeURIComponent(activeQuery)}`,
-          { signal: controller.signal },
-        );
-        const payload = (await response.json()) as SearchPayload;
-        if (!response.ok) throw new Error('User search failed.');
-        setUsers(Array.isArray(payload.users) ? payload.users : []);
+        const result = await searchUsers(activeQuery);
+        if (cancelled) return;
+        setUsers(result.ok ? result.users : []);
         setActiveIndex(0);
       } catch {
-        if (!controller.signal.aborted) setUsers([]);
+        if (!cancelled) setUsers([]);
       } finally {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }, 180);
 
     return () => {
+      cancelled = true;
       window.clearTimeout(timeout);
-      controller.abort();
     };
   }, [activeQuery]);
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { AppToast } from '@/shared/ui/AppToast';
-import type { ShowcaseToast } from '@/app/(main)/design-system/types';
+import type { ShowcaseToastSpecimenProps } from '@/app/(main)/design-system/types';
 
 /**
  * A client leaf, and it has to be one: `AppToast`'s inline action takes an
@@ -14,7 +14,7 @@ import type { ShowcaseToast } from '@/app/(main)/design-system/types';
  * "Event handlers cannot be passed to Client Component props" and fell straight to
  * its error boundary, while every unit test stayed green.
  */
-export const ShowcaseToastSpecimen = ({ toast }: { toast: ShowcaseToast }) => (
+export const ShowcaseToastSpecimen = ({ toast }: ShowcaseToastSpecimenProps) => (
   <AppToast
     id={`showcase-${toast.tone}`}
     tone={toast.tone}

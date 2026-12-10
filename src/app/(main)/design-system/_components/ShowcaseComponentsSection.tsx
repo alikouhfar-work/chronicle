@@ -10,6 +10,7 @@ import { StatusBadge } from '@/shared/ui/StatusBadge';
 import { STATUS_TONES } from '@/shared/constants/statusBadge';
 import {
   SHOWCASE_AVATAR_SIZES,
+  SHOWCASE_BADGE_LABELS,
   SHOWCASE_TOASTS,
 } from '@/app/(main)/design-system/constants';
 import { ShowcaseSection } from '@/app/(main)/design-system/_components/ShowcaseSection';
@@ -25,18 +26,10 @@ import { ShowcasePosterSpecimen } from '@/app/(main)/design-system/_components/S
 import { ShowcaseToastSpecimen } from '@/app/(main)/design-system/_components/ShowcaseToast';
 import { ShowcaseStatusChangeSpecimen } from '@/app/(main)/design-system/_components/ShowcaseStatusChange';
 import { ShowcaseConfirmDialogSpecimen } from '@/app/(main)/design-system/_components/ShowcaseConfirmDialog';
-import { ShowcaseDropdownSpecimen, ShowcaseDropdownStates } from '@/app/(main)/design-system/_components/ShowcaseDropdown';
+import { ShowcaseDropdownSpecimen } from '@/app/(main)/design-system/_components/ShowcaseDropdown';
+import { ShowcaseDropdownStates } from '@/app/(main)/design-system/_components/ShowcaseDropdownStates';
 import { ShowcaseDrawerSpecimen } from '@/app/(main)/design-system/_components/ShowcaseDrawer';
 import { ShowcaseErrorRetry } from '@/app/(main)/design-system/_components/ShowcaseErrorRetry';
-
-const BADGE_LABELS: Record<(typeof STATUS_TONES)[number], string> = {
-  neutral: 'Neutral',
-  accent: 'Accent',
-  success: 'Success',
-  warning: 'Warning',
-  danger: 'Danger',
-  info: 'Info',
-};
 
 /**
  * Every specimen below is the real shared primitive — a gallery that re-implements
@@ -171,7 +164,7 @@ export const ShowcaseComponentsSection = () => (
         <div className="flex flex-wrap items-center gap-2">
           {STATUS_TONES.map((tone) => (
             <span key={tone} data-status-tone={tone}>
-              <StatusBadge tone={tone}>{BADGE_LABELS[tone]}</StatusBadge>
+              <StatusBadge tone={tone}>{SHOWCASE_BADGE_LABELS[tone]}</StatusBadge>
             </span>
           ))}
           <StatusBadge tone="neutral" dot={false}>
@@ -197,7 +190,7 @@ export const ShowcaseComponentsSection = () => (
       </ShowcaseSpecimen>
 
       <ShowcaseSpecimen
-        component="tabs"
+        component="tab-nav"
         label="TabNav · links"
         note="the same strip as addresses: aria-current, middle-click and back all work"
       >

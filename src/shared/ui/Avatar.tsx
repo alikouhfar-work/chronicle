@@ -1,13 +1,6 @@
 import { getMonogram, getMonogramClass, getMonogramLetter } from '@/shared/lib/monogram';
-import type { AvatarProps, AvatarSize } from '@/shared/types/avatar';
-
-/** Sizes the sheet's rail, community stacks and activity rows ask for. */
-const SIZES: Record<AvatarSize, string> = {
-  sm: 'size-7 text-micro',
-  md: 'size-9 text-micro',
-  lg: 'size-14 text-base',
-  xl: 'size-16 text-xl',
-};
+import { AVATAR_SIZE_CLASS } from '@/shared/constants/avatar';
+import type { AvatarProps } from '@/shared/types/avatar';
 
 /**
  * The one place a user/person picture is rendered: the image when there is one,
@@ -40,7 +33,7 @@ export const Avatar = ({
 }: AvatarProps) => {
   // An explicit pixel size wins outright: it is set inline, so it never competes
   // with the step's class in the cascade.
-  const dimensions = px ? '' : SIZES[size];
+  const dimensions = px ? '' : AVATAR_SIZE_CLASS[size];
   const pxStyle = px
     ? ({ width: px, height: px, fontSize: Math.round(px * 0.32) } as const)
     : undefined;

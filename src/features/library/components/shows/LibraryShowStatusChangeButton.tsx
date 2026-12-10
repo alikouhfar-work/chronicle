@@ -5,13 +5,7 @@ import { showStatusFilters } from '@/features/show';
 import { updateShowTrackingStatus } from '@/features/show';
 import { ShowTrackingStatus } from '../../../../../generated/prisma/enums';
 import { LibraryStatusChangeButton } from '@/features/library/components/LibraryStatusChangeButton';
-
-/**
- * Watching and Completed are derived for a show: they follow the episodes that
- * were actually watched, so choosing them by hand would be a status the app cannot
- * keep true. They stay visible in the control so the set reads as one list.
- */
-const DERIVED: readonly string[] = [ShowTrackingStatus.WATCHING, ShowTrackingStatus.COMPLETED];
+import { DERIVED_SHOW_STATUSES } from '@/features/library/constants';
 
 export const LibraryShowStatusChangeButton = ({
   showId,
@@ -22,7 +16,7 @@ export const LibraryShowStatusChangeButton = ({
     entityLabel="Show"
     currentStatus={showStatus}
     statusFilters={showStatusFilters}
-    disabledKeys={DERIVED}
+    disabledKeys={DERIVED_SHOW_STATUSES}
     updateStatus={(id, key) => updateShowTrackingStatus(id, key as ShowTrackingStatus)}
   />
 );

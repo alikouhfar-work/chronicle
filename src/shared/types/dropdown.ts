@@ -11,6 +11,20 @@ export type DropdownItem = {
 };
 
 /**
+ * The row component's props.
+ *
+ * `children` is the label rather than `DropdownItem`'s `label: string`, so a row can
+ * render a pending word ("Marking every episode…") instead of a plain string.
+ */
+export type DropdownItemProps = {
+  icon?: DropdownItem['icon'];
+  tone?: 'default' | 'danger';
+  disabled?: boolean;
+  onSelect: () => void;
+  children: ReactNode;
+};
+
+/**
  * A menu anchored under its trigger.
  *
  * The trigger is a node, not a fixed icon: the same menu serves a 32px icon button

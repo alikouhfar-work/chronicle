@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
  * episodes. TMDB metadata drift is not touched — it is refreshed by the sync
  * paths, not repaired here.
  */
-export const GET = async (request: Request) => {
+export const GET = async (request: Request): Promise<Response>=> {
   const secret = env.cronSecret;
   const authorization = request.headers.get('authorization');
 

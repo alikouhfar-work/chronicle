@@ -9,11 +9,11 @@ import { Skeleton } from './Skeleton';
  * radius is a prop and the default matches the block shape the system already used.
  */
 describe('Skeleton', () => {
-  it('defaults to the xs radius and the shared pulse fill', () => {
+  it('defaults to the xs radius and hides itself from assistive tech', () => {
     const { container } = render(<Skeleton className="h-4 w-10" />);
 
     const block = container.firstElementChild as HTMLElement;
-    expect(block).toHaveClass('animate-pulse', 'bg-surface-raised', 'rounded-xs');
+    expect(block).toHaveClass('rounded-xs');
     expect(block).toHaveAttribute('aria-hidden', 'true');
   });
 

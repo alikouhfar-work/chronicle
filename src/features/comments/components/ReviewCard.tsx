@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import dynamic from 'next/dynamic';
 import { IconAlertCircle, IconX } from '@tabler/icons-react';
 import { deleteComment } from '@/features/comments/actions/deleteComment';
 import { updateComment } from '@/features/comments/actions/updateComment';
@@ -11,17 +10,12 @@ import { CommentReportButton } from '@/features/comments/components/CommentRepor
 import { CommentSpoilerReportButton } from '@/features/comments/components/CommentSpoilerReportButton';
 import { ReviewEditForm } from '@/features/comments/components/ReviewEditForm';
 import { ReviewOwnerActions } from '@/features/comments/components/ReviewOwnerActions';
+import { CommentReportForm } from '@/features/comments/constants/modals';
 import { absoluteTime, relativeTime, toGridAttachments } from '@/features/comments/lib/commentFeedFormat';
 import type { ReviewCardProps } from '@/features/comments/types/reviewCard';
 import { getMonogram } from '@/shared/lib/monogram';
 import { toastError } from '@/shared/lib/toast';
 import { IconButton } from '@/shared/ui/IconButton';
-
-// Only mounts once a reader opens the reason picker.
-const CommentReportForm = dynamic(
-  () => import('@/features/comments/components/CommentReportForm').then((m) => m.CommentReportForm),
-  { ssr: false },
-);
 
 export const ReviewCard = ({
   comment,

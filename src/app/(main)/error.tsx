@@ -3,13 +3,9 @@
 import { useEffect } from 'react';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { logError } from '@/infra/logging/logger';
+import type { RouteErrorProps } from '@/app/types/errors';
 
-type MainErrorProps = {
-  error: Error & { digest?: string };
-  reset: () => void;
-};
-
-const MainError = ({ error, reset }: MainErrorProps) => {
+const MainError = ({ error, reset }: RouteErrorProps) => {
   useEffect(() => {
     // Diagnostics belong in the console/log sink, never in the user's face.
     logError({ event: 'route.error', route: 'main', digest: error.digest, error });

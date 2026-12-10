@@ -3,9 +3,8 @@
 import { useState } from 'react';
 import { Button } from '@/shared/ui/Button';
 import { Drawer } from '@/shared/ui/Drawer';
+import { SHOWCASE_DRAWER_SIDES } from '@/app/(main)/design-system/constants';
 import type { DrawerSide } from '@/shared/types/drawer';
-
-const SIDES: readonly DrawerSide[] = ['left', 'right', 'bottom'];
 
 /**
  * The drawer is modal, so a static specimen would cover the gallery it documents:
@@ -26,7 +25,7 @@ export const ShowcaseDrawerSpecimen = () => {
   return (
     <>
       <div className="flex flex-wrap gap-2">
-        {SIDES.map((value) => (
+        {SHOWCASE_DRAWER_SIDES.map((value) => (
           <Button
             key={value}
             type="button"

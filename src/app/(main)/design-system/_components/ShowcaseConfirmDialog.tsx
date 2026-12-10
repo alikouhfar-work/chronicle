@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { IconTrash } from '@tabler/icons-react';
 import { Button } from '@/shared/ui/Button';
-import { ConfirmDialog, CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/ui/ConfirmDialog';
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/constants/confirmDialog';
+import type { ShowcaseConfirmDialogSpecimenProps } from '@/app/(main)/design-system/types';
 
 /**
  * A confirmation you can actually open.
@@ -14,9 +16,7 @@ import { ConfirmDialog, CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/ui/ConfirmDi
  */
 export const ShowcaseConfirmDialogSpecimen = ({
   variant = 'destructive',
-}: {
-  variant?: 'destructive' | 'detail';
-}) => {
+}: ShowcaseConfirmDialogSpecimenProps) => {
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [pending, setPending] = useState(false);

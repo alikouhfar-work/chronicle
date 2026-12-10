@@ -3,16 +3,8 @@
 import { useState } from 'react';
 import { FollowDrawer } from '@/features/user/components/FollowDrawer';
 import { ProfileSettingsGraph } from '@/features/user/components/ProfileSettingsGraph';
-import type { ProfileSettingsGraphProps } from '@/features/user/types/profileSettings';
+import type { ProfileSettingsGraphPanelProps } from '@/features/user/types/profileSettingsGraphPanel';
 import type { FollowDrawerTab } from '@/shared/types/drawer';
-
-type ProfileSettingsGraphPanelProps = ProfileSettingsGraphProps & {
-  /** The handle the drawer reads. Null renders the rows as plain counts. */
-  handle: string | null;
-  /** The viewer is this account on the settings page. */
-  displayName?: string | null;
-  avatarUrl?: string | null;
-};
 
 /**
  * The settings graph card, with its drawer.

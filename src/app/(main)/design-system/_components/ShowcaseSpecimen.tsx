@@ -1,17 +1,4 @@
-import type { ReactNode } from 'react';
-
-export type ShowcaseSpecimenProps = {
-  label: string;
-  /** Why the variant exists — one line, not a paragraph. */
-  note?: string;
-  /**
-   * The shared component this specimen proves, in kebab-case (`button`,
-   * `status-change`). The gallery test scans `src/shared/ui` and fails when a
-   * component has no specimen, so this attribute is the link between the two.
-   */
-  component?: string;
-  children: ReactNode;
-};
+import type { ShowcaseSpecimenProps } from '@/app/(main)/design-system/types';
 
 /**
  * One labelled specimen. The label is the variant's name as the code spells it,

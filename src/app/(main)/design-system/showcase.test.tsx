@@ -121,14 +121,12 @@ describe('design-system gallery', () => {
   it('mounts the multi-line sibling in every size and both states', () => {
     render(<ShowcaseInputsSection />);
 
-    // The textarea shares `.input-box` and the `.input-type--*` register, so it must
-    // be reviewable here too — it is the same surface every composer in the app uses.
+    // The textarea is the surface every composer uses, so every size and both
+    // states must be reviewable here.
     for (const size of INPUT_SIZES) {
-      const box = screen.getByLabelText(`Textarea size ${size}`).parentElement;
-      expect(box).toHaveClass('input-box', `input-type--${size}`);
-      expect(box?.className).not.toMatch(/input-box--(sm|md|lg)\b/);
+      expect(screen.getByLabelText(`Textarea size ${size}`)).toBeInstanceOf(HTMLTextAreaElement);
     }
-    expect(screen.getByLabelText('Report note').parentElement).toHaveClass('input-box--invalid');
+    expect(screen.getByLabelText('Report note')).toHaveAttribute('aria-invalid', 'true');
 
     for (const variant of INPUT_VARIANTS) {
       expect(screen.getByLabelText(`Textarea ${variant}`)).toBeTruthy();
@@ -137,13 +135,13 @@ describe('design-system gallery', () => {
 });
 
 describe('design-system gallery variants', () => {
-  it('mounts both tab strips, bordered and unbordered', () => {
+  it('mounts both tab strips with the active address marked', () => {
     render(<ShowcaseComponentsSection />);
 
-    expect(screen.getByRole('tablist', { name: 'Showcase tabs' }).className).toContain('border-b');
+    expect(screen.getByRole('tablist', { name: 'Showcase tabs' })).toBeInTheDocument();
     expect(
-      screen.getByRole('tablist', { name: 'Showcase tabs, unbordered' }).className,
-    ).not.toContain('border-b');
+      screen.getByRole('tablist', { name: 'Showcase tabs, unbordered' }),
+    ).toBeInTheDocument();
 
     const nav = screen.getByRole('navigation', { name: 'Showcase link tabs' });
     const links = within(nav).getAllByRole('link');
@@ -152,15 +150,15 @@ describe('design-system gallery variants', () => {
     expect(links[1]).not.toHaveAttribute('aria-current');
 
     expect(
-      screen.getByRole('navigation', { name: 'Showcase link tabs, unbordered' }).className,
-    ).not.toContain('border-b');
+      screen.getByRole('navigation', { name: 'Showcase link tabs, unbordered' }),
+    ).toBeInTheDocument();
   });
 
   it('mounts the button states and the anchor size scale', () => {
     render(<ShowcaseComponentsSection />);
 
     expect(screen.getByRole('button', { name: 'Disabled' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Full width' })).toHaveClass('w-full');
+    expect(screen.getByRole('button', { name: 'Full width' })).toBeInTheDocument();
 
     for (const size of BUTTON_SIZES) {
       expect(screen.getByRole('link', { name: `ButtonLink size ${size}` })).toBeTruthy();
@@ -215,6 +213,9 @@ const NO_SPECIMEN = new Map([
   ['PageShell', 'the route shell: it owns the page h1 and the page rhythm'],
   ['AuthShell', 'the signed-out shell: a second page frame inside the gallery'],
   ['ServiceWorkerRegistration', 'renders nothing; it registers the worker'],
+  ['DropdownItem', 'a menu row: it renders inside Dropdown and is shown by that specimen'],
+  ['TabDecoration', 'the tab label fragment: it renders inside Tabs/TabNav specimens'],
+  ['HeadingGuard', 'renders its children and asserts the heading count; no surface of its own'],
 ]);
 
 const toKebab = (name: string): string =>

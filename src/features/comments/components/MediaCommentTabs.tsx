@@ -10,24 +10,8 @@ import type {
 } from '@/features/comments/types/mediaCommentTabs';
 import { usePrefersReducedMotion } from '@/shared/hooks/usePrefersReducedMotion';
 import { resolveTab } from '@/features/comments/lib/resolveTab';
-import { MEDIA_COMMENT_TABS } from '@/features/comments/constants';
+import { MEDIA_COMMENT_TABS, PANEL_IDS, TAB_IDS, TAB_LABELS } from '@/features/comments/constants';
 import { Tabs } from '@/shared/ui/Tabs';
-
-
-const TAB_LABELS: Record<MediaCommentTab, string> = {
-  personal: 'Personal Notes',
-  reviews: 'Public Reviews',
-};
-
-const TAB_IDS: Record<MediaCommentTab, string> = {
-  personal: 'media-comments-tab-personal',
-  reviews: 'media-comments-tab-reviews',
-};
-
-const PANEL_IDS: Record<MediaCommentTab, string> = {
-  personal: 'media-comments-panel-personal',
-  reviews: 'media-comments-panel-reviews',
-};
 
 export const MediaCommentTabs = ({
   mediaType,

@@ -41,3 +41,19 @@ export const COMMENT_CONTENT_DEFAULT_CLASS_NAME =
 /** The two tabs of the media comment panel, in order. One list, so the keyboard
  *  handler, the tab list and the URL resolver cannot drift apart. */
 export const MEDIA_COMMENT_TABS: MediaCommentTab[] = ['personal', 'reviews'];
+
+/** Labels, tab ids and panel ids, kept beside the tab list that drives them. */
+export const TAB_LABELS: Record<MediaCommentTab, string> = {
+  personal: 'Personal Notes',
+  reviews: 'Public Reviews',
+};
+
+export const TAB_IDS: Record<MediaCommentTab, string> = {
+  personal: 'media-comments-tab-personal',
+  reviews: 'media-comments-tab-reviews',
+};
+
+export const PANEL_IDS: Record<MediaCommentTab, string> = {
+  personal: 'media-comments-panel-personal',
+  reviews: 'media-comments-panel-reviews',
+};

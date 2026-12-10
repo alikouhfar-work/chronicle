@@ -3,8 +3,6 @@ import { IconDotsVertical } from '@tabler/icons-react';
 import type { LibraryDetailsActionsMenuProps } from '@/features/library/types/libraryDetailsActionsMenu';
 import { Dropdown } from '@/shared/ui/Dropdown';
 
-const hasRow = (action: unknown): boolean => action !== null && action !== undefined && action !== false;
-
 /**
  * The title's overflow menu: the actions that are real but not primary.
  *
@@ -16,7 +14,9 @@ export const LibraryDetailsActionsMenu = ({
   actions,
   label = 'Title actions',
 }: LibraryDetailsActionsMenuProps) => {
-  const rows = actions.filter(hasRow);
+  const rows = actions.filter(
+    (action) => action !== null && action !== undefined && action !== false,
+  );
   if (rows.length === 0) return null;
 
   return (

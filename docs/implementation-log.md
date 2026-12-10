@@ -2730,3 +2730,37 @@ while the header's Search button still reports `outline: solid 2px`.
 - Gates after the fixes: `tsc` clean, `eslint src` 0 problems, `vitest` 638 passed /
   44 skipped, `next build` compiled.
 
+## 2026-12-10 — Constitution re-audit: every gap closed
+
+- **G1 — component files.** 40+ inline declarations moved out: shared constants to
+  `constants/`, helpers to `lib/`, types to `types/`, nested components
+  (`TabDecoration`, `TabNav`, `HeadingGuard`, the palette dialog) to their own
+  files. Every component file now holds only its component.
+- **G2 — routes doing UI work.** `GET /api/users/search` became the `searchUsers`
+  Server Action (rate limit and query parser preserved; actors without a handle are
+  dropped, because a mention needs one). `POST /api/comments/attachments` had no
+  caller and went with the three `/api/media/**/rewatch*` routes; their parity suite
+  became `writeContract.test.ts` over the actions, and replay coverage stays in
+  `rewatch.integration.test.ts`. The HTTP replay e2e was removed with its route.
+  Kept as declared data-plane endpoints: comment upload and avatar, both of which
+  check `Content-Length` before parsing the body — a Server Action receives an
+  already-parsed `FormData`, so converting them would remove that cap.
+- **G3 — typing.** All route handlers declare `Promise<Response>`; the scan had
+  missed `Promise<Response>=>` written without a space.
+- **G4 — feature entries.** `index.ts` + `server.ts` are the two declared public
+  doors; the architecture test enforces that set and still fails any deep import.
+- **G5 — service size.** `rewatchService.ts` is a facade over `readRewatch`,
+  `writeRewatch`, `undoRewatch`, `removeRewatch`, `clearRewatchHistory`,
+  `reconcileCounters` and shared support; exports unchanged.
+- **G6 — loading boundaries.** Measured skeletons for `/notes` and `/notifications`.
+- **G7 — MSW.** `msw` added; `vitest.setup.ts` runs one `setupServer` and resets
+  handlers per test. Upload, image-proxy and share suites now describe real HTTP
+  exchanges; no test stubs `fetch` any more.
+- **G8 — class assertions.** Replaced with the semantic assertion each stood for, or
+  removed when it only pinned a utility class; the design-contract suites stay.
+- **G9 — textarea props.** Moved to `shared/types/textarea.ts`.
+- Gates: `tsc` clean, `eslint src` 0 problems, `vitest` **105 files passed / 7
+  skipped; 636 passed / 44 skipped**, `next build` compiled with 16/16 static pages.
+  The test count moved 638 → 636 because the parity suite went from seven route +
+  action cases to six action cases and one class-only test was folded away.
+

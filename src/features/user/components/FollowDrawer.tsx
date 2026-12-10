@@ -6,14 +6,13 @@ import { IconChevronRight, IconSearch, IconUserCheck, IconUsers } from '@tabler/
 import { Avatar } from '@/shared/ui/Avatar';
 import { Drawer } from '@/shared/ui/Drawer';
 import { Input } from '@/shared/ui/Input';
-import { Skeleton } from '@/shared/ui/Skeleton';
 import { Tabs } from '@/shared/ui/Tabs';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { loadFollowDrawer } from '@/app/_components/loadFollowDrawer';
+import { FollowDrawerSkeleton } from '@/features/user/components/FollowDrawerSkeleton';
 import { FOLLOW_LIST_COPY } from '@/features/user/constants';
-import type { FollowDrawerProps, FollowDrawerTab, FollowDrawerEntry } from '@/shared/types/drawer';
-
-type Answer = { tab: FollowDrawerTab; entries: FollowDrawerEntry[]; error: string | null };
+import type { Answer } from '@/features/user/types/followDrawer';
+import type { FollowDrawerProps, FollowDrawerTab } from '@/shared/types/drawer';
 
 /**
  * Followers and following, as a drawer over the page that shows the counts.
@@ -243,27 +242,3 @@ export const FollowDrawer = ({
     </Drawer>
   );
 };
-
-/**
- * The drawer's loading state: the same geometry the loaded list will take.
- *
- * Card border, radius, padding, avatar size and both text lines match the real markup,
- * so the panel does not change height when the data lands. A generic spinner would be
- * smaller than the list and make the drawer jump.
- */
-const FollowDrawerSkeleton = ({ rows }: { rows: number }) => (
-  <div aria-busy="true" aria-label="Loading list" className="space-y-1.5 p-3">
-    {[...Array(rows)].map((_, index) => (
-      <div
-        key={index}
-        className="flex min-h-14 items-center gap-3 rounded-control border border-line bg-surface-soft py-2.5 pr-2.5 pl-3"
-      >
-        <Skeleton className="size-9 shrink-0 rounded-pill" />
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <Skeleton className="h-3.5 w-28 rounded-xs" />
-          <Skeleton className="h-2.5 w-20 rounded-xs" />
-        </div>
-      </div>
-    ))}
-  </div>
-);

@@ -1,56 +1,13 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent, ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { clsx } from 'clsx';
+import { DropdownCloseContext } from '@/shared/lib/dropdownCloseContext';
+import { menuItems } from '@/shared/lib/menuItems';
 import { Button } from '@/shared/ui/Button';
-import type { DropdownItem as DropdownItemData, DropdownProps } from '@/shared/types/dropdown';
-
-/**
- * Rows close the menu they live in, including rows a caller composes as children
- * (`DropdownItem` used inside `<Dropdown>` for a row that owns its own action).
- */
-const DropdownCloseContext = createContext<(() => void) | null>(null);
-
-/** One menu row, exported so a row that owns its own state can still look native. */
-export const DropdownItem = ({
-  icon: Icon,
-  tone = 'default',
-  disabled = false,
-  onSelect,
-  children,
-}: {
-  icon?: DropdownItemData['icon'];
-  tone?: 'default' | 'danger';
-  disabled?: boolean;
-  onSelect: () => void;
-  children: ReactNode;
-}) => {
-  const closeMenu = useContext(DropdownCloseContext);
-
-  return (
-    <Button
-      type="button"
-      role="menuitem"
-      variant="ghost"
-      tone={tone === 'danger' ? 'danger' : 'neutral'}
-      disabled={disabled}
-      onClick={() => {
-        closeMenu?.();
-        onSelect();
-      }}
-      icon={Icon ? <Icon size={14} className="shrink-0" aria-hidden /> : undefined}
-      className="w-full justify-start gap-2 rounded-xs px-2.5 py-2 text-left"
-    >
-      <span className="truncate">{children}</span>
-    </Button>
-  );
-};
-
-const menuItems = (panel: HTMLElement | null): HTMLElement[] =>
-  Array.from(
-    panel?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])') ?? [],
-  );
+import { DropdownItem } from '@/shared/ui/DropdownItem';
+import type { DropdownProps } from '@/shared/types/dropdown';
 
 /**
  * The one menu in the product.

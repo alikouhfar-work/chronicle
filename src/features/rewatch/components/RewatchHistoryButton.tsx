@@ -2,14 +2,9 @@
 
 import { useState } from 'react';
 import { IconHistory } from '@tabler/icons-react';
-import dynamic from 'next/dynamic';
+import { RewatchHistoryModal } from '@/features/rewatch/constants/modals';
 import type { RewatchHistoryButtonProps } from '@/features/rewatch/types/rewatch';
 import { IconButton } from '@/shared/ui/IconButton';
-
-const RewatchHistoryModal = dynamic(
-  () => import('@/features/rewatch/components/RewatchHistoryModal').then((m) => m.RewatchHistoryModal),
-  { ssr: false },
-);
 
 export const RewatchHistoryButton = ({
   mediaType,

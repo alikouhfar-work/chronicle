@@ -2,26 +2,17 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import dynamic from 'next/dynamic';
 import { IconCircle } from '@tabler/icons-react';
 import type { ShowDetailsEpisodeCardToggleButtonProps } from '@/features/episode-season/types/showDetailsEpisodeCardToggleButtonProps';
 import type { EpisodeWatchScope } from '@/features/episode-season/types/episodeWatchScope';
+import {
+  EpisodeWatchScopeDialog,
+  WatchActionModal,
+} from '@/features/episode-season/constants/modals';
 import { addEpisodeRangeRewatch, addRewatch } from '@/features/rewatch';
 import type { AddRewatchActionResult } from '@/features/rewatch';
 import { toastError } from '@/shared/lib/toast';
 import { IconButton } from '@/shared/ui/IconButton';
-
-const WatchActionModal = dynamic(
-  () => import('@/features/rewatch/components/WatchActionModal').then((m) => m.WatchActionModal),
-  { ssr: false },
-);
-const EpisodeWatchScopeDialog = dynamic(
-  () =>
-    import('@/features/episode-season/components/EpisodeWatchScopeDialog').then(
-      (m) => m.EpisodeWatchScopeDialog,
-    ),
-  { ssr: false },
-);
 
 /**
  * One episode's watch control.

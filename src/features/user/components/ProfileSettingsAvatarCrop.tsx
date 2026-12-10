@@ -2,19 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { PROFILE_SETTINGS_COPY } from '@/features/user/constants';
+import {
+  AVATAR_CROP_OUTPUT,
+  AVATAR_CROP_VIEW,
+  PROFILE_SETTINGS_COPY,
+} from '@/features/user/constants';
+import { clamp } from '@/features/user/lib/clamp';
 import type { ProfileSettingsAvatarCropProps } from '@/features/user/types/profileSettings';
+import type { Offset } from '@/features/user/types/profileSettingsAvatarCrop';
 import { Button } from '@/shared/ui/Button';
-
-/** The visible square, in CSS pixels. */
-const VIEW = 256;
-/** The stored portrait, in pixels. 2× the largest place one is drawn. */
-const OUTPUT = 512;
-
-type Offset = { x: number; y: number };
-
-const clamp = (value: number, limit: number): number =>
-  Math.min(Math.max(value, -limit), limit);
 
 /**
  * A 1:1 crop, before anything leaves the browser.
@@ -57,13 +53,13 @@ export const ProfileSettingsAvatarCrop = ({
   }, [file]);
 
   const cover = source
-    ? Math.max(VIEW / source.naturalWidth, VIEW / source.naturalHeight)
+    ? Math.max(AVATAR_CROP_VIEW / source.naturalWidth, AVATAR_CROP_VIEW / source.naturalHeight)
     : 1;
   const scale = cover * zoom;
-  const displayWidth = source ? source.naturalWidth * scale : VIEW;
-  const displayHeight = source ? source.naturalHeight * scale : VIEW;
-  const maxX = Math.max(0, (displayWidth - VIEW) / 2);
-  const maxY = Math.max(0, (displayHeight - VIEW) / 2);
+  const displayWidth = source ? source.naturalWidth * scale : AVATAR_CROP_VIEW;
+  const displayHeight = source ? source.naturalHeight * scale : AVATAR_CROP_VIEW;
+  const maxX = Math.max(0, (displayWidth - AVATAR_CROP_VIEW) / 2);
+  const maxY = Math.max(0, (displayHeight - AVATAR_CROP_VIEW) / 2);
 
   const moveTo = useCallback(
     (next: Offset) => setOffset({ x: clamp(next.x, maxX), y: clamp(next.y, maxY) }),
@@ -79,8 +75,8 @@ export const ProfileSettingsAvatarCrop = ({
     if (!source) return { x: 0, y: 0 };
     const nextScale = cover * nextZoom;
     return {
-      x: Math.max(0, (source.naturalWidth * nextScale - VIEW) / 2),
-      y: Math.max(0, (source.naturalHeight * nextScale - VIEW) / 2),
+      x: Math.max(0, (source.naturalWidth * nextScale - AVATAR_CROP_VIEW) / 2),
+      y: Math.max(0, (source.naturalHeight * nextScale - AVATAR_CROP_VIEW) / 2),
     };
   };
 
@@ -101,18 +97,18 @@ export const ProfileSettingsAvatarCrop = ({
   const crop = (): void => {
     if (!source) return;
     const canvas = document.createElement('canvas');
-    canvas.width = OUTPUT;
-    canvas.height = OUTPUT;
+    canvas.width = AVATAR_CROP_OUTPUT;
+    canvas.height = AVATAR_CROP_OUTPUT;
     const context = canvas.getContext('2d');
     if (!context) return;
 
     // The source square under the frame, in source pixels: the visible square is
-    // `VIEW / scale` wide, centred, then displaced by the pan.
-    const size = VIEW / scale;
+    // `AVATAR_CROP_VIEW / scale` wide, centred, then displaced by the pan.
+    const size = AVATAR_CROP_VIEW / scale;
     const sx = (source.naturalWidth - size) / 2 - offset.x / scale;
     const sy = (source.naturalHeight - size) / 2 - offset.y / scale;
 
-    context.drawImage(source, sx, sy, size, size, 0, 0, OUTPUT, OUTPUT);
+    context.drawImage(source, sx, sy, size, size, 0, 0, AVATAR_CROP_OUTPUT, AVATAR_CROP_OUTPUT);
     canvas.toBlob(
       (blob) => {
         if (blob) onConfirm(blob);
@@ -191,7 +187,7 @@ export const ProfileSettingsAvatarCrop = ({
                 drag.current = null;
               }}
               className="relative shrink-0 cursor-grab touch-none overflow-hidden rounded-card bg-surface-sunken active:cursor-grabbing"
-              style={{ width: VIEW, height: VIEW }}
+              style={{ width: AVATAR_CROP_VIEW, height: AVATAR_CROP_VIEW }}
             >
               {url && source ? (
                 // A blob: URL of the file the user just picked. It exists only in

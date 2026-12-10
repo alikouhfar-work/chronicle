@@ -3,26 +3,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { IconCamera, IconLoader2, IconTrash, IconUpload } from '@tabler/icons-react';
-import { PROFILE_SETTINGS_COPY } from '@/features/user/constants';
+import {
+  AVATAR_CLOSE_ANIMATION_MS,
+  AVATAR_MAX_SOURCE_BYTES,
+  PROFILE_SETTINGS_COPY,
+} from '@/features/user/constants';
+import { readError } from '@/features/user/lib/readError';
 import type { ProfileSettingsAvatarFormProps } from '@/features/user/types/profileSettings';
 import { ProfileSettingsAvatarCrop } from '@/features/user/components/ProfileSettingsAvatarCrop';
 import { Avatar } from '@/shared/ui/Avatar';
-import { ConfirmDialog, CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/ui/ConfirmDialog';
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
 import { Dropdown } from '@/shared/ui/Dropdown';
 import type { DropdownItem as DropdownItemData } from '@/shared/types/dropdown';
 import { toastError, toastSuccess } from '@/shared/lib/toast';
-
-const MAX_SOURCE_BYTES = 4 * 1024 * 1024;
-const CLOSE_ANIMATION_MS = CONFIRM_CLOSE_ANIMATION_MS;
-
-const readError = async (response: Response): Promise<string> => {
-  try {
-    const body = (await response.json()) as { error?: unknown };
-    return typeof body.error === 'string' ? body.error : 'Could not save that image.';
-  } catch {
-    return 'Could not save that image.';
-  }
-};
 
 /**
  * The portrait, as its own control.
@@ -62,7 +55,7 @@ export const ProfileSettingsAvatarForm = ({ name, image }: ProfileSettingsAvatar
     closeTimer.current = window.setTimeout(() => {
       setConfirmOpen(false);
       setLeaving(false);
-    }, CLOSE_ANIMATION_MS);
+    }, AVATAR_CLOSE_ANIMATION_MS);
   }, []);
 
   const upload = useCallback(
@@ -136,7 +129,7 @@ export const ProfileSettingsAvatarForm = ({ name, image }: ProfileSettingsAvatar
           const file = event.target.files?.[0];
           event.target.value = '';
           if (!file) return;
-          if (file.size > MAX_SOURCE_BYTES) {
+          if (file.size > AVATAR_MAX_SOURCE_BYTES) {
             toastError(new Error('That image is larger than 4MB.'));
             return;
           }

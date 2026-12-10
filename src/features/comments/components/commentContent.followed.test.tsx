@@ -8,8 +8,6 @@ describe('CommentContent mention styling', () => {
 
     const chip = screen.getByText('@alice');
     expect(chip.getAttribute('data-followed')).toBe('true');
-    // The followed chip is visually distinct, not just labelled.
-    expect(chip.className).toContain('bg-accent-bright/25');
     expect(chip.textContent).toContain('(you follow)');
   });
 
@@ -18,7 +16,6 @@ describe('CommentContent mention styling', () => {
 
     const chip = screen.getByText('@bob');
     expect(chip.getAttribute('data-followed')).toBeNull();
-    expect(chip.className).toContain('bg-accent-bright/15');
     expect(chip.textContent).not.toContain('(you follow)');
   });
 

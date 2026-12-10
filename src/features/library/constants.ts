@@ -1,3 +1,4 @@
+import { ShowTrackingStatus } from '../../../generated/prisma/enums';
 import { STATUS_TONE_DOTS } from '@/shared/constants/statusBadge';
 
 /**
@@ -11,6 +12,16 @@ export const TRACKING_STATUS_DOT: Record<string, string> = {
   COMPLETED: STATUS_TONE_DOTS.info,
   DROPPED: STATUS_TONE_DOTS.danger,
 };
+
+/**
+ * Watching and Completed are derived for a show: they follow the episodes that
+ * were actually watched, so choosing them by hand would be a status the app cannot
+ * keep true. They stay visible in the control so the set reads as one list.
+ */
+export const DERIVED_SHOW_STATUSES: readonly ShowTrackingStatus[] = [
+  ShowTrackingStatus.WATCHING,
+  ShowTrackingStatus.COMPLETED,
+];
 
 /** Page header copy. Owned here so the route and its shell cannot disagree. */
 export const LIBRARY_PAGE_COPY = {

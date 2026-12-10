@@ -1,28 +1,12 @@
 'use client';
 
-import {
-  IconBookmark,
-  IconCheck,
-  IconDeviceTv,
-  IconMovie,
-  IconNotes,
-  IconPlus,
-  IconUser,
-} from '@tabler/icons-react';
-import type { PaletteEntryKind } from '@/features/search';
+import { IconCheck, IconPlus } from '@tabler/icons-react';
 import type { SearchPaletteRowProps } from '@/app/_components/types/palette';
+import { PALETTE_ICON_BY_KIND } from '@/app/_components/constants';
 import { Button } from '@/shared/ui/Button';
 import { MediaPosterImage } from '@/shared/ui/MediaPosterImage';
 import { getMonogram } from '@/shared/lib/monogram';
 import { getGradientForTitle } from '@/shared/lib/getGradientForTitle';
-
-const ICON_BY_KIND: Record<PaletteEntryKind, typeof IconMovie> = {
-  tracked: IconBookmark,
-  catalogue: IconDeviceTv,
-  person: IconUser,
-  user: IconUser,
-  destination: IconNotes,
-};
 
 /**
  * One palette row. A flat list row, not a card: the palette's job is scanning, and
@@ -52,7 +36,7 @@ export const SearchPaletteRow = ({
   adding,
   added,
 }: SearchPaletteRowProps) => {
-  const Icon = ICON_BY_KIND[entry.kind];
+  const Icon = PALETTE_ICON_BY_KIND[entry.kind];
   const isMedia = entry.kind === 'tracked' || entry.kind === 'catalogue';
 
   return (

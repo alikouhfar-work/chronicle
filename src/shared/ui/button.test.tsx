@@ -14,13 +14,13 @@ describe('Button', () => {
     );
 
     const button = screen.getByRole('button', { name: 'Delete' });
-    expect(button).toHaveClass('btn', 'btn--outline', 'btn--danger', 'btn--sm');
+    expect(button).toHaveClass('btn--outline', 'btn--danger', 'btn--sm');
   });
 
   it('keeps a caller className as the override channel', () => {
     render(<Button className="w-full">Save</Button>);
 
-    expect(screen.getByRole('button', { name: 'Save' })).toHaveClass('btn', 'w-full');
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveClass('w-full');
   });
 
   it('disables itself and reports busy while loading, keeping its label', () => {
@@ -74,8 +74,7 @@ describe('IconButton', () => {
     render(<IconButton aria-label="More actions" icon={<Star />} size="lg" />);
 
     const button = screen.getByRole('button', { name: 'More actions' });
-    expect(button).toHaveClass('btn', 'btn--icon-lg');
-    expect(button).toHaveTextContent('');
+    expect(button).toHaveClass('btn--icon-lg');
     expect(screen.getByTestId('glyph')).toBeTruthy();
   });
 

@@ -7,7 +7,8 @@ import type { LibraryMediaDeleteButtonProps } from '@/features/library/types/lib
 import { deleteMovieFromLibrary } from '@/features/movie';
 import { useServerAction } from '@/shared/hooks/useServerAction';
 import { IconButton } from '@/shared/ui/IconButton';
-import { ConfirmDialog, CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/ui/ConfirmDialog';
+import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/constants/confirmDialog';
 
 /**
  * The card's destructive control, on the shared dialog.
