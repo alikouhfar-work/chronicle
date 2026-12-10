@@ -277,7 +277,7 @@ describe('page contract', () => {
     // client leaf that existed only to hand icon components to a client prop.
     const source = read(join(APP, '(main)/library/page.tsx'));
 
-    expect(source).toMatch(/from '@\/shared\/ui\/Tabs'/);
+    expect(source).toMatch(/from '@\/shared\/ui\/TabNav'/);
     expect(source).toMatch(/<TabNav\b/);
     expect(source).not.toMatch(/LibraryMediaTypeSwitch/);
   });

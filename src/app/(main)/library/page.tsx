@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import { IconDeviceTv, IconMovie } from '@tabler/icons-react';
 import { PageShell } from '@/shared/ui/PageShell';
-import { TabNav } from '@/shared/ui/Tabs';
+import { TabNav } from '@/shared/ui/TabNav';
 import type { TabNavItem } from '@/shared/types/tabs';
 import {
   LIBRARY_PAGE_COPY,

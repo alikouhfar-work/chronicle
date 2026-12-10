@@ -3,13 +3,9 @@
 import { useEffect } from 'react';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { logError } from '@/infra/logging/logger';
+import type { RouteErrorProps } from '@/app/types/errors';
 
-type LibraryDetailsErrorProps = {
-  error: Error & { digest?: string };
-  reset: () => void;
-};
-
-const LibraryDetailsError = ({ error, reset }: LibraryDetailsErrorProps) => {
+const LibraryDetailsError = ({ error, reset }: RouteErrorProps) => {
   useEffect(() => {
     logError({ event: 'route.error', route: 'library.details', digest: error.digest, error });
   }, [error]);

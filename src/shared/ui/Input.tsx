@@ -1,5 +1,11 @@
 import { clsx } from 'clsx';
-import type { InputProps, InputSize, InputVariant } from '@/shared/types/input';
+import {
+  INPUT_SIZE_CLASS,
+  INPUT_SLOTS,
+  INPUT_TYPE_CLASS,
+  INPUT_VARIANT_CLASS,
+} from '@/shared/constants/inputClasses';
+import type { InputProps } from '@/shared/types/input';
 
 /**
  * The one text field.
@@ -33,33 +39,6 @@ import type { InputProps, InputSize, InputVariant } from '@/shared/types/input';
  *     clicks meant for the field. An interactive suffix (a clear button) opts back
  *     in via `[&>*]:pointer-events-auto` on the slot.
  */
-const VARIANT_CLASS: Record<InputVariant, string> = {
-  default: 'input-box--default',
-  raised: 'input-box--raised',
-  soft: 'input-box--soft',
-};
-
-/** `md` is the one responsive step: 44px on a finger, 40px on a mouse. */
-const SIZE_CLASS: Record<InputSize, string> = {
-  sm: 'input-box--sm',
-  md: 'input-box--md',
-  lg: 'input-box--lg',
-};
-
-/** The value's type register — the same one `Textarea` reads (`.input-type--*`). */
-const TYPE_CLASS: Record<InputSize, string> = {
-  sm: 'input-type--sm',
-  md: 'input-type--md',
-  lg: 'input-type--lg',
-};
-
-/** Box inset, and the padding a slot's own width needs cleared on its side. */
-const SLOTS: Record<InputSize, { inset: string; left: string; right: string }> = {
-  sm: { inset: 'px-2.5', left: 'pl-8', right: 'pr-8' },
-  md: { inset: 'px-3', left: 'pl-9', right: 'pr-9' },
-  lg: { inset: 'px-3.5', left: 'pl-10', right: 'pr-10' },
-};
-
 export const Input = ({
   variant = 'default',
   size = 'md',
@@ -73,7 +52,7 @@ export const Input = ({
   ref,
   ...rest
 }: InputProps) => {
-  const slots = SLOTS[size];
+  const slots = INPUT_SLOTS[size];
   const hasPrefix = prefix !== undefined;
   const hasSuffix = suffix !== undefined;
 
@@ -84,9 +63,9 @@ export const Input = ({
         // cannot be `@apply`d in the components layer. A suffix needs it for
         // `group-has-[…]` (the notes toolbar's `/` hint).
         'input-box group',
-        VARIANT_CLASS[variant],
-        SIZE_CLASS[size],
-        TYPE_CLASS[size],
+        INPUT_VARIANT_CLASS[variant],
+        INPUT_SIZE_CLASS[size],
+        INPUT_TYPE_CLASS[size],
         invalid && 'input-box--invalid',
         className,
       )}

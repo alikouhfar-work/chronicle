@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { deleteNote } from '@/features/notes/actions/deleteNote';
 import { updateNote } from '@/features/notes/actions/updateNote';
-import { CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/ui/ConfirmDialog';
+import { CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/constants/confirmDialog';
 import { toastError, toastSuccess } from '@/shared/lib/toast';
 import type { UserNoteEntry } from '@/features/notes/types';
 import type {

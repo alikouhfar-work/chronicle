@@ -7,26 +7,13 @@ import { addRewatch } from '@/features/rewatch/actions/addRewatch';
 import { undoUnwatch } from '@/features/rewatch/actions/undoUnwatch';
 import { unwatchMedia } from '@/features/rewatch/actions/unwatchMedia';
 import { WatchActionButtons } from '@/features/rewatch/components/WatchActionButtons';
+import { HEADINGS, NOUNS } from '@/features/rewatch/constants';
 import type {
   WatchActionModalProps,
   WatchActionPending,
 } from '@/features/rewatch/types/watchActionModal';
 import { toastError, toastSuccess } from '@/shared/lib/toast';
 import { Button } from '@/shared/ui/Button';
-
-const HEADINGS: Record<WatchActionModalProps['mediaType'], string> = {
-  episode: 'Episode Options',
-  season: 'Season Options',
-  show: 'Show Options',
-  movie: 'Movie Options',
-};
-
-const NOUNS: Record<WatchActionModalProps['mediaType'], string> = {
-  episode: 'episode',
-  season: 'season',
-  show: 'show',
-  movie: 'movie',
-};
 
 /**
  * Watched-media confirmation dialog shared by movies, shows, seasons, and

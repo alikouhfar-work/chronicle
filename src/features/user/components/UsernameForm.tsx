@@ -3,18 +3,16 @@
 import { useActionState, useState } from 'react';
 import { IconAlertCircle, IconCheck } from '@tabler/icons-react';
 import { updateUsername } from '@/features/user/actions/updateUsername';
-import type { UsernameState } from '@/features/user/types';
+import { USERNAME_INITIAL_STATE } from '@/features/user/constants';
 import { isValidUsername, USERNAME_MAX_LENGTH } from '@/shared/lib/username';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Input';
 
 import type { UsernameFormProps } from '@/features/user/types/usernameForm';
 
-const initialState: UsernameState = { success: false };
-
 export const UsernameForm = ({ initialUsername }: UsernameFormProps) => {
   const [value, setValue] = useState(initialUsername ?? '');
-  const [state, formAction, isPending] = useActionState(updateUsername, initialState);
+  const [state, formAction, isPending] = useActionState(updateUsername, USERNAME_INITIAL_STATE);
 
   const trimmed = value.trim();
   const isValid = isValidUsername(trimmed);

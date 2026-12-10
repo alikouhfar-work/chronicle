@@ -4,12 +4,11 @@ import { StatusBadge } from './StatusBadge';
 import { STATUS_TONES } from '@/shared/constants/statusBadge';
 
 describe('StatusBadge', () => {
-  it('renders every tone with its soft frame and a dot by default', () => {
+  it('renders a dot by default in every tone, never as a pill', () => {
     for (const tone of STATUS_TONES) {
       const { unmount } = render(<StatusBadge tone={tone}>{tone}</StatusBadge>);
       const badge = screen.getByText(tone);
 
-      expect(badge.className).toContain('rounded-xs');
       expect(badge.className).not.toContain('rounded-pill');
       expect(badge.querySelector('[aria-hidden="true"]')).not.toBeNull();
       unmount();

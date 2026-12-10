@@ -1,9 +1,9 @@
 'use client';
 
-import { IconAlertCircle, IconCheck, IconInfoCircle } from '@tabler/icons-react';
 import { clsx } from 'clsx';
+import { APP_TOAST_TONE_STYLES } from '@/shared/constants/appToast';
 import { Button } from '@/shared/ui/Button';
-import type { AppToastProps, AppToastTone } from '@/shared/types/appToast';
+import type { AppToastProps } from '@/shared/types/appToast';
 
 /**
  * The toast is a status surface, not a floating card: a hairline frame, a
@@ -16,29 +16,8 @@ import type { AppToastProps, AppToastTone } from '@/shared/types/appToast';
  * the page's own cards; the rail tells the tones apart at a glance when two toasts
  * stack, and the icon carries the same state for anyone who cannot see the colour.
  */
-const TONE_STYLES: Record<
-  AppToastTone,
-  { rail: string; chip: string; Icon: typeof IconCheck }
-> = {
-  success: {
-    rail: 'bg-success',
-    chip: 'border-success/30 bg-success-soft text-success',
-    Icon: IconCheck,
-  },
-  error: {
-    rail: 'bg-danger',
-    chip: 'border-danger/30 bg-danger-soft text-danger',
-    Icon: IconAlertCircle,
-  },
-  info: {
-    rail: 'bg-info',
-    chip: 'border-info/30 bg-info-soft text-info',
-    Icon: IconInfoCircle,
-  },
-};
-
 export const AppToast = ({ tone, title, message, action }: AppToastProps) => {
-  const { rail, chip, Icon } = TONE_STYLES[tone];
+  const { rail, chip, Icon } = APP_TOAST_TONE_STYLES[tone];
 
   return (
     <div

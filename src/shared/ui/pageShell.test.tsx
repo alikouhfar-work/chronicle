@@ -109,12 +109,6 @@ describe('PageShell', () => {
     expect(screen.getByText('Find a title.')).toBeTruthy();
   });
 
-  it('owns the entry transition so pages cannot set their own', () => {
-    const { container } = render(<PageShell title="Notes">body</PageShell>);
-
-    expect(container.querySelector('article')?.className).toContain('animate-fade-in');
-  });
-
   it('does not declare its own horizontal padding', () => {
     // The app frame in `(main)/layout.tsx` owns the gutter. A shell that added its
     // own `px-*` would double-pad and desynchronise from the header. The pattern

@@ -4,21 +4,11 @@ import { useCallback, useState, useTransition } from 'react';
 import { clsx } from 'clsx';
 import { IconCheck, IconChevronDown, IconEye } from '@tabler/icons-react';
 import { useRouter } from 'next/navigation';
-import dynamic from 'next/dynamic';
 import { addRewatch } from '@/features/rewatch/actions/addRewatch';
+import { RewatchHistoryModal, WatchActionModal } from '@/features/rewatch/constants/modals';
 import type { RewatchButtonProps } from '@/features/rewatch/types/rewatch';
 import { toastError } from '@/shared/lib/toast';
 import { Button } from '@/shared/ui/Button';
-
-// Both dialogs only exist after a click, so they stay out of the page's first-load graph.
-const RewatchHistoryModal = dynamic(
-  () => import('@/features/rewatch/components/RewatchHistoryModal').then((m) => m.RewatchHistoryModal),
-  { ssr: false },
-);
-const WatchActionModal = dynamic(
-  () => import('@/features/rewatch/components/WatchActionModal').then((m) => m.WatchActionModal),
-  { ssr: false },
-);
 
 /**
  * The movie's watch control: one button with two states.

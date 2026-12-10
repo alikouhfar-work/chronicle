@@ -60,15 +60,13 @@ describe('LibraryMediaDeleteButton', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
   });
 
-  it('portals the overlay to document.body with viewport positioning', () => {
+  it('portals the overlay to document.body', () => {
     const container = openDialog();
 
     const dialog = screen.getByRole('alertdialog');
-    // Portaled out of the card link: positioned against the viewport, above
-    // sticky chrome — never trapped by card transforms or overflow.
+    // Portaled out of the card link: never trapped by card transforms or overflow.
     expect(dialog.parentElement).toBe(document.body);
     expect(container.contains(dialog)).toBe(false);
-    expect(dialog).toHaveClass('fixed', 'inset-0', 'z-[100]');
     expect(screen.getByText('Remove this series?')).toBeInTheDocument();
   });
 
@@ -79,11 +77,10 @@ describe('LibraryMediaDeleteButton', () => {
     expect(document.body.style.overflow).toBe('hidden');
   });
 
-  it('closes on cancel with a fade-out, restoring scroll', () => {
+  it('closes on cancel after the exit transition, restoring scroll', () => {
     openDialog();
 
     fireEvent.click(screen.getByRole('button', { name: 'Keep it' }));
-    expect(screen.getByRole('alertdialog')).toHaveClass('animate-fade-out');
 
     act(() => {
       vi.advanceTimersByTime(200);

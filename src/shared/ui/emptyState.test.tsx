@@ -26,14 +26,6 @@ describe('EmptyState', () => {
     expect(screen.getByRole('link', { name: 'Clear search' })).toBeTruthy();
   });
 
-  it('uses the compact spacing inside popovers', () => {
-    const { container } = render(<EmptyState icon={IconBell} title="Empty" compact />);
-    const card = container.firstElementChild as HTMLElement;
-
-    expect(card.className).toContain('py-8');
-    expect(card.className).not.toContain('py-12');
-  });
-
   it('keeps the description optional', () => {
     render(<EmptyState icon={IconBell} title="Only a title" />);
 

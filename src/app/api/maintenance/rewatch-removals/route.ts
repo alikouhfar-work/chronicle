@@ -18,7 +18,7 @@ export const dynamic = 'force-dynamic';
  * snapshot could no longer be replayed. New removals also purge their owner's
  * expired rows, so this route exists to bound the table when nobody unwatches.
  */
-export const GET = async (request: Request) => {
+export const GET = async (request: Request): Promise<Response>=> {
   const secret = env.cronSecret;
   const authorization = request.headers.get('authorization');
 

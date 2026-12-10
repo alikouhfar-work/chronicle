@@ -19,7 +19,7 @@ export const dynamic = 'force-dynamic';
  * requested it for a few minutes). Deletion is the only destructive action and
  * is limited to objects this deployment minted.
  */
-export const GET = async (request: Request) => {
+export const GET = async (request: Request): Promise<Response>=> {
   const secret = env.cronSecret;
   const authorization = request.headers.get('authorization');
 

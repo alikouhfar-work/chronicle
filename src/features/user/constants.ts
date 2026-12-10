@@ -7,6 +7,8 @@ import {
   IconUserPlus,
   IconUsers,
 } from '@tabler/icons-react';
+import { CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/constants/confirmDialog';
+import type { UsernameState } from '@/features/user/types';
 import type {
   FollowListCopy,
   FollowListKind,
@@ -169,6 +171,21 @@ export const PROFILE_LIBRARY_EMPTY_COPY = {
     description: 'Nothing is tracked on this shelf yet.',
   },
 } as const;
+
+/** The avatar crop's visible square, in CSS pixels. */
+export const AVATAR_CROP_VIEW = 256;
+
+/** The stored portrait's edge, in pixels: 2× the largest place one is drawn. */
+export const AVATAR_CROP_OUTPUT = 512;
+
+/** The largest source image the portrait form accepts, in bytes. */
+export const AVATAR_MAX_SOURCE_BYTES = 4 * 1024 * 1024;
+
+/** How long the remove confirmation outlives the click, matching `ConfirmDialog`. */
+export const AVATAR_CLOSE_ANIMATION_MS = CONFIRM_CLOSE_ANIMATION_MS;
+
+/** The idle result before the username action has run. */
+export const USERNAME_INITIAL_STATE: UsernameState = { success: false };
 
 /** Settings page section headings. Constants, not JSX: the page composes them. */
 export const PROFILE_SETTINGS_COPY = {

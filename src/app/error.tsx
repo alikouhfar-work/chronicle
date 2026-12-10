@@ -3,18 +3,14 @@
 import { useEffect } from 'react';
 import { ErrorState } from '@/shared/ui/ErrorState';
 import { logError } from '@/infra/logging/logger';
-
-type RootErrorProps = {
-  error: Error & { digest?: string };
-  reset: () => void;
-};
+import type { RouteErrorProps } from '@/app/types/errors';
 
 /**
  * Fallback for routes outside the (main) group — sign-in, sign-up, and any
  * future top-level route. Without this they would fall through to the global
  * error page, which replaces the whole document chrome.
  */
-const RootError = ({ error, reset }: RootErrorProps) => {
+const RootError = ({ error, reset }: RouteErrorProps) => {
   useEffect(() => {
     logError({ event: 'route.error', route: 'root', digest: error.digest, error });
   }, [error]);

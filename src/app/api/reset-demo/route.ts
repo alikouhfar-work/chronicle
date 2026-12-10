@@ -77,7 +77,7 @@ const pickReviews = (count: number): string[] => shuffle(SAMPLE_REVIEWS).slice(0
  * account on the database is untouched, which is what lets the demo share one
  * deployment without a second database.
  */
-export const GET = async (request: Request) => {
+export const GET = async (request: Request): Promise<Response>=> {
   const expected = `Bearer ${env.cronSecret}`;
   const received = request.headers.get('authorization');
 

@@ -16,7 +16,7 @@ export const runtime = 'nodejs';
  * points at the bucket/CDN directly; this route then only serves the local-disk
  * development backend and pre-S3 rows.
  */
-export const GET = async (_request: Request, { params }: FilesRouteContext) => {
+export const GET = async (_request: Request, { params }: FilesRouteContext): Promise<Response>=> {
   const { key } = await params;
 
   if (!key?.length || key.some((segment) => segment === '..' || segment.includes('\0'))) {

@@ -5,8 +5,10 @@ import { StatusChange } from '@/shared/ui/StatusChange';
 import type { StatusChangeOption } from '@/shared/types/statusChange';
 import { STATUS_TONE_DOTS } from '@/shared/constants/statusBadge';
 import { SHOWCASE_STATUSES } from '@/app/(main)/design-system/constants';
-
-type ShowcaseStatus = (typeof SHOWCASE_STATUSES)[number]['id'];
+import type {
+  ShowcaseStatusChangeSpecimenProps,
+  ShowcaseStatusId,
+} from '@/app/(main)/design-system/types';
 
 /**
  * The tracking status control, live: the specimen is the shared component, so the
@@ -19,12 +21,10 @@ type ShowcaseStatus = (typeof SHOWCASE_STATUSES)[number]['id'];
  */
 export const ShowcaseStatusChangeSpecimen = ({
   variant = 'default',
-}: {
-  variant?: 'default' | 'derived' | 'locked';
-}) => {
-  const [value, setValue] = useState<ShowcaseStatus>('WATCHING');
+}: ShowcaseStatusChangeSpecimenProps) => {
+  const [value, setValue] = useState<ShowcaseStatusId>('WATCHING');
 
-  const options: StatusChangeOption<ShowcaseStatus>[] = SHOWCASE_STATUSES.map((status) => ({
+  const options: StatusChangeOption<ShowcaseStatusId>[] = SHOWCASE_STATUSES.map((status) => ({
     id: status.id,
     label: status.label,
     dotClassName: STATUS_TONE_DOTS[status.tone],

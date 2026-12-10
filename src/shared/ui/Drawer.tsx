@@ -3,27 +3,12 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { IconX } from '@tabler/icons-react';
+import { DRAWER_PLACEMENT } from '@/shared/constants/drawer';
 import { useHasHydrated } from '@/shared/hooks/useHasHydrated';
+import { DRAWER_FOCUSABLE } from '@/shared/constants/drawer';
 import { Avatar } from '@/shared/ui/Avatar';
 import { IconButton } from '@/shared/ui/IconButton';
-import type { DrawerProps, DrawerSide } from '@/shared/types/drawer';
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-/**
- * Where the panel sits and which way it slides.
- *
- * Kept as data rather than a chain of ternaries: every placement needs the same three
- * facts (the offscreen transform, the edge it docks to, the corner that stays square),
- * and writing them per-branch is how the first version ended up with a rounded corner
- * on a panel that touches the top edge.
- */
-const PLACEMENT: Record<DrawerSide, { offscreen: string; dock: string; corner: string }> = {
-  left: { offscreen: '-translate-x-full', dock: 'inset-y-0 left-0', corner: 'surface-docked-left' },
-  right: { offscreen: 'translate-x-full', dock: 'inset-y-0 right-0', corner: 'surface-docked-right' },
-  bottom: { offscreen: 'translate-y-full', dock: 'inset-x-0 bottom-0', corner: 'surface-docked-bottom' },
-};
+import type { DrawerProps } from '@/shared/types/drawer';
 
 /**
  * A side panel over the page.
@@ -105,7 +90,7 @@ export const Drawer = ({
       const panel = panelRef.current;
       if (!panel) return;
 
-      const stops = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+      const stops = [...panel.querySelectorAll<HTMLElement>(DRAWER_FOCUSABLE)].filter(
         (element) => element.offsetParent !== null,
       );
       const first = stops[0];
@@ -149,7 +134,7 @@ export const Drawer = ({
 
   if (!hydrated) return null;
 
-  const placement = PLACEMENT[side];
+  const placement = DRAWER_PLACEMENT[side];
 
   return createPortal(
     <div

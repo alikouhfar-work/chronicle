@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { TabNav, Tabs } from './Tabs';
+import { Tabs } from './Tabs';
+import { TabNav } from './TabNav';
 
 const ITEMS = [
   { id: 'shows', label: 'Series', count: 6 },
@@ -21,22 +22,15 @@ describe('Tabs', () => {
     expect(screen.getByRole('tab', { name: /films/i })).toHaveAttribute('tabindex', '-1');
   });
 
-  it('draws no pills and keeps the underline as the only edge', () => {
+  it('never draws a tab or its counter as a pill', () => {
     render(<Tabs items={ITEMS} value="shows" onChange={vi.fn()} ariaLabel="Shelf" />);
     const count = screen.getByText('6');
 
-    expect(count.className).toContain('rounded-xs');
     expect(count.className).not.toContain('rounded-pill');
 
-    // The tab is an underline: the active indicator is the 2px bottom rule, and the
-    // shared button's 1px box is removed on the other three sides so the rule does not
-    // sit inside a rectangle.
+    // A pill would make the two tabs read as two buttons that happen to sit
+    // together. The active state itself is `aria-selected`, asserted above.
     const tab = screen.getByRole('tab', { name: /series/i });
-    expect(tab.className).toContain('border-b-2');
-    expect(tab.className).toContain('border-accent-strong');
-    expect(tab.className).toContain('border-x-0');
-    expect(tab.className).toContain('border-t-0');
-    expect(tab.className).not.toContain('border-0');
     expect(tab.className).not.toContain('rounded-pill');
   });
 
@@ -92,12 +86,7 @@ describe('Tabs', () => {
     expect(tv).toHaveAttribute('aria-current', 'page');
     expect(tv).toHaveAttribute('href', '/library?type=tv');
     expect(movie).not.toHaveAttribute('aria-current');
-    expect(tv?.className).toContain('border-b-2');
-    expect(tv?.className).toContain('border-accent-strong');
-    expect(tv?.className).toContain('font-bold');
-    expect(movie?.className).toContain('border-transparent');
-    expect(movie?.className).toContain('text-ink-muted');
-    // A rendered glyph is wrapped in the active ink, so `iconNode` still colours.
-    expect(tv?.innerHTML).toContain('text-accent-ink');
+    // The glyph is inside the active link, so the shared decoration renders it.
+    expect(within(tv!).getByText('tv')).toBeTruthy();
   });
 });

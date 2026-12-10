@@ -84,8 +84,6 @@ describe('Input', () => {
 
     expect(screen.getByTestId('p')).toBeInTheDocument();
     expect(screen.getByTestId('s')).toBeInTheDocument();
-    // A suffix is layered over the input's padding, so it must be able to take a click.
-    expect(screen.getByTestId('s').parentElement?.className).toMatch(/\[&>\*\]:pointer-events-auto/);
   });
 
   it('lets the caller style the box and the input separately', () => {

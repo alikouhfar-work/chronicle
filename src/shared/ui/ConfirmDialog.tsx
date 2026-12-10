@@ -3,18 +3,9 @@
 import { useCallback, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { IconAlertTriangle } from '@tabler/icons-react';
+import { FOCUSABLE } from '@/shared/lib/focusable';
 import { Button } from '@/shared/ui/Button';
 import type { ConfirmDialogProps } from '@/shared/types/confirmDialog';
-
-/**
- * The close animation is a class on the outgoing element, so the component has to
- * outlive the click by the length of the fade. Kept as a named constant so a test
- * can advance the clock by exactly this much instead of guessing.
- */
-export const CONFIRM_CLOSE_ANIMATION_MS = 150;
-
-const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * A destructive confirmation. See `confirmDialog.ts` for why it portals, why it

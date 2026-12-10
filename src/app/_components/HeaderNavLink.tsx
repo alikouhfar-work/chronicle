@@ -2,9 +2,8 @@
 
 import Link, { useLinkStatus } from 'next/link';
 import { IconLoader2 } from '@tabler/icons-react';
+import { HEADER_NAV_ICON_SIZE } from '@/app/_components/constants';
 import type { HeaderNavLinkProps } from './types/headerNav';
-
-const ICON_SIZE = 14;
 
 /**
  * The link's own pending state, read from the router rather than tracked by hand.
@@ -34,9 +33,9 @@ export const HeaderNavLink = ({ item, activeTab }: HeaderNavLinkProps) => {
       }`}
     >
       {pending ? (
-        <IconLoader2 size={ICON_SIZE} className="animate-spin" />
+        <IconLoader2 size={HEADER_NAV_ICON_SIZE} className="animate-spin" />
       ) : (
-        <Icon size={ICON_SIZE} className={activeTab ? 'text-on-accent' : 'text-ink-muted'} />
+        <Icon size={HEADER_NAV_ICON_SIZE} className={activeTab ? 'text-on-accent' : 'text-ink-muted'} />
       )}
       <span>{item.title}</span>
     </Link>

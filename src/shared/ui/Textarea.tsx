@@ -1,6 +1,10 @@
-import type { CSSProperties, Ref, TextareaHTMLAttributes } from 'react';
 import { clsx } from 'clsx';
-import type { InputSize, InputVariant } from '@/shared/types/input';
+import {
+  TEXTAREA_PADDING,
+  TEXTAREA_TYPE_CLASS,
+  TEXTAREA_VARIANT_CLASS,
+} from '@/shared/constants/textareaClasses';
+import type { TextareaProps } from '@/shared/types/textarea';
 
 /**
  * A multi-line field.
@@ -16,36 +20,6 @@ import type { InputSize, InputVariant } from '@/shared/types/input';
  * Width, rows and resize stay the caller's, because a composer and a report note
  * genuinely differ.
  */
-export type TextareaProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'size'> & {
-  variant?: InputVariant;
-  /** Padding and type register only — the box grows with its content. */
-  size?: InputSize;
-  invalid?: boolean;
-  className?: string;
-  textareaClassName?: string;
-  style?: CSSProperties;
-  textareaStyle?: CSSProperties;
-  ref?: Ref<HTMLTextAreaElement>;
-};
-
-const VARIANT_CLASS: Record<InputVariant, string> = {
-  default: 'input-box--default',
-  raised: 'input-box--raised',
-  soft: 'input-box--soft',
-};
-
-/** The value's type register — the same classes `Input` applies for its size. */
-const TYPE_CLASS: Record<InputSize, string> = {
-  sm: 'input-type--sm',
-  md: 'input-type--md',
-  lg: 'input-type--lg',
-};
-
-const PADDING: Record<InputSize, string> = {
-  sm: 'px-2.5 py-1.5',
-  md: 'px-3 py-2',
-  lg: 'px-3.5 py-3',
-};
 
 export const Textarea = ({
   variant = 'default',
@@ -61,8 +35,8 @@ export const Textarea = ({
   <div
     className={clsx(
       'input-box block',
-      VARIANT_CLASS[variant],
-      TYPE_CLASS[size],
+      TEXTAREA_VARIANT_CLASS[variant],
+      TEXTAREA_TYPE_CLASS[size],
       invalid && 'input-box--invalid',
       className,
     )}
@@ -74,7 +48,7 @@ export const Textarea = ({
       aria-invalid={invalid || undefined}
       className={clsx(
         'block w-full resize-y border-0 bg-transparent text-ink placeholder:text-ink-subtle',
-        PADDING[size],
+        TEXTAREA_PADDING[size],
         textareaClassName,
       )}
       style={textareaStyle}

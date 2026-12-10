@@ -3,14 +3,8 @@
 import { useState } from 'react';
 import { FollowDrawer } from '@/features/user/components/FollowDrawer';
 import { ProfileRail } from '@/features/user/components/ProfileRail';
-import type { ProfileRailProps } from '@/features/user/types/profileRail';
+import type { ProfileRailWithDrawerProps } from '@/features/user/types/profileRailWithDrawer';
 import type { FollowDrawerTab } from '@/shared/types/drawer';
-
-type ProfileRailWithDrawerProps = ProfileRailProps & {
-  handle: string;
-  /** Needed to tell "you follow" from "follows you" — see FollowDrawerProps. */
-  viewerHandle: string | null;
-};
 
 /**
  * The identity rail, with its follow-graph drawer.

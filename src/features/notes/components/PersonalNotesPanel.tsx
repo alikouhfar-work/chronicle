@@ -10,17 +10,11 @@ import { NoteComposer } from '@/features/notes/components/NoteComposer';
 import { NoteRow } from '@/features/notes/components/NoteRow';
 import { NotesRatingSummary } from '@/features/notes/components/NotesRatingSummary';
 import { toNoteView } from '@/features/notes/lib/toNoteView';
+import { TRACKING_STATUS_LABELS } from '@/features/notes/constants';
 import type { NoteView } from '@/features/notes/types';
 import type { PersonalNotesPanelProps } from '@/features/notes/types/personalNotesPanel';
 import { toastError } from '@/shared/lib/toast';
 import { Button } from '@/shared/ui/Button';
-
-const STATUS_LABELS: Record<string, string> = {
-  PLAN_TO_WATCH: 'Plan to watch',
-  WATCHING: 'Watching',
-  COMPLETED: 'Completed',
-  DROPPED: 'Dropped',
-};
 
 /**
  * Personal tab: a rating that stands on its own, plus any number of private
@@ -111,7 +105,9 @@ export const PersonalNotesPanel = ({
     setNotes((previous) => previous.filter((note) => note.id !== noteId));
   };
 
-  const statusLabel = trackingStatus ? (STATUS_LABELS[trackingStatus] ?? trackingStatus) : null;
+  const statusLabel = trackingStatus
+    ? (TRACKING_STATUS_LABELS[trackingStatus] ?? trackingStatus)
+    : null;
 
   return (
     <div className="glass-card space-y-5 rounded-card border border-line p-6">

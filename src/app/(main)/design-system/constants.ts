@@ -9,11 +9,22 @@
  * Nothing in this file is product copy: it is specimen text, which is why it lives
  * with the constants and not in a component.
  */
+import {
+  IconBookmark,
+  IconCheck,
+  IconDeviceTv,
+  IconMovie,
+  IconStar,
+  IconTrash,
+} from '@tabler/icons-react';
+import { STATUS_TONES } from '@/shared/constants/statusBadge';
 import type { AvatarSize } from '@/shared/types/avatar';
 import type { ButtonSize, ButtonTone, ButtonVariant, IconButtonSize } from '@/shared/types/button';
+import type { DrawerSide } from '@/shared/types/drawer';
 import type { InputSize, InputVariant } from '@/shared/types/input';
 import type { SkeletonRadius } from '@/shared/types/skeleton';
-import type { ShowcaseToast } from '@/app/(main)/design-system/types';
+import type { TabItem, TabNavItem } from '@/shared/types/tabs';
+import type { ShowcaseNav, ShowcaseTab, ShowcaseToast } from '@/app/(main)/design-system/types';
 
 /** Every status a tracking chip can carry, and the soft fill that reads with it. */
 export const SHOWCASE_STATUSES = [
@@ -22,6 +33,16 @@ export const SHOWCASE_STATUSES = [
   { id: 'COMPLETED', label: 'Completed', tone: 'success' },
   { id: 'DROPPED', label: 'Dropped', tone: 'danger' },
 ] as const;
+
+/** The visible label for each tone: the chip is named in words, never colour alone. */
+export const SHOWCASE_BADGE_LABELS: Record<(typeof STATUS_TONES)[number], string> = {
+  neutral: 'Neutral',
+  accent: 'Accent',
+  success: 'Success',
+  warning: 'Warning',
+  danger: 'Danger',
+  info: 'Info',
+};
 
 export const SHOWCASE_INPUT_VARIANTS = [
   { id: 'default', label: 'default', note: 'sunken well on a canvas or card' },
@@ -84,6 +105,35 @@ export const SHOWCASE_SKELETON_RADII = [
   { id: 'pill', label: 'pill — an avatar or counter' },
   { id: 'none', label: 'none — a tab or a rule' },
 ] as const satisfies readonly { id: SkeletonRadius; label: string }[];
+
+/** The stateful strip: an icon with a count, a count at zero, and a status dot. */
+export const SHOWCASE_TAB_ITEMS: readonly TabItem<ShowcaseTab>[] = [
+  { id: 'series', label: 'Series', icon: IconDeviceTv, count: 6 },
+  { id: 'films', label: 'Films', icon: IconMovie, count: 0 },
+  { id: 'watchlist', label: 'Watchlist', icon: IconBookmark, dotClassName: 'bg-warning' },
+];
+
+/** The same three as addresses, so middle-click and back work like any link row. */
+export const SHOWCASE_TAB_NAV_ITEMS: readonly TabNavItem<ShowcaseNav>[] = [
+  { id: 'series', label: 'Series', href: '/design-system?tab=series', count: 6 },
+  { id: 'films', label: 'Films', href: '/design-system?tab=films', count: 0 },
+  {
+    id: 'watchlist',
+    label: 'Watchlist',
+    href: '/design-system?tab=watchlist',
+    dotClassName: 'bg-warning',
+  },
+];
+
+/** Menu rows without `onSelect`: each mount supplies the handler from its own state. */
+export const SHOWCASE_DROPDOWN_ITEMS = [
+  { id: 'track', label: 'Track this title', icon: IconStar },
+  { id: 'watched', label: 'Mark all episodes watched', icon: IconCheck },
+  { id: 'delete', label: 'Delete from library', icon: IconTrash, tone: 'danger' as const },
+];
+
+/** The drawer's three docks, in the order the gallery opens them. */
+export const SHOWCASE_DRAWER_SIDES: readonly DrawerSide[] = ['left', 'right', 'bottom'];
 
 /** Copy for the toast specimens; the tone is what varies, not the words. */
 export const SHOWCASE_TOASTS: readonly ShowcaseToast[] = [

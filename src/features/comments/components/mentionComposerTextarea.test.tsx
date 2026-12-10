@@ -2,17 +2,20 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MentionComposerTextarea } from '@/features/comments/components/MentionComposerTextarea';
 
-const user = { id: 'user-1', username: 'alice', name: 'Alice Adams', image: null };
+const mocks = vi.hoisted(() => ({ searchUsers: vi.fn() }));
+
+vi.mock('@/features/user', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/features/user')>()),
+  searchUsers: mocks.searchUsers,
+}));
+
+const user = { id: 'user-1', username: 'alice', name: 'Alice Adams', image: null, isFollowed: false };
 
 describe('MentionComposerTextarea', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => vi.clearAllMocks());
 
   it('opens on @, inserts the selected handle, and records its id in a hidden field', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ users: [user] }),
-    });
-    vi.stubGlobal('fetch', fetchMock);
+    mocks.searchUsers.mockResolvedValue({ ok: true, users: [user] });
     const onChange = vi.fn();
     const onMentionIdsChange = vi.fn();
     const { rerender } = render(
@@ -27,7 +30,7 @@ describe('MentionComposerTextarea', () => {
     const textarea = screen.getByRole('combobox', { name: 'Write a review' }) as HTMLTextAreaElement;
     fireEvent.change(textarea, { target: { value: 'Hello @al' } });
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/users/search?q=al', expect.any(Object)));
+    await waitFor(() => expect(mocks.searchUsers).toHaveBeenCalledWith('al'));
     await screen.findByRole('option', { name: /alice.*@alice/i });
     fireEvent.click(screen.getByRole('option', { name: /alice.*@alice/i }));
 

@@ -27,7 +27,7 @@ const authorized = (request: Request): boolean => {
   return Boolean(secret) && request.headers.get('authorization') === `Bearer ${secret}`;
 };
 
-export const GET = async (request: Request) => {
+export const GET = async (request: Request): Promise<Response>=> {
   if (!authorized(request)) {
     return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
   }
@@ -41,7 +41,7 @@ export const GET = async (request: Request) => {
   }
 };
 
-export const POST = async (request: Request) => {
+export const POST = async (request: Request): Promise<Response>=> {
   if (!authorized(request)) {
     return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
   }

@@ -2,7 +2,7 @@ import { IconUsers } from '@tabler/icons-react';
 import { FollowList } from '@/features/user/components/FollowList';
 import { PROFILE_GRAPH_COPY } from '@/features/user/constants';
 import type { ProfileGraphPageProps } from '@/features/user/types/profileGraph';
-import { TabNav } from '@/shared/ui/Tabs';
+import { TabNav } from '@/shared/ui/TabNav';
 
 /**
  * One direction of the follow graph, as its own page.

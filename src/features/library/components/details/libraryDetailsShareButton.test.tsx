@@ -1,9 +1,11 @@
 'use client';
 
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import toast from 'react-hot-toast';
 import { LibraryDetailsShareButton } from './LibraryDetailsShareButton';
+import { server } from '@/test/msw';
 
 vi.mock('react-hot-toast', () => ({
   default: { custom: vi.fn(), dismiss: vi.fn() },
@@ -38,7 +40,7 @@ describe('LibraryDetailsShareButton', () => {
       configurable: true,
     });
     // No network in tests — poster attach falls back to the poster URL in text.
-    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    server.use(http.get('https://image.tmdb.org/*', () => HttpResponse.error()));
   });
 
   afterEach(() => {
@@ -80,7 +82,7 @@ describe('LibraryDetailsShareButton', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Share Severance' }));
     });
 
-    expect(share).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     const calls = share.mock.calls as unknown as Array<
       [{ title: string; text: string; url: string }]
     >;
@@ -128,7 +130,7 @@ describe('LibraryDetailsShareButton', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Share Severance' }));
     });
 
-    expect(toast.custom).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(toast.custom).toHaveBeenCalled());
     expect(screen.queryByText('Copied!')).not.toBeInTheDocument();
   });
 
@@ -161,7 +163,7 @@ describe('LibraryDetailsShareButton', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Share Severance' }));
     });
 
-    expect(share).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
     const calls = share.mock.calls as unknown as Array<
       [{ title: string; text: string; url: string }]
     >;

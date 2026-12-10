@@ -39,3 +39,5 @@ export type { ProfileGraphRouteProps } from './types/profileGraphRoute';
 export type { ProfilePageProps } from './types/profilePage';
 export type { ProfileSettingsFigure, ProfileSettingsGraphRow } from './types/profileSettings';
 export { resetSearchRateLimit } from './lib/searchRateLimit';
+export { searchUsers } from './actions/searchUsers';
+export type { SearchUsersResult, UserSearchRow } from './types/searchUsers';

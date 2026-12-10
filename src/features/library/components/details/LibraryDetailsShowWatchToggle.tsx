@@ -4,7 +4,7 @@ import { IconEye, IconLoader2 } from '@tabler/icons-react';
 import { markShowWatched } from '@/features/show';
 import type { LibraryDetailsShowWatchToggleProps } from '@/features/library/types/libraryDetailsShowWatchToggle';
 import { useServerAction } from '@/shared/hooks/useServerAction';
-import { DropdownItem } from '@/shared/ui/Dropdown';
+import { DropdownItem } from '@/shared/ui/DropdownItem';
 
 /**
  * The whole-show bulk write, as a row in the title's overflow menu.

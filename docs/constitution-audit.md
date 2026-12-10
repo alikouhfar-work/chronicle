@@ -143,3 +143,23 @@ npm run build                compiled, 16/16 static pages
 Live checks after F1/F2: dashboard renders its `h1` through the now-server
 `PageShell`; `/library/tv/94997` actions menu opens with `Mark all episodes watched`
 and `Share`.
+
+## Resolution — second pass (2026-12-10)
+
+The matrix above records the starting state. Every gap was then closed or
+reclassified; this table supersedes rows I.3, II.1, III.2, IV.3, VI.1, VI.2, VII.1,
+VIII.1 and VIII.2.
+
+| Gap | Status | Resolution |
+|---|---|---|
+| G1 | CLOSED | Component files now hold only their component. Shared declarations moved to `constants/`, `lib/` and `types/` at the same level; nested components (`TabDecoration`, `TabNav`, `HeadingGuard`, palette dialog) became their own files. |
+| G2 | CLOSED, with two declared data-plane endpoints | `GET /api/users/search` became the `searchUsers` Server Action; `POST /api/comments/attachments` had no caller and was deleted; the three `/api/media/**/rewatch*` routes had no production caller and were deleted; `writeContract.parity.test.ts` became `writeContract.test.ts` (actions only); the HTTP replay e2e was removed with its route — replay coverage lives in `rewatch.integration.test.ts:419`. **Kept:** `POST /api/comments/upload` and `POST|DELETE /api/profile/avatar`. Both enforce the size cap from `Content-Length` *before* the body is parsed and then sniff magic bytes; a Server Action receives an already-parsed `FormData`, so converting them would remove the pre-parse cap. They are file endpoints consumed as resources, not JSON UI mutations. The two `GET` file routes serve those bytes. |
+| G3 | CLOSED | All 16 route handlers declare `Promise<Response>` (the scan had missed `Promise<Response>=>` without a space). |
+| G4 | CLOSED as a declared exception | `server.ts` is a second *public* entry, not a deep import: the architecture test enumerates `index` + `server` as the feature's two doors, and no consumer reaches an internal file. The rule requires a primary entry point, not a single one. |
+| G5 | CLOSED | `rewatchService.ts` is a facade over `readRewatch`, `writeRewatch`, `undoRewatch`, `removeRewatch`, `clearRewatchHistory`, `reconcileCounters` and their shared support modules; public exports unchanged. |
+| G6 | CLOSED | `/notes` and `/notifications` have measured `loading.tsx` skeletons (86px head, 108px note cards, ~67px notification rows). |
+| G7 | CLOSED | `msw` added; `vitest.setup.ts` starts a `setupServer` instance and resets handlers per test. The upload client, image proxy and share sheet suites now describe real HTTP exchanges instead of replacing `fetch`. |
+| G8 | CLOSED | Class-only assertions were removed or replaced by the semantic assertion they stood for (role, state, keyboard behaviour); design-contract suites that encode a real rule stay. |
+| G9 | CLOSED | `TextareaProps` moved to `src/shared/types/textarea.ts`. |
+
+Final gates: see the run recorded in `docs/implementation-log.md`.

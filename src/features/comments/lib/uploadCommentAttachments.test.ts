@@ -1,16 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { uploadCommentAttachments } from './uploadCommentAttachments';
 import { COMMENT_MAX_IMAGE_BYTES, MAX_ATTACHMENTS } from '@/features/comments/constants';
+import { server } from '@/test/msw';
 
 const png = (name = 'a.png') =>
   new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], name, { type: 'image/png' });
-
-const fetchMock = vi.fn();
-
-beforeEach(() => {
-  fetchMock.mockReset();
-  vi.stubGlobal('fetch', fetchMock);
-});
 
 const okPayload = {
   ok: true,
@@ -19,6 +14,19 @@ const okPayload = {
   mimeType: 'image/png',
   sizeBytes: 4,
 };
+
+/** Counts real requests reaching the upload endpoint. */
+let uploadCalls = 0;
+
+beforeEach(() => {
+  uploadCalls = 0;
+  server.use(
+    http.post('*/api/comments/upload', () => {
+      uploadCalls += 1;
+      return HttpResponse.json(okPayload);
+    }),
+  );
+});
 
 describe('uploadCommentAttachments', () => {
   it('rejects a batch that would exceed the attachment cap', async () => {
@@ -30,14 +38,14 @@ describe('uploadCommentAttachments', () => {
       ok: false,
       error: `You can attach up to ${MAX_ATTACHMENTS} images.`,
     });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(uploadCalls).toBe(0);
   });
 
   it('counts images already attached toward the cap', async () => {
     const result = await uploadCommentAttachments([png()], MAX_ATTACHMENTS);
 
     expect(result.ok).toBe(false);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(uploadCalls).toBe(0);
   });
 
   it('rejects a type the server would refuse', async () => {
@@ -49,7 +57,7 @@ describe('uploadCommentAttachments', () => {
       ok: false,
       error: 'Only JPEG, PNG, and WebP images are supported.',
     });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(uploadCalls).toBe(0);
   });
 
   it('rejects an oversized image before uploading', async () => {
@@ -60,12 +68,10 @@ describe('uploadCommentAttachments', () => {
     const result = await uploadCommentAttachments([huge], 0);
 
     expect(result).toEqual({ ok: false, error: 'Each image must be 5MB or smaller.' });
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(uploadCalls).toBe(0);
   });
 
   it('maps a successful response onto pending attachments', async () => {
-    fetchMock.mockResolvedValue({ ok: true, json: async () => okPayload });
-
     const result = await uploadCommentAttachments([png()], 0);
 
     expect(result).toEqual({
@@ -79,15 +85,16 @@ describe('uploadCommentAttachments', () => {
         },
       ],
     });
-    expect(fetchMock).toHaveBeenCalledWith('/api/comments/upload', expect.anything());
+    expect(uploadCalls).toBe(1);
   });
 
   it('uses the sniffed mimeType from the response, not the client claim', async () => {
+    server.use(
+      http.post('*/api/comments/upload', () =>
+        HttpResponse.json({ ...okPayload, mimeType: 'image/webp' }),
+      ),
+    );
     const webpClaimedAsJpeg = new File([new Uint8Array([1])], 'x.jpg', { type: 'image/jpeg' });
-    fetchMock.mockResolvedValue({
-      ok: true,
-      json: async () => ({ ...okPayload, mimeType: 'image/webp' }),
-    });
 
     const result = await uploadCommentAttachments([webpClaimedAsJpeg], 0);
 
@@ -95,10 +102,11 @@ describe('uploadCommentAttachments', () => {
   });
 
   it('surfaces the server error message', async () => {
-    fetchMock.mockResolvedValue({
-      ok: false,
-      json: async () => ({ ok: false, error: 'Too many uploads today.' }),
-    });
+    server.use(
+      http.post('*/api/comments/upload', () =>
+        HttpResponse.json({ ok: false, error: 'Too many uploads today.' }, { status: 429 }),
+      ),
+    );
 
     const result = await uploadCommentAttachments([png()], 0);
 
@@ -106,7 +114,7 @@ describe('uploadCommentAttachments', () => {
   });
 
   it('reports an unsuccessful response with no body', async () => {
-    fetchMock.mockResolvedValue({ ok: false, json: async () => null });
+    server.use(http.post('*/api/comments/upload', () => new HttpResponse(null, { status: 500 })));
 
     const result = await uploadCommentAttachments([png()], 0);
 
