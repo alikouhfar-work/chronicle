@@ -7,4 +7,6 @@ export type WatchActionButtonsProps = {
   busy: boolean;
   onRewatch: () => void;
   onUnwatch: () => void;
+  /** Present when the caller can open the watch-history dialog from here. */
+  onOpenHistory?: () => void;
 };

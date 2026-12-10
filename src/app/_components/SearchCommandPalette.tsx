@@ -4,8 +4,10 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { IconLoader2, IconSearch, IconSearchOff, IconX } from '@tabler/icons-react';
+import { IconButton } from '@/shared/ui/IconButton';
 import { Input } from '@/shared/ui/Input';
 import { usePaletteSearch } from '@/app/_components/hooks/usePaletteSearch';
+import { usePaletteAdd } from '@/app/_components/hooks/usePaletteAdd';
 import { usePaletteKeyboard } from '@/app/_components/hooks/usePaletteKeyboard';
 import { SearchPaletteRow } from '@/app/_components/SearchPaletteRow';
 import { groupPaletteEntries } from '@/features/search';
@@ -31,14 +33,24 @@ export const SearchCommandPalette = ({ open, onOpenChange }: SearchCommandPalett
 const PaletteDialog = ({ onOpenChange }: { onOpenChange: (open: boolean) => void }) => {
   const router = useRouter();
   const { query, setQuery, entries, loading, error, empty } = usePaletteSearch();
+  const { add, addingId, isAdded } = usePaletteAdd();
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const select = useCallback(
-    (entry: PaletteEntry): void => {
+    async (entry: PaletteEntry): Promise<void> => {
+      // A catalogue row is not in the library yet, so its `/library/<type>/<id>` URL
+      // has no local row to render and lands on a not-found. Opening it therefore
+      // means writing it first; a failed write stays in the palette with its toast,
+      // because navigating would only show the error page.
+      if (entry.kind === 'catalogue' && !isAdded(entry.id)) {
+        const added = await add(entry);
+        if (!added) return;
+      }
+
       onOpenChange(false);
       router.push(entry.href);
     },
-    [onOpenChange, router],
+    [add, isAdded, onOpenChange, router],
   );
 
   const { activeIndex, setActive, inputRef } = usePaletteKeyboard({
@@ -141,21 +153,23 @@ const PaletteDialog = ({ onOpenChange }: { onOpenChange: (open: boolean) => void
             variant="default"
             size="md"
             prefix={<IconSearch size={17} aria-hidden />}
-            inputClassName="text-base font-medium"
+            inputClassName="font-medium"
             className="h-full rounded-none border-0 bg-transparent hover:border-0"
           />
           {loading && <IconLoader2 size={15} className="shrink-0 animate-spin text-ink-subtle" aria-hidden />}
           <kbd className="hidden shrink-0 rounded-xs border border-line bg-surface-soft px-1.5 py-0.5 font-mono text-micro text-ink-subtle sm:inline">
             esc
           </kbd>
-          <button
+          <IconButton
             type="button"
+            variant="outline"
+            tone="neutral"
+            size="md"
             onClick={() => onOpenChange(false)}
             aria-label="Close search"
-            className="grid size-8 shrink-0 place-items-center rounded-pill border border-line text-ink-muted sm:hidden"
-          >
-            <IconX size={16} />
-          </button>
+            icon={<IconX size={16} />}
+            className="sm:hidden"
+          />
         </div>
 
         <div
@@ -198,7 +212,10 @@ const PaletteDialog = ({ onOpenChange }: { onOpenChange: (open: boolean) => void
                       entry={entry}
                       active={entry.id === activeId}
                       onHover={() => setActive(entries.findIndex((item: PaletteEntry) => item.id === entry.id))}
-                      onSelect={() => select(entry)}
+                      onSelect={() => void select(entry)}
+                      onAdd={() => void add(entry)}
+                      adding={addingId === entry.id}
+                      added={isAdded(entry.id)}
                     />
                   ))}
                 </ul>

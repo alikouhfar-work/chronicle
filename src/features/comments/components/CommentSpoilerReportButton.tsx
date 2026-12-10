@@ -6,6 +6,7 @@ import { reportComment } from '@/features/comments/actions/reportComment';
 import { COMMENT_SPOILER_REPORT_REASON } from '@/features/comments/constants';
 import type { CommentSpoilerReportButtonProps } from '@/features/comments/types/commentReport';
 import { toastError, toastSuccess } from '@/shared/lib/toast';
+import { Button } from '@/shared/ui/Button';
 
 /**
  * One-tap spoiler flag. It writes the same `CommentReport` row the reason form
@@ -66,21 +67,19 @@ export const CommentSpoilerReportButton = ({
   }
 
   return (
-    <button
+    <Button
       type="button"
       onClick={() => void flag()}
       disabled={sending}
-      aria-busy={sending}
+      loading={sending}
       aria-label="Report this review as an unmarked spoiler"
       title="Report spoiler"
-      className="flex cursor-pointer items-center gap-1 rounded-xs bg-surface-soft px-2 py-1 text-micro font-medium text-ink-muted transition-colors hover:bg-warning-soft hover:text-rating disabled:cursor-wait disabled:opacity-60"
+      variant="soft"
+      tone="neutral"
+      size="sm"
+      icon={<IconEyeOff size={11} />}
     >
-      {sending ? (
-        <IconLoader2 size={11} className="animate-spin motion-reduce:animate-none" />
-      ) : (
-        <IconEyeOff size={11} />
-      )}
       Report spoiler
-    </button>
+    </Button>
   );
 };

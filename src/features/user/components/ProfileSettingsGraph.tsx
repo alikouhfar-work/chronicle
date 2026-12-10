@@ -5,6 +5,7 @@ import { IconArrowUpRight } from '@tabler/icons-react';
 import { AvatarStack } from '@/features/user/components/AvatarStack';
 import type { ProfileSettingsGraphProps } from '@/features/user/types/profileSettings';
 import type { FollowDrawerTab } from '@/shared/types/drawer';
+import { Button } from '@/shared/ui/Button';
 
 /**
  * Your two follow lists, as ways into the people on them.
@@ -48,12 +49,13 @@ export const ProfileSettingsGraph = ({
           </>
         );
 
-        const className =
-          'flex min-h-[54px] w-full items-center gap-3 rounded-control border border-line bg-surface-soft px-[14px] py-2 text-left transition-colors';
+        const layout =
+          'flex min-h-[54px] w-full items-center gap-3 rounded-control px-[14px] py-2 text-left';
+        const surface = 'border border-line bg-surface-soft transition-colors';
 
         if (!row.href) {
           return (
-            <div key={row.id} className={className}>
+            <div key={row.id} className={`${layout} ${surface}`}>
               {body}
             </div>
           );
@@ -65,7 +67,7 @@ export const ProfileSettingsGraph = ({
               key={row.id}
               href={row.href}
               aria-label={`${row.count} ${row.label.toLowerCase()} — ${row.hint}`}
-              className={`${className} hover:border-line-control hover:bg-surface-raised`}
+              className={`${layout} ${surface} hover:border-line-control hover:bg-surface-raised`}
             >
               {body}
             </Link>
@@ -73,16 +75,19 @@ export const ProfileSettingsGraph = ({
         }
 
         return (
-          <button
+          <Button
             key={row.id}
             type="button"
+            variant="soft"
+            tone="neutral"
+            size="md"
             onClick={() => onOpen(tab)}
             aria-label={`${row.count} ${row.label.toLowerCase()} — ${row.hint}`}
             aria-haspopup="dialog"
-            className={`${className} cursor-pointer hover:border-line-control hover:bg-surface-raised`}
+            className={layout}
           >
             {body}
-          </button>
+          </Button>
         );
       })}
     </div>

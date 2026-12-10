@@ -10,6 +10,7 @@ import { buildShareMessage } from '@/features/library/lib/buildShareMessage';
 import { toastError } from '@/shared/lib/toast';
 import type { ShareState } from '@/features/library/types/shareState';
 import { copyMessage, fetchPosterFile, isDismissal } from '@/features/library/lib/libraryDetailsShare';
+import { Button } from '@/shared/ui/Button';
 
 /** Best-effort poster attach for the native sheet (falls back to a poster URL in text). */
 
@@ -17,6 +18,7 @@ export const LibraryDetailsShareButton = ({
   media,
   mediaType,
   credits,
+  variant = 'control',
 }: LibraryDetailsShareButtonProps) => {
   const [state, setState] = useState<ShareState>('idle');
 
@@ -66,29 +68,39 @@ export const LibraryDetailsShareButton = ({
     else toastError('Could not copy the link. Please try again.');
   };
 
-  // A menu row, not a bordered pill: this control only ever renders inside the
-  // title's actions menu, and a nested button there read as a second panel.
+  // A header control for movies; a menu row for TV, where the title's only other
+  // action (mark every episode watched) makes a menu worth opening.
+  const isMenuRow = variant === 'menu';
+
   return (
-    <button
+    <Button
       type="button"
+      variant={isMenuRow ? 'ghost' : 'outline'}
+      tone="neutral"
+      size="sm"
       onClick={handleShare}
       disabled={state === 'sharing'}
+      role={isMenuRow ? 'menuitem' : undefined}
       aria-label={`Share ${media.name}`}
+      title={`Share ${media.name}`}
+      icon={
+        state === 'sharing' ? (
+          <IconLoader2 size={14} className="animate-spin text-accent-ink" aria-hidden />
+        ) : state === 'copied' ? (
+          <IconCheck size={14} className="text-success" aria-hidden />
+        ) : (
+          <IconShare2 size={14} className="text-accent-ink" aria-hidden />
+        )
+      }
       className={clsx(
-        'flex w-full cursor-pointer items-center gap-2 rounded-xs px-2.5 py-2 text-left text-xs font-semibold transition-colors disabled:cursor-wait',
-        state === 'copied'
-          ? 'text-success hover:bg-success-soft'
-          : 'text-ink-secondary hover:bg-surface-soft hover:text-ink',
+        isMenuRow
+          ? 'w-full justify-start gap-2 rounded-xs px-2.5 py-2 text-left text-xs disabled:cursor-wait'
+          : 'gap-1.5 px-2.5 text-xs disabled:cursor-wait',
+        state === 'copied' &&
+          (isMenuRow ? 'text-success hover:bg-success-soft' : 'text-success'),
       )}
     >
-      {state === 'sharing' ? (
-        <IconLoader2 size={13} className="animate-spin text-accent-ink" />
-      ) : state === 'copied' ? (
-        <IconCheck size={13} className="text-success" />
-      ) : (
-        <IconShare2 size={13} className="text-accent-ink" />
-      )}
       <span>{state === 'sharing' ? 'Sharing…' : state === 'copied' ? 'Copied!' : 'Share'}</span>
-    </button>
+    </Button>
   );
 };

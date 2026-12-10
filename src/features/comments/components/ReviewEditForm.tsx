@@ -1,7 +1,7 @@
-import { IconLoader2 } from '@tabler/icons-react';
 import { MentionComposerTextarea } from '@/features/comments/components/MentionComposerTextarea';
 import { COMMENT_MAX_LENGTH } from '@/features/comments/constants';
 import type { ReviewEditFormProps } from '@/features/comments/types/reviewEditForm';
+import { Button } from '@/shared/ui/Button';
 
 /** In-place review editing: the same mention composer, with cancel/save. */
 export const ReviewEditForm = ({
@@ -23,23 +23,27 @@ export const ReviewEditForm = ({
       maxLength={COMMENT_MAX_LENGTH}
     />
     <div className="flex items-center justify-end gap-2">
-      <button
+      <Button
         type="button"
         onClick={onCancel}
         disabled={saving}
-        className="apple-pill-btn cursor-pointer border border-line bg-surface-soft px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:bg-surface-soft-hover disabled:cursor-not-allowed disabled:opacity-60"
+        variant="outline"
+        tone="neutral"
+        size="sm"
       >
         Cancel
-      </button>
-      <button
+      </Button>
+      <Button
         type="button"
         onClick={onSave}
         disabled={saving || value.trim().length === 0}
-        className="apple-pill-btn cursor-pointer bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
+        loading={saving}
+        variant="solid"
+        tone="accent"
+        size="sm"
       >
-        {saving ? <IconLoader2 size={13} className="animate-spin motion-reduce:animate-none" /> : null}
         Save changes
-      </button>
+      </Button>
     </div>
   </div>
 );

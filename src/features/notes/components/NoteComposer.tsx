@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { IconLoader2 } from '@tabler/icons-react';
 import { NOTE_MAX_LENGTH } from '@/features/notes/constants';
+import { Button } from '@/shared/ui/Button';
 import { Textarea } from '@/shared/ui/Textarea';
 import type { NoteComposerProps } from '@/features/notes/types/personalNotesPanel';
 
@@ -39,7 +39,7 @@ export const NoteComposer = ({
         disabled={submitting}
         placeholder="Write a private note — only you can read it."
         size="lg"
-        textareaClassName="text-sm leading-relaxed placeholder:text-ink-muted"
+        textareaClassName="leading-relaxed placeholder:text-ink-muted"
       />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-micro text-ink-muted">
@@ -47,25 +47,27 @@ export const NoteComposer = ({
         </span>
         <div className="flex items-center gap-2">
           {onCancel && (
-            <button
+            <Button
               type="button"
               onClick={onCancel}
               disabled={submitting}
-              className="apple-pill-btn cursor-pointer border border-line bg-surface-soft px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:bg-surface-soft-hover disabled:cursor-not-allowed disabled:opacity-60"
+              variant="outline"
+              tone="neutral"
+              size="sm"
             >
               Cancel
-            </button>
+            </Button>
           )}
-          <button
+          <Button
             type="submit"
             disabled={!canSave}
-            className="apple-pill-btn cursor-pointer bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
+            loading={submitting}
+            variant="solid"
+            tone="accent"
+            size="sm"
           >
-            {submitting ? (
-              <IconLoader2 size={13} className="animate-spin motion-reduce:animate-none" />
-            ) : null}
             {label}
-          </button>
+          </Button>
         </div>
       </div>
     </form>

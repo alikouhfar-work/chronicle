@@ -15,6 +15,7 @@ import { absoluteTime, relativeTime, toGridAttachments } from '@/features/commen
 import type { ReviewCardProps } from '@/features/comments/types/reviewCard';
 import { getMonogram } from '@/shared/lib/monogram';
 import { toastError } from '@/shared/lib/toast';
+import { IconButton } from '@/shared/ui/IconButton';
 
 // Only mounts once a reader opens the reason picker.
 const CommentReportForm = dynamic(
@@ -203,14 +204,15 @@ export const ReviewCard = ({
             <p role="alert" className="mt-2 flex items-start gap-2 text-micro text-danger">
               <IconAlertCircle size={13} className="mt-px shrink-0" />
               <span>{actionError}</span>
-              <button
+              <IconButton
                 type="button"
                 onClick={() => setActionError(null)}
                 aria-label="Dismiss error"
-                className="ml-auto cursor-pointer"
-              >
-                <IconX size={11} />
-              </button>
+                variant="ghost"
+                size="sm"
+                className="ml-auto"
+                icon={<IconX size={11} />}
+              />
             </p>
           )}
         </div>

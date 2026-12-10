@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { PersonDetailsBiographyProps } from '@/features/person/types/personDetailsBiography';
+import { Button } from '@/shared/ui/Button';
 
 export const PersonDetailsBiography = ({ biography }: PersonDetailsBiographyProps) => {
   const [isBioExpanded, setIsBioExpanded] = useState<boolean>(false);
@@ -12,12 +13,13 @@ export const PersonDetailsBiography = ({ biography }: PersonDetailsBiographyProp
         <>
           <p className={isBioExpanded ? '' : 'line-clamp-4'}>{biography}</p>
           {biography.length > 280 && (
-            <button
+            <Button
+              variant="link"
               onClick={() => setIsBioExpanded(!isBioExpanded)}
-              className="block cursor-pointer pt-1 text-xs font-semibold text-accent-ink transition-colors hover:text-accent-ink"
+              className="block pt-1 text-xs font-semibold"
             >
               {isBioExpanded ? 'Show less' : 'Read full biography...'}
-            </button>
+            </Button>
           )}
         </>
       ) : (

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { IconLoader2, IconSend, IconX } from '@tabler/icons-react';
+import { IconSend, IconX } from '@tabler/icons-react';
 import { reportComment } from '@/features/comments/actions/reportComment';
 import {
   COMMENT_REPORT_NOTE_MAX_LENGTH,
@@ -11,6 +11,8 @@ import {
 } from '@/features/comments/constants';
 import type { CommentReportFormProps } from '@/features/comments/types/commentReport';
 import { toastError, toastSuccess } from '@/shared/lib/toast';
+import { Button } from '@/shared/ui/Button';
+import { IconButton } from '@/shared/ui/IconButton';
 import { Textarea } from '@/shared/ui/Textarea';
 
 /**
@@ -55,15 +57,15 @@ export const CommentReportForm = ({ commentId, onClose, onReported }: CommentRep
         <p className="text-micro font-bold tracking-wider text-ink-secondary uppercase">
           Report this review
         </p>
-        <button
+        <IconButton
           type="button"
           onClick={onClose}
           disabled={submitting}
           aria-label="Cancel report"
-          className="flex size-6 cursor-pointer items-center justify-center rounded-xs text-ink-muted hover:bg-surface-soft-hover hover:text-ink disabled:cursor-not-allowed"
-        >
-          <IconX size={12} />
-        </button>
+          variant="ghost"
+          size="sm"
+          icon={<IconX size={12} />}
+        />
       </div>
 
       <fieldset className="flex flex-wrap gap-x-3 gap-y-1.5" disabled={submitting}>
@@ -94,7 +96,7 @@ export const CommentReportForm = ({ commentId, onClose, onReported }: CommentRep
         placeholder="Anything a moderator should know (optional)"
         rows={2}
         size="sm"
-        textareaClassName="text-xs text-ink-secondary"
+        textareaClassName="text-ink-secondary"
       />
 
       {error && (
@@ -104,28 +106,28 @@ export const CommentReportForm = ({ commentId, onClose, onReported }: CommentRep
       )}
 
       <div className="flex items-center justify-end gap-2">
-        <button
+        <Button
           type="button"
           onClick={onClose}
           disabled={submitting}
-          className="apple-pill-btn cursor-pointer border border-line bg-surface-soft px-3 py-1.5 text-micro font-semibold text-ink-secondary hover:bg-surface-soft-hover disabled:cursor-not-allowed disabled:opacity-60"
+          variant="outline"
+          tone="neutral"
+          size="sm"
         >
           Cancel
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
           onClick={() => void submit()}
           disabled={submitting}
-          aria-busy={submitting}
-          className="apple-pill-btn flex cursor-pointer items-center gap-1.5 bg-warning-soft px-3 py-1.5 text-micro font-bold text-canvas hover:bg-warning disabled:cursor-wait disabled:opacity-60"
+          loading={submitting}
+          variant="solid"
+          tone="accent"
+          size="sm"
+          icon={<IconSend size={12} />}
         >
-          {submitting ? (
-            <IconLoader2 size={12} className="animate-spin motion-reduce:animate-none" />
-          ) : (
-            <IconSend size={12} />
-          )}
           Send report
-        </button>
+        </Button>
       </div>
     </div>
   );

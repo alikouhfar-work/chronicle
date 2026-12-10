@@ -2339,3 +2339,394 @@ while the header's Search button still reports `outline: solid 2px`.
   episodes too?" with "4 earlier episodes … were watched too", and its history link
   opened the Episode Options dialog. Skeleton vs live header at 700px: 883 vs 897px;
   episode row 104→114 vs 127 (inside the scroll box).
+
+## 2026-12-10 — Title actions menu takes one action list; the palette's Add writes
+- Change: **`LibraryDetailsActionsMenu` is one list, looped.** It now takes
+  `actions: readonly ReactNode[]` (falsy entries skipped, no trigger at all when the
+  filtered list is empty) instead of composing rows as children, so the header decides
+  what the actions are and the component only owns how a menu looks. `LibraryDetailsHeader`
+  renders it for TV while the show still has its bulk write — one menu holding
+  "Mark all episodes watched" (`LibraryDetailsShowWatchToggle`, a `DropdownItem` row again)
+  and a menu-variant Share row. A completed show has no bulk write left, so TV falls back to
+  the plain Share control rather than opening a menu for one action; movies keep the plain
+  Share control and their `Watch (n)` pill. `LibraryDetailsShareButton` grew
+  `variant: 'control' | 'menu'` (menu row = `role="menuitem"`, so the Dropdown's arrow keys
+  reach it; the panel deliberately stays open after a copy so "Copied!" is visible).
+  `BulkWatch` is built only when the show is not `COMPLETED` — that null is what the header
+  keys the menu decision on. The header's action row is right-aligned on mobile
+  (`justify-end`), because an end-aligned panel under a left-edge trigger opened off-screen
+  at 390 (measured x=-136); the mobile corner row stays deleted and the header skeleton +
+  route `loading.tsx` still match the row.
+- Change: **the palette's Add chip is a real control.** `SearchPaletteRow` renders a
+  `<button tabIndex={-1}>` for `kind === 'catalogue'` (it was a `<span>`, so the click fell
+  through to the row and opened `/library/<type>/<id>`, which reads the local database and
+  not-found'd). New `app/_components/hooks/usePaletteAdd.ts` owns the write
+  (`addMediaAction({ tmdbId, mediaType })`), the per-row `adding` state, `addedIds` and the
+  toast; the row flips to an inert "Added" chip. `SearchCommandPalette`'s `select()` adds an
+  untracked catalogue row before `router.push` (a failed write keeps the palette open), so
+  the row's Enter/click path never lands on a not-found either.
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 603 passed / 44 skipped (new
+  `searchPaletteRow.test.tsx` 4, `usePaletteAdd.test.ts` 4, `libraryDetailsActionsMenu.test.tsx`
+  2 — dropping the loop, the falsy filter, `stopPropagation` or the in-flight guard turns a
+  test red in each case, all proven), `next build` compiled. Live at :3000 (demo user):
+  `/library/tv/94997` (watching) shows a 32×32 "More actions" trigger with rows
+  ["Mark all episodes watched", "Share"]; both are `role="menuitem"` and ArrowDown moves
+  focus from the first to Share; the panel measured 209×80 and fits at 390 (140→349).
+  `/library/tv/303745` (completed) and `/library/movie/1567605` render no menu trigger — a
+  75×32 Share control with a `#6b6b74` border — and the movie keeps its `Watch (1)` pill
+  (101×30) right-aligned with the Share, no horizontal overflow at 390. Palette against a
+  local `TMDB_BASE_URL` stub (api.themoviedb.org is blocked here): searching `zebras`
+  produced a Catalogue row, its Add button wrote `Movie(tmdbId 424242, PLAN_TO_WATCH)` for
+  demo, kept the palette open and flipped the row to "Added"; clicking the row then
+  navigated to `/library/movie/424242`, which rendered one `main h1` and the Share control.
+  The stub row was deleted afterwards (0 rows, no orphan tracking).
+- Notes: the catalogue Add cannot be exercised live without a stub while TMDB is unreachable;
+  `/search/multi` results need `genre_ids` or `mapMovieSearchResult` throws, and Next's
+  `.next/cache/fetch-cache` survives a dev restart, so a stale body must be cleared there.
+
+## 2026-12-10 — Movie watch control redesigned; rating leaves the title header
+- Change: **`RewatchButton` is one control.** Unwatched it is the page's primary action —
+  a filled accent "Watch" with an eye icon that logs in a single click. Watched it reads
+  `Watched · n` with a check and a chevron and opens Movie Options. The old split pill
+  (`Watch (n)` + a bare 24px history glyph), its long-press, and its right-click are gone;
+  `REWATCH_LONG_PRESS_MS` and `rewatch/constants.ts` went with them, as did the unused
+  `variant`/`fullWidth` props. Watch history moved into the dialog: `WatchActionButtons`
+  gained an optional "Watch history" row (`IconHistory` tile, neutral tone) between
+  Rewatch and Unwatch, wired through `WatchActionModal.onOpenHistory` — it closes the
+  options dialog before opening `RewatchHistoryModal`, so the two never stack.
+- Change: **the movie rating left `LibraryDetailsHeader`.** The `Rate this movie` card is
+  deleted, and with it `RatingControl`'s `compact` variant (its only mount) and the
+  variant's test; the panel form in the Personal Notes tab is the single rating surface,
+  like an episode. `e2e/engagement.spec.ts` now clicks the panel's `Your rating` group.
+- Change: **header row fix + skeleton revision.** The status column is `sm:flex-1` so the
+  action controls keep their natural width beside it — without it a `w-full` sibling
+  squeezed `Watch` and `Share` onto two lines at 1440 (watch y=496, share y=540; 416px
+  panel). `LibraryDetailsHeaderSkeleton` now matches the live header by measurement: one
+  wrapping badge row (four 20px pills) instead of two hardcoded rows, four overview lines
+  at `sm`+ and a fifth below it, state-bar segments at the live 112/88/100/84 widths, and
+  two action stubs at 80×32 and 76×32 right-aligned (live: 79×32 watch, 75×32 share).
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 604 passed / 44 skipped
+  (`rewatchButton.test.tsx` rewritten to 9 tests — one asserts the control is a single
+  button), `next build` compiled. Live at :3000 (demo user, Dune 438631): header renders
+  no rating control, `Watch` 79×32 filled `#7c3aed` beside `Share` 75×32 on one row
+  (watch x=1124, share x=1216); a click logged a watch and the control became
+  `Watched · 1` (127×32, accent-soft); the next click opened Movie Options with
+  Rewatch / Watch history / Unwatch rows (384×401); Watch history closed it and opened
+  `Watch History` (one dialog open, "Dune • 1 watch"); Unwatch restored the library to
+  0 logs (checked in Postgres) and the control returned to `Watch`. The Personal Notes tab
+  still renders the rating group (5 stars, "Your rating"). Skeleton measured under the
+  blocked-TMDB slow load: 1216×402 at 1440 (live 1216×402) and 358×913 at 390 (live
+  358×969, the delta being the real synopsis wrapping), no overflow at either width.
+- Notes: the skeleton's action stubs are the movie pair; a TV title renders one 32×32
+  menu trigger there and the stubs over-reserve by ~120px until data lands.
+
+## 2026-12-10 — The movie watch control appears only once the film has been watched
+- Change: `LibraryDetails` now mounts `RewatchButton` only when the movie has been
+  watched — `rewatchCount >= 1` or a `COMPLETED` tracking row. An untouched movie's
+  header is the tracking switch plus Share; the switch is what makes it watched, and
+  `Completed` counts as one watch, so the control renders `Watched · 1` even with no log
+  row. The skeleton's action stub dropped from two controls to Share alone (76×32),
+  because an unwatched movie and a completed show both render exactly that.
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 604 passed / 44 skipped,
+  `next build` compiled. Live with a temporary movie seeded by SQL (tmdbId 424243,
+  deleted afterwards; 0 movie rows / 0 tracking rows remain): `/library/movie/424243`
+  rendered no `Log a watch` control and Share only; clicking `Completed` in the tracking
+  switch made `Watched · 1` (127×32) appear beside Share without a reload; switching back
+  to `Plan to Watch` removed it again. Skeleton re-measured: 1216×402 at 1440 with one
+  76×32 stub at x=1219, 358×913 at 390, no overflow.
+- Notes: `RewatchButton` still supports the one-click first-watch state, but no mount
+  uses it now — the header deliberately never shows a "Watch" button.
+
+## 2026-12-10 — One shared Button, IconButton and ButtonLink; `.apple-pill-btn` deleted
+- Change: `shared/ui/Button` (variant `solid|outline|soft|ghost|link` × tone
+  `accent|neutral|danger` × size `sm|md|lg`; `icon`, `iconPosition`, `loading`,
+  `fullWidth`) and `shared/ui/IconButton` (square 28/32/40, `aria-label` required by
+  its prop type) replace every plain `<button>`: 87 sites across auth, comments,
+  notes, rewatch, episode-season, library, person, user settings, shared/ui, the
+  palette and the design-system specimens. `ButtonLink` is the anchor twin (same axes,
+  no `loading`) and took over the 15 pill-styled `<Link>` CTAs (header sign-in, both
+  not-found screens, notes, empty review feed, up-next card, ErrorState). `ActionButton`
+  (component, test, type) and the `.apple-pill-btn` CSS block are deleted; `Tabs` and
+  `StatusChange` now compose `Button` with their own `role`/`aria` and strip its box
+  with utilities.
+- Migration: none (no schema or data change).
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 610 passed / 44 skipped,
+  `next build` compiled. Live at 1440: `/design-system` renders 53 `.btn` instances —
+  every variant×tone cell, sizes measured sm 32 / md 40 / lg 44, IconButton 28/32/40,
+  every radius 12px, zero `.apple-pill-btn`; `/library` segments 32px, remove controls
+  28px, no console error; `/library/movie/693134` header renders `Plan to Watch 114×32`,
+  `Watching 89×32`, `Completed 101×32`, `Share 75×32`, tabs 44px with `border-radius:
+  0`, star buttons 28px.
+- Notes: the rewatch history swap became a real race to fix, not a test flake — the
+  actions dialog closed itself inside the click handler that asked the parent to open
+  the history, so `onClose` unmounted it mid-handler. The parent now performs the swap
+  and the test warms the `next/dynamic` chunk before clicking.
+
+## 2026-12-10 — The field's type register; Textarea on the same scale
+- Change: a 40px field carried 16px text because the native input inherited the body
+  register and every auth form passed `inputClassName="text-base"` to compensate.
+  `.input-type--sm|md|lg` in `globals.css` now supply the value's type from `size`:
+  `sm` 12px; `md`/`lg` 14px from `sm` up, 16px below it (iOS zooms a focused field
+  under 16px). `Input` and `Textarea` both read the same three classes, so the
+  multi-line sibling cannot drift; `Textarea` keeps only padding from `size` and no
+  control height. Compensating overrides removed from LoginForm (×2), SignupForm (×3),
+  UsernameForm, NotesToolbar, LibraryFilters, FollowDrawer, RewatchHistoryRow,
+  RewatchHistoryFooter and the palette. The gallery's Textarea specimen is now a
+  three-size row.
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 610 passed / 44 skipped,
+  `next build` compiled. Live at 1440: login fields `14px/20px` in a 40px box
+  (padding 12px); gallery `md` inputs all `14px/20px` at 40px; textareas sm 12/16,
+  md/lg 14/20 with 6/8/12px vertical padding, all three equal height at two rows;
+  `Input · className` specimen keeps its measured 36px escape hatch. At 390: fields
+  `16px/24px` at 44px, so iOS still has no zoom trigger.
+- Notes: `@apply sm:text-sm` inside the components layer silently drops the variant —
+  the first build measured 16px with `input-type--md` present. The register uses an
+  explicit `@media (min-width: 40rem)` block.
+
+## 2026-12-10 — Skeleton stubs revised against the shared controls
+- Change: every loading stub that stands in for a control now carries the control's
+  real size and corner. `Skeleton` gained a `radius` prop (`xs|control|pill|none`)
+  because `className="rounded-control"` lost to its base `rounded-xs` in Tailwind's
+  sort — every stub measured 8px while the class list said otherwise. Library card
+  delete stub 28×28 → `rounded-control`; header state-bar stubs → the live segment
+  widths 114/89/101/87 and Share 75×32; up-next pair → `ButtonLink` 93×32 and
+  `Button` 95×32 at `rounded-control`; upcoming card gained the missing View link stub
+  (67×32) and `min-w-0` so it does not overflow at 390; season-rail and episode-card
+  icon stubs → 32×32 `rounded-control`; profile/follow-graph back links → 158×40 and
+  157×40 `rounded-control`; profile and graph tabs → 44px with no radius; settings
+  portrait → 58×58.
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 613 passed / 44 skipped,
+  `next build` compiled. Stubs measured from a scratch route that mounted every
+  skeleton at 1440: library delete 28×28 r12; header 114/89/101/87×32 (r8, matching
+  `StatusChange`) + 75×32 r12; up-next 93×32 and 95×32 r12; upcoming 67×32 r12;
+  profile back 158×40 r12, actions 210×40 and 40×40 r12, tabs 87/81×44 r0; graph
+  back 157×40 r12, tabs 86/85×44 r0; settings portrait 58 r9999; episode back 160×40
+  r12, tabs 94/92×44 r0. At 390 every skeleton stays inside its column; the upcoming
+  card was the one overflow (401 vs 358) and is now 358/358.
+- Notes: the live numbers came from the pages themselves — `/library/tv/94997`,
+  `/library/movie/693134`, `/user/alikouhfr`, `/user/alikouhfr/followers`,
+  `/settings/profile`, and the dashboard's up-next/upcoming cards — not from reading
+  the components' classes.
+
+## 2026-12-10 — Tabs draw one rule, not a boxed button
+- Change: the shared `Button` that `Tabs` composes carries a 1px boundary on all
+  four sides; on a tab that read as a box around the underline. The tab's className
+  now zeroes the top and both sides (`border-t-0 border-x-0`) and `tabClass` keeps
+  only the 2px bottom rule (accent when active, transparent when not). The tab
+  shrinks 2px in width as a result — profile 87/81 → 85/79, title/episode 94/92 →
+  92/90 — so the profile and episode skeletons were re-measured to those numbers.
+  `TabNav` (links) never had the extra border and is unchanged at 86/85.
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 613 passed / 44 skipped,
+  `next build` compiled. Live on `/library/movie/693134`: tabs 92×44 and 90×44,
+  computed `border-top/left/right: 0px`, `border-bottom: 2px` (active
+  `rgb(167,139,250)`, inactive transparent), radius 0, transparent background, sitting
+  on the 1px tablist hairline; screenshot confirms no box and an aligned underline.
+- Notes: the fix belongs to the tab, not to `Button` — every other control keeps its
+  1px edge.
+
+## 2026-12-10 — The gallery covers every shared component
+- Change: `ShowcaseSpecimen` takes a `component` marker (rendered as
+  `data-showcase-component`) and every existing specimen was tagged. New specimens:
+  `ButtonLink` (the full 15-cell variant × tone matrix, previously 3 links), `Drawer`
+  (an interactive client leaf with all three `side` values, the optional face,
+  description and footer), `Skeleton · radius` (the axis added earlier),
+  `Textarea · variants`, `ErrorState · retry` (a client leaf for `onRetry`), a third
+  `Tabs` item carrying a status dot, `StatusChange · derived + pending` (a disabled
+  segment and one that is writing), `Dropdown · align end`, `EmptyState · with an
+  action`, and `Avatar · image`. `StatusBadge` now iterates `STATUS_TONES` (six tones)
+  instead of the four tracking statuses plus one manual chip. The Input section is
+  titled "Input & Textarea" because it now documents both fields.
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 620 passed / 44 skipped,
+  `next build` compiled. Live at `/design-system` (1440 and 390): 45 specimens across
+  17 component types — button 2, button-link 1, icon-button 1, input 17, avatar 2,
+  status-badge 1, tabs 1, status-change 2, confirm-dialog 1, dropdown 2, skeleton 2,
+  empty-state 3, back-button 1, drawer 1, error-state 2, app-toast 3, textarea 3; no
+  horizontal overflow at either width; the drawer opens from its trigger and closes on
+  Escape.
+- Notes: the coverage test is a filesystem scan, not a hand-kept list, and it also
+  asserts the four exemptions still exist — otherwise a renamed shell would leave a
+  permanent hole.
+
+## 2026-12-10 — Library media switch: verified as the shared `TabNav`, and pinned
+- Change: no visual change was needed — the TV Series / Movies switch on `/library`
+  is already `TabNav` from `src/shared/ui/Tabs` (via the thin
+  `LibraryMediaTypeSwitch` leaf, which exists only because icon components cannot
+  cross the Server-Component boundary). The wrapper renders no markup of its own
+  beyond a `pt-1` block, and every class on the two tabs comes from the shared
+  `tabClass`. Added `libraryMediaTypeSwitch.test.tsx` so a future "compact toggle"
+  has to delete assertions, not just swap classes: it asserts the `nav` labelled
+  "Library media type", two links, the shared recipe (`-mb-px`, `min-h-11`,
+  `border-b-2`, no pill/fill), `aria-current="page"` on the active tab, and that
+  `status` / `sort` / `search` survive the switch.
+- Migration: none.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 622 passed / 44 skipped.
+  Live `/library` at 1440: `nav[aria-label="Library media type"]` with
+  `<a aria-current="page">TV Series` 77×44 and `Movies` 65×44, `border-radius: 0`,
+  2px `rgb(167,139,250)` underline on the active tab only, sitting on the shared
+  hairline — identical to the profile shelf strip.
+- Notes: the status row above it (`All / Watching / Plan to Watch / Completed /
+  Dropped`) is the shared `StatusChange`, not a second custom switch.
+
+## 2026-12-10 — No native select, no hand-rolled menu: three dropdowns become `Dropdown`
+- Change: the last two `<select>`s and the last `role="menu"` are gone.
+  `LibraryFilters`' ordering is a `Dropdown` (`Sort library: <current>`, rows in
+  `LIBRARY_SORT_OPTIONS`, `IconCheck` on the active row, `IconChevronDown` on the
+  trigger) writing the same `?sort=` through `createQueryString`.
+  `ProfileLibrarySortSelect` → `ProfileLibrarySortDropdown` (same file rule: the
+  name said "select"), its chip now the shared trigger at `text-micro`. The avatar's
+  photo menu (`ProfileSettingsAvatarForm`) was a hand-rolled `role="menu"` panel with
+  its own pointerdown/Escape effect and two `<Button role="menuitem">` rows; the
+  portrait is now the `Dropdown` trigger, the rows are `DropdownItem`s (`Upload` is
+  `danger`-free, `Remove photo` is the danger tone), and the bespoke dismiss effect,
+  `rootRef`, `triggerRef` and `menuOpen` are deleted. Adding a photo when none exists
+  now opens the one-row menu instead of the file picker directly — one behaviour, one
+  menu, and the row names the action.
+- Guardrails: two new rules in `src/design.test.ts` (11 total, up from 9) — no
+  `<select>`/`<option>` in any `.tsx`, and no `role="menu"` outside
+  `shared/ui/Dropdown.tsx`. Comments are stripped before matching, so the docs that
+  explain the rule do not trip it.
+- Migration: none. `ProfileLibrarySortSelect` was only imported by
+  `ProfileLibraryTabs`; the profile loading skeleton's sort stub narrowed from
+  `h-[34px] w-[118px]` to `h-8 w-[128px]` (measured trigger).
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 626 passed / 44 skipped
+  (4 new: 2 library sort, 2 profile sort), `next build` compiled. Live at 1440:
+  `/library` trigger `Sort library: Recently Added` 137×32, radius 12px, 12px text;
+  menu rows `Recently Added / Title A-Z / Release Year`, first row focused, choosing
+  `Title A-Z` → `?sort=title` with the trigger reading `Sort library: Title A-Z`
+  and the menu closed. `/user/alikouhfr` chip `Sort the shelf: Recently added`
+  128×32 (11px), rows `Recently added / Highest rated / Title A–Z`.
+  `/settings/profile` portrait trigger 58×58 `rounded-pill`, menu
+  `Profile photo options` with the `Add photo` row focused; `document.querySelector('select')`
+  is `null` on all three routes.
+
+## 2026-12-10 — The tab trigger has no border
+- Change: `tabClass` in `shared/ui/Tabs.tsx` no longer draws anything on the trigger.
+  The 2px `border-b-2` rule (accent on the active tab, transparent otherwise),
+  `-mb-px`, and the `hover:border-line-strong` hover rule are gone; the trigger is
+  `border-0 rounded-none` over the shared `Button`, and the active tab is marked by
+  `font-bold text-ink` against `text-ink-muted`. `TabNav` reads the same `tabClass`,
+  so the library's TV Series / Movies switch and the follow-graph strips changed
+  with it. The strip's own `border-b border-line` is untouched — that line is the
+  rail, not the button.
+- Consequence measured: the trigger is now exactly 44 tall (`min-h-11`, no border,
+  no negative margin) and the strip is 45 with the hairline, where before the tab
+  was 43 and the strip 44.
+- Skeletons: `MediaCommentTabsSkeleton` dropped its 2px transparent edge and
+  `-mb-px` (it stubs the live 44px label), and the profile loading note now says the
+  tab stubs are 44 with a 45px strip.
+- Tests: `tabs.test.tsx` asserts `border-0`, no `border-b-2`, no
+  `border-accent-strong`; `libraryMediaTypeSwitch.test.tsx` asserts the shared label
+  classes (`min-h-11`, `font-bold`/`text-ink` active, `text-ink-muted` inactive) and
+  that no tab carries a border.
+- Verified: computed styles at 1440 on `/library/movie/693134`, `/user/alikouhfr`
+  and `/library` — `border: 0px 0px 0px 0px`, `border-radius: 0`, height 44, strip
+  45 with a 1px `border-line`; active weight 700 `rgb(244,244,245)`, inactive 600
+  `rgb(161,161,170)`. A screenshot of the library switch shows the two labels with
+  no rule or box, and only the strip hairline beneath the row.
+- Gates: `tsc` clean, `eslint src` 0 problems, `vitest` 628 passed / 44 skipped,
+  `next build` compiled.
+
+## 2026-12-10 — The gallery mounts every component and every declared variant
+- Change: `/design-system` grew from 36 to 56 specimens and now covers the axes it
+  was missing, without a single re-drawn control:
+  - **Tabs**: `bordered={false}` (toolbar strip) and the **`TabNav`** link strip —
+    three anchors with `aria-current="page"`, plus an unbordered link strip;
+  - **Button**: `disabled` (plain and with an icon) and `fullWidth`;
+    **ButtonLink**: the size scale (`sm`/`md`/`lg`), a trailing icon and `fullWidth`;
+  - **Avatar**: `compact` at two sizes and the exact `px={40}` override;
+  - **Dropdown**: a third specimen with a `disabled` row, the danger row and a
+    custom row through `children` (the share-row shape);
+  - **ConfirmDialog**: a second specimen that uses the `children` slot for what the
+    action also removes;
+  - **Drawer**: a subjectless panel (`Open plain`) with no face, description or
+    footer — the header is optional, not an empty-shell variant;
+  - **StatusChange**: `disabled` (the whole bar locked while another write owns it);
+  - **Skeleton**: `minHeight` together with children rendered inside the box;
+  - **EmptyState**: title-only (description and action are optional);
+  - **ErrorState**: the default surface (no retry, no digest, no back link);
+  - **MediaPosterImage**: mounted in a sized 2:3 box at card and wide sizes, plus
+    the `placeholderClassName` variant — the title-derived gradient is the
+    no-artwork state. This drops it from the no-specimen list; only `PageShell`,
+    `AuthShell` and `ServiceWorkerRegistration` remain exempt;
+  - **Textarea**: `disabled`, matching the one-line field's specimen.
+- Tests: `showcase.test.tsx` gained 7 assertions (20 total) — both tab strips and
+  their hairline, the anchor size scale, disabled/fullWidth buttons, avatar
+  compact/px, the rows menu's disabled and custom rows, a locked `StatusChange`,
+  the poster/`minHeight`/default-error specimens, and the disabled textarea.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 635 passed / 44 skipped,
+  `next build` compiled. Live `/design-system` at 1440: 56 specimens over 18
+  components, one `h1` (the page title), poster boxes 92×138; at 390 every specimen
+  fits (scroll width equals client width) — the poster row wraps.
+
+## 2026-12-10 — The library media switch is the page's own `TabNav`
+- Change: `LibraryMediaTypeSwitch` (a client leaf that existed only to hand icon
+  components to `TabNav`) is deleted, along with its type file. `library/page.tsx`
+  now renders `<TabNav>` directly — it is already a Server Component with the URL
+  state in scope, so the switch is the shared strip itself rather than a wrapper
+  around it. `TabItem` gained `iconNode?: ReactNode` for exactly this case: a
+  Server Component cannot pass a component reference, but it can pass a rendered
+  glyph, and `TabDecoration` wraps it in the active/inactive ink so the icon still
+  colours (`currentColor`). `buildHref` now reads `LibraryMediaTypeFilterState`.
+- Tests: `tabs.test.tsx` gains the link-strip contract (`aria-current`, hrefs,
+  bold/muted ink, `iconNode` colouring); `libraryMediaTypeHref.test.ts` pins the
+  href builder (type always named, filters carried, defaults dropped, search
+  encoded); `pageContract.test.ts` asserts the page imports `TabNav` from
+  `@/shared/ui/Tabs`, renders `<TabNav`, and never references
+  `LibraryMediaTypeSwitch`.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 638 passed / 44 skipped,
+  `next build` compiled. Live at 1440: `/library` renders
+  `nav[aria-label="Library media type"]` with two anchors, 77×44 and 65×44, both
+  0px border, TV Series `aria-current="page"` weight 700; with
+  `?type=movie&status=watching&sort=title&search=dune` the Movies anchor is
+  current and both hrefs still carry all three filters.
+
+## 2026-12-10 — The tab underline is back: the 2px rule was never the button's border
+- Correction: the previous change read "remove the border of the button" as "remove
+  the tab's edge" and deleted the 2px `border-b-2`, which was the active indicator —
+  a tab strip with no indicator. The rule is restored:
+  `tabClass` draws `border-b-2` again (`border-accent-strong` active,
+  `border-transparent` inactive, `hover:border-line-strong`), with `-mb-px` so the
+  rule overlaps the strip's hairline. The *button's* border stays removed:
+  the trigger is `border-x-0 border-t-0 rounded-none`, so there is no 1px box on the
+  other three sides — the rule under the word is the only edge.
+- Consequence measured: the tab is 44px border-box, the strip is 44px, and the
+  active rule is 2px `rgb(167,139,250)`; inactive tabs carry a transparent 2px edge so
+  the row does not shift by 2px when selection moves.
+- Restored to match: `MediaCommentTabsSkeleton` draws the transparent 2px edge and
+  `-mb-px` again (43px of label in a 44px strip), and the profile loading note is
+  back to "43px tabs" / strip 44. Tests assert the underline, the zeroed sides and
+  the ink on both `Tabs` and `TabNav`.
+- Verified: `tsc` clean, `eslint src` 0 problems, `vitest` 638 passed / 44 skipped,
+  `next build` compiled. Live at 1440: `/library/movie/693134` tabs
+  `Personal Notes` / `Public Reviews` — border `0/0/2/0`, active bottom
+  `rgb(167,139,250)`, radius 0, weight 700 vs 600, strip 44; `/library` media-type
+  anchors the same, active `TV Series` carrying the violet rule.
+
+## 2026-12-10 — Constitution audit: three fixes, nine gaps recorded
+- Checked every `.ts`/`.tsx` in `src/` and `e2e/` against `~/.hermes/CONSTITUTION.md`
+  and wrote the matrix + evidence to `docs/constitution-audit.md`.
+- Clean: zero `interface`, zero `any`, zero `function` (after F3), zero client page
+  roots, zero cross-feature deep imports, zero `shared → feature` imports, every
+  feature has `index.ts`, every `next/image` is `fill` inside a sized parent, no
+  `process.env` in a client file, strict TS with `noUncheckedIndexedAccess`.
+- Fixed: (F1) `PageShell` and `countHeadings` were Client Components with no client
+  API and no client importer — every route was hydrating its shell; both are Server
+  Components now, verified by build and a live dashboard render. (F2)
+  `LibraryDetailsActionsMenu` lost a directive it did not need; the menu still opens
+  with `Mark all episodes watched` / `Share`. (F3) `e2e/global-setup.ts` was the last
+  `function` declaration — now an arrow with an explicit return type.
+- Recorded open gaps: component files carrying types/constants/helpers/second
+  components (26 files); four UI-facing route handlers plus three rewatch routes with
+  no production caller; 13 untyped route handlers; six `server.ts` second entries;
+  1,750-line `rewatchService`; no loading boundary on `/notes` and `/notifications`;
+  no MSW; 13 class-asserting tests; `TextareaProps` living in its component file.
+- Gates after the fixes: `tsc` clean, `eslint src` 0 problems, `vitest` 638 passed /
+  44 skipped, `next build` compiled.
+

@@ -4,6 +4,7 @@ import { NotePoster } from '@/features/notes/components/NotePoster';
 import { NoteTimestamp } from '@/features/notes/components/NoteTimestamp';
 import { NoteComposer } from '@/features/notes/components/NoteComposer';
 import type { NoteCardProps } from '@/features/notes/types/noteCard';
+import { IconButton } from '@/shared/ui/IconButton';
 
 /**
  * One note on the timeline, with its own edit and delete affordances.
@@ -74,25 +75,29 @@ export const NoteCard = ({
 
           {!editing && (
             <span className="ml-auto flex gap-0.5">
-              <button
+              <IconButton
                 type="button"
                 onClick={onBeginEdit}
                 aria-label="Edit note"
                 title="Edit note"
-                className="border-line text-ink-muted hover:bg-surface-soft hover:text-ink-secondary rounded-xs before:absolute before:top-1/2 before:left-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 relative grid size-7 cursor-pointer place-items-center border bg-transparent transition-colors"
-              >
-                <IconPencil size={11} aria-hidden />
-              </button>
-              <button
+                variant="outline"
+                tone="neutral"
+                size="sm"
+                className="relative before:absolute before:top-1/2 before:left-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2"
+                icon={<IconPencil size={11} aria-hidden />}
+              />
+              <IconButton
                 type="button"
                 onClick={onRequestDelete}
                 aria-label="Delete note"
                 title="Delete note"
                 aria-haspopup="dialog"
-                className="border-line text-ink-muted hover:bg-danger-soft hover:text-danger rounded-xs before:absolute before:top-1/2 before:left-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 relative grid size-7 cursor-pointer place-items-center border bg-transparent transition-colors"
-              >
-                <IconTrash size={11} aria-hidden />
-              </button>
+                variant="outline"
+                tone="neutral"
+                size="sm"
+                className="relative before:absolute before:top-1/2 before:left-1/2 before:size-11 before:-translate-x-1/2 before:-translate-y-1/2 hover:bg-danger-soft hover:text-danger"
+                icon={<IconTrash size={11} aria-hidden />}
+              />
             </span>
           )}
         </div>

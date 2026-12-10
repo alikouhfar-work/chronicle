@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { IconLock, IconMessage, IconPlus } from '@tabler/icons-react';
 import { createNote } from '@/features/notes/actions/createNote';
 import { deleteNote } from '@/features/notes/actions/deleteNote';
@@ -13,6 +13,7 @@ import { toNoteView } from '@/features/notes/lib/toNoteView';
 import type { NoteView } from '@/features/notes/types';
 import type { PersonalNotesPanelProps } from '@/features/notes/types/personalNotesPanel';
 import { toastError } from '@/shared/lib/toast';
+import { Button } from '@/shared/ui/Button';
 
 const STATUS_LABELS: Record<string, string> = {
   PLAN_TO_WATCH: 'Plan to watch',
@@ -50,12 +51,9 @@ export const PersonalNotesPanel = ({
       <div className="glass-card flex flex-col items-center justify-center gap-3 rounded-card border border-line p-8 py-10 text-center">
         <IconLock size={20} className="text-ink-subtle" />
         <p className="text-sm text-ink-muted">Sign in to see your personal notes.</p>
-        <Link
-          href={signInHref}
-          className="apple-pill-btn bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong"
-        >
+        <ButtonLink href={signInHref} variant="solid" tone="accent" size="md">
           Sign In
-        </Link>
+        </ButtonLink>
       </div>
     );
   }
@@ -135,17 +133,19 @@ export const PersonalNotesPanel = ({
             <span className="text-ink-subtle">({notes.length})</span>
           </h5>
           {!composerOpen && (
-            <button
+            <Button
               type="button"
               onClick={() => {
                 setComposerOpen(true);
                 setEditingId(null);
               }}
-              className="apple-pill-btn cursor-pointer bg-accent px-3.5 py-2 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong"
+              variant="solid"
+              tone="accent"
+              size="sm"
+              icon={<IconPlus size={13} />}
             >
-              <IconPlus size={13} />
               Add note
-            </button>
+            </Button>
           )}
         </div>
 

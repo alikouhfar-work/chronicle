@@ -6,6 +6,7 @@ import { clsx } from 'clsx';
 import type { LibraryDetailsSeasonsProps } from '@/features/library/types/libraryDetailsSeasons';
 import { ShowDetailsEpisodeCard } from '@/features/episode-season';
 import { LibraryDetailsSeasonActions } from '@/features/library/components/details/LibraryDetailsSeasonActions';
+import { Button } from '@/shared/ui/Button';
 
 export const LibraryDetailsSeasons = ({ show }: LibraryDetailsSeasonsProps) => {
   // Track only the selected id so the season object is always derived from
@@ -43,8 +44,11 @@ export const LibraryDetailsSeasons = ({ show }: LibraryDetailsSeasonsProps) => {
             const isCompleted = totalEpisodes > 0 && watchedEpisodes === totalEpisodes;
 
             return (
-              <button
+              <Button
                 key={season.id}
+                variant="ghost"
+                tone="neutral"
+                size="sm"
                 disabled={isUpcomingSeason}
                 onClick={() => setActiveSeasonId(season.id)}
                 aria-current={activeSeasonId === season.id}
@@ -78,7 +82,7 @@ export const LibraryDetailsSeasons = ({ show }: LibraryDetailsSeasonsProps) => {
                 >
                   {isUpcomingSeason ? 'Upcoming' : `${watchedEpisodes}/${totalEpisodes}`}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>

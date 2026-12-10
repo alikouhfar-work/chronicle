@@ -1,5 +1,3 @@
-'use client';
-
 import type { ReactNode } from 'react';
 import { BackButton } from '@/shared/ui/BackButton';
 import { countHeadings } from '@/shared/lib/countHeadings';

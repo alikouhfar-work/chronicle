@@ -5,7 +5,7 @@ explains what each one is *for*, so a new component picks the right token instea
 of inventing a value. The sheets are generated — open
 `design-system/index.html`, or regenerate with `npm run design:sheets`.
 
-Rules that are executable live in `src/design.test.ts` (9 guardrails). If this
+Rules that are executable live in `src/design.test.ts` (11 guardrails). If this
 document and that test disagree, the test wins and this file is wrong.
 
 ---
@@ -153,7 +153,7 @@ change). `JetBrains Mono` is for episode codes, dates and counts only.
 | `text-micro` | 11px | 1.15 | +0.02em | chips, counters, uppercase labels |
 | `text-xs` | 12px | 1.33 | — | metadata, dense UI text |
 | `text-sm` | 14px | 1.43 | — | body in panels |
-| `text-base` | 16px | 1.5 | — | body, form inputs (prevents iOS zoom) |
+| `text-base` | 16px | 1.5 | — | body; form values below `sm` (prevents iOS zoom) |
 | `text-lg` | 18px | 1.56 | — | section lead |
 | `text-xl` | 20px | 1.4 | — | card titles |
 | `text-2xl` | 24px | 1.33 | −0.02em | sub-sections |
@@ -370,20 +370,55 @@ real markup. The recipes:
 
 | Component | Recipe |
 |---|---|
-| Primary action | `rounded-control min-h-11 bg-accent px-5 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-bright` |
-| Secondary | `rounded-control min-h-11 border border-line-control text-ink-secondary hover:border-line-strong hover:bg-surface-soft` |
-| Destructive | `border-danger/40 text-danger hover:bg-danger-soft` — never a solid red fill, **except** the confirm dialog's confirm button (`bg-danger text-canvas`), where the dialog is already the decision |
-| Text field | `shared/ui/Input` — `radius-control`, `line-control` boundary, `variant` / `size` / `prefix` / `suffix` / `invalid` |
-| Multi-line field | `shared/ui/Textarea` — the same `.input-box` family; height follows `rows`, only padding comes from `size` |
+| Button | `shared/ui/Button` — one primitive with three axes: `variant` (`solid` / `outline` / `soft` / `ghost` / `link`) × `tone` (`accent` / `neutral` / `danger`) × `size` (`sm` 32 / `md` 40→44 / `lg` 44). `icon`, `iconPosition`, `loading` (spinner + `aria-busy`), `fullWidth`. Never a pill: `rounded-control` is the button shape. The recipe lives in `@layer components` (`.btn*`), so `className` can still override layout. |
+| Icon button | `shared/ui/IconButton` — the same axes at a square size (`sm` 28 / `md` 32 / `lg` 40), icon-only, `aria-label` required by its prop type. |
+| Button link | `shared/ui/ButtonLink` — the anchor twin of `Button` for navigation that looks like a button (same axes, no `loading`); it renders a Next `<Link>`, so middle-click and open-in-new-tab survive. |
+| Primary action | `<Button variant="solid" tone="accent">` — the one filled accent control per surface |
+| Secondary | `<Button variant="outline" tone="neutral">`, or `variant="soft"` in a toolbar row |
+| Destructive | `<Button variant="outline" tone="danger">` — never a solid red fill, **except** the confirm dialog's confirm button (`variant="solid" tone="danger"`), where the dialog is already the decision |
+| Inline text action | `<Button variant="link">` — no box; the label is the control |
+| Text field | `shared/ui/Input` — `radius-control`, `line-control` boundary, `variant` / `size` / `prefix` / `suffix` / `invalid`. The value's register comes from the size: `sm` 12px, `md`/`lg` 14px from `sm` up and 16px below it (iOS zooms a focused field under 16px) |
+| Multi-line field | `shared/ui/Textarea` — the same `.input-box` family and the same `.input-type--*` register; height follows `rows`, only padding and the register come from `size` |
 | Status label | `shared/ui/StatusBadge` — `rounded-xs border px-2 py-0.5 text-micro` + soft fill + dot + a word |
 | Status change | `shared/ui/StatusChange` — a hairline frame at `rounded-control` around 32px rectangular segments; the active one takes the selected fill; derived states stay visible, disabled |
-| Tabs | `shared/ui/Tabs` — a label on a hairline, `border-b-2 border-accent-strong` when active, never a pill row; `TabNav` is the same strip for links |
+| Tabs | `shared/ui/Tabs` — a label on a hairline, `border-b-2 border-accent-strong` when active, **no box border on the other three sides** (the shared button's 1px edge is zeroed), never a pill row; `TabNav` is the same strip for links |
 | Menu | `shared/ui/Dropdown` — a trigger plus a `surface-raised` panel at `rounded-card`, one `rounded-xs` row per action, `shadow-popover`, danger tone for the destructive row |
 | Watch question | an episode's scope dialog — glass panel, two option rows (the accent row is the wider scope), a quiet Cancel; it asks, it does not confirm a destructive act |
 | Back control | `shared/ui/BackButton` — `glass-card` + `border-line` (the episode-card surface) at `rounded-control`, chevron in accent ink, the destination named |
 | Selected control | `bg-selected text-on-selected font-bold shadow-card` |
 | Card | `.glass-card rounded-card border border-line` — no extra `shadow-*` |
 | Poster tile | `aspect-2/3 rounded-card border border-line`, caption **below** the art, badges on `scrim` |
+| Loading stub | `shared/ui/Skeleton` — `bg-surface-raised` heat block; `radius` (`xs` / `control` / `pill` / `none`) must be the radius of the box it replaces, `height` is a number so it can never vanish, and a stub that stands in for a control carries that control's measured size |
+
+### `Button`: one primitive, three axes
+
+Every action in the product is `shared/ui/Button` (or `IconButton`), never a fresh
+utility string. It carries the three axes the old surfaces were each re-deriving:
+**variant** (how it is filled), **tone** (what it is about) and **size**.
+
+- `variant`: `solid` (the one primary action on a surface), `outline` (hairline edge,
+  label carries the weight), `soft` (translucent fill for toolbars), `ghost` (no
+  resting surface — row actions and icon buttons), `link` (inline text, no box).
+- `tone`: `accent`, `neutral`, `danger`. Tone is intent, not decoration: a
+  destructive control is `tone="danger"` in the outline or ghost variant, and the
+  only solid-danger button in the product is the confirm dialog's confirm, where the
+  dialog itself is the decision.
+- `size`: `sm` 32px (dense rows), `md` 40px on a mouse and 44px on a finger (the
+  default), `lg` 44px everywhere (form submits).
+- **A pill is not a variant.** `rounded-control` is the button shape; the retired
+  `.apple-pill-btn` was the last place a button wore a badge's radius.
+- `IconButton` is the same primitive at a square size (28/32/40), with no label in the
+  box and `aria-label` required by its prop type, so an icon-only control cannot ship
+  unnamed.
+- `ButtonLink` is the anchor twin: same axes and recipe on a Next `<Link>`, because
+  navigation must keep middle-click and open-in-new-tab. A link is never a `<button>`.
+- `loading` is part of the primitive: it disables the button, sets `aria-busy` and
+  swaps the icon for a spinner, so no surface writes its own pending markup.
+
+The recipe lives in `@layer components` (`.btn*` in `globals.css`) for the same
+measured reason as `.input-box`: a caller's `className` has to win, and a utility in
+the same layer would lose to the primitive's own. `src/design.test.ts` still governs
+the colours and radii it `@apply`s.
 
 ### `StatusBadge` and `Tabs`: the two shapes that were pills
 
@@ -397,7 +432,10 @@ panel, not a pill.**
   for the rare case where the word already carries the state.
 - `Tabs` owns the WAI-ARIA tabs behaviour as well as the look: roving tabindex,
   arrows wrap, Home/End jump, selection follows focus. A caller passes items and
-  an `onChange`; it cannot accidentally ship a keyboard-inert tab strip.
+  an `onChange`; it cannot accidentally ship a keyboard-inert tab strip. The trigger
+  is a `Button` with its boundary stripped on the top and both sides
+  (`border-x-0 border-t-0`, `rounded-none`): the only edge it draws is the 2px
+  `border-b-2` under the active word — the active indicator — on the strip's hairline.
 - `StatusChange` is the set of states *one item* can be in (Watching, Plan to
   Watch, Completed, Dropped): one hairline frame, 32px rectangular segments, the
   current state on the selected fill. States derived from watching stay in the set
@@ -410,6 +448,15 @@ panel, not a pill.**
   forgetting — first row focused on open, arrows/Home/End, Escape back to the
   trigger, Tab and outside-click closing, `aria-haspopup`/`aria-expanded`/`role="menu"`
   — and the `danger` tone is the only place a red row appears.
+- **A choice menu is not a `<select>`.** There is no native select in the product:
+  the library toolbar's ordering, the profile shelf's ordering chip and the avatar's
+  photo menu are all `Dropdown`s, because a select cannot carry the panel, the row
+  focus ring or the danger tone, and it brings the OS menu into a dark page. The
+  trigger may look like whatever the surface needs — a 32px soft chip with a
+  12px `IconChevronDown`, a portrait — but the panel and its keyboard contract come
+  from the shared component. `src/design.test.ts` fails on a `<select>`/`<option>`
+  or on a `role="menu"` outside `shared/ui/Dropdown.tsx`, so a new one cannot land
+  without deleting a rule.
 
 
 ### `Input`: the field, and why its defaults are not utilities
@@ -434,6 +481,21 @@ bearing and were both measured rather than reasoned about:
 The field has no pill shape: `radius-control` on a 40px box is 0.30 roundness,
 which is the soft end of the scale. A pill is a badge/avatar shape.
 
+**The value's type register is part of the size, not the page.** A field used to
+inherit the body register, so a 40px control carried 16px text while the 12px button
+beside it carried a label. `.input-type--sm|md|lg` now does the type: `sm` 12px,
+`md`/`lg` 14px from `sm` up and 16px below it, because iOS zooms a focused field
+smaller than 16px. `Textarea` reads the same three classes (it takes padding, not the
+control height), so a one-line and a many-line field cannot drift. Callers pass
+`size`; they do not pass `text-base` to compensate any more — those overrides were
+removed from the auth forms, the notes toolbar, the library filters and the rewatch
+rows.
+
+One trap: **`@apply sm:text-sm` inside a components-layer rule silently compiles to
+the base declaration only.** The responsive variant is dropped, and the field measured
+16px with `input-type--md` present and every class assertion green. Write the
+`@media (min-width: 40rem)` block out by hand, as `.input-type--*` does.
+
 ### The gallery is a route, not a document
 
 `/design-system` (`src/app/(main)/design-system/`) is the living guide: it mounts
@@ -448,17 +510,26 @@ duplicates the other two artefacts:
 | `/design-system` | the **components**, mounted and interactive, with every variant |
 
 Its specimen copy and variant lists sit in `constants.ts` and `types.ts` there;
-each page section is its own one-component file. `showcase.test.tsx` fails when a
-component's variant axis grows a value the gallery does not mount. A specimen with
-an `onClick` must be a client leaf (`ShowcaseToast`): the route is a Server
-Component, and a function cannot cross that boundary — the first version fell to
-the error boundary in the browser while every unit test passed.
+each page section is its own one-component file. `showcase.test.tsx` enforces two
+things: a component's variant axis cannot grow a value the gallery does not mount,
+and **every file in `src/shared/ui` must have a specimen** — the test scans the
+directory, reads each specimen's `data-showcase-component` marker, and fails with the
+missing names. The only exemptions are the three files that are not a standalone
+surface (`PageShell`, `AuthShell`, `ServiceWorkerRegistration`), and the test also
+checks those still exist so an exemption cannot rot. `MediaPosterImage` is shown in a
+sized 2:3 box: its title-derived gradient is the no-artwork variant, since a
+with-image specimen would need the TMDB CDN. A specimen
+with an `onClick` must be a client leaf (`ShowcaseToast`, `ShowcaseDrawer`,
+`ShowcaseErrorRetry`): the route is a Server Component, and a function cannot cross
+that boundary — the first version fell to the error boundary in the browser while
+every unit test passed.
 
-The reusable pieces are React components in `src/shared/ui` — `ActionButton`,
-`Input`, `EmptyState`, `ErrorState`, `Skeleton`, `Avatar`, `BackButton`, `AppToast`,
-`MediaPosterImage`. Compose those rather than inventing a `.btn` class: Tailwind
-v4 emits nothing for a class it cannot resolve, so a typo'd `bg-surface-soft`
-renders unstyled with no error at all.
+The reusable pieces are React components in `src/shared/ui` — `Button`, `IconButton`,
+`ButtonLink`, `Input`, `Textarea`, `EmptyState`, `ErrorState`, `Skeleton`, `Avatar`,
+`StatusBadge`, `StatusChange`, `Tabs`, `Dropdown`, `ConfirmDialog`, `Drawer`,
+`BackButton`, `AppToast`, `MediaPosterImage`. Compose those rather than inventing a
+`.btn` class: Tailwind v4 emits nothing for a class it cannot resolve, so a typo'd
+`bg-surface-soft` renders unstyled with no error at all.
 
 `ErrorState` takes `headingLevel` (`'h1'` default, `'h2'` when embedded). Its home
 is `error.tsx`, where it replaces the body and its title *is* the page heading;

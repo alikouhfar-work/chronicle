@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { IconX } from '@tabler/icons-react';
 import type { CommentImageGridProps } from '@/features/comments/types/commentImageGrid';
+import { Button } from '@/shared/ui/Button';
+import { IconButton } from '@/shared/ui/IconButton';
 
 /**
  * Renders an image grid for comment attachments with fixed aspect-ratio
@@ -24,10 +26,12 @@ export const CommentImageGrid = ({ attachments }: CommentImageGridProps) => {
   return (
     <div className="flex flex-col gap-2">
       {images.length === 1 ? (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          tone="neutral"
           onClick={() => openLightbox(first.url)}
-          className="group relative block w-full overflow-hidden rounded-control border border-line bg-surface-soft"
+          className="group relative block w-full overflow-hidden rounded-control border border-line bg-surface-soft p-0"
           aria-label="View attached image"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -36,15 +40,17 @@ export const CommentImageGrid = ({ attachments }: CommentImageGridProps) => {
             alt="Comment attachment"
             className="aspect-video w-full object-cover"
           />
-        </button>
+        </Button>
       ) : (
         <div className="grid grid-cols-2 gap-2">
           {images.map((image) => (
-            <button
+            <Button
               key={image.id}
               type="button"
+              variant="ghost"
+              tone="neutral"
               onClick={() => openLightbox(image.url)}
-              className="group relative block overflow-hidden rounded-control border border-line bg-surface-soft"
+              className="group relative block overflow-hidden rounded-control border border-line bg-surface-soft p-0"
               aria-label="View attached image"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -53,7 +59,7 @@ export const CommentImageGrid = ({ attachments }: CommentImageGridProps) => {
                 alt="Comment attachment"
                 className="aspect-video w-full object-cover transition-transform duration-200 group-hover:scale-105"
               />
-            </button>
+            </Button>
           ))}
         </div>
       )}
@@ -79,14 +85,15 @@ export const CommentImageGrid = ({ attachments }: CommentImageGridProps) => {
           }}
         >
           <div className="relative flex h-full w-full items-center justify-center p-4">
-            <button
+            <IconButton
               type="button"
               onClick={closeLightbox}
               aria-label="Close lightbox"
-              className="absolute top-4 right-4 rounded-pill bg-scrim p-2 text-ink transition hover:bg-scrim-strong"
-            >
-              <IconX size={20} />
-            </button>
+              variant="soft"
+              size="lg"
+              className="absolute top-4 right-4 bg-scrim text-ink hover:bg-scrim-strong"
+              icon={<IconX size={20} />}
+            />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={lightboxUrl}

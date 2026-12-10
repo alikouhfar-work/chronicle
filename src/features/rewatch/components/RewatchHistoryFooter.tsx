@@ -1,5 +1,6 @@
 import { IconCalendarPlus } from '@tabler/icons-react';
 import { Input } from '@/shared/ui/Input';
+import { Button } from '@/shared/ui/Button';
 import type { RewatchHistoryFooterProps } from '@/features/rewatch/types/rewatchHistoryFooter';
 
 /** The "add a watch with a custom date" row plus its inline error. */
@@ -29,16 +30,17 @@ export const RewatchHistoryFooter = ({
         disabled={disabled}
         size="md"
         className="min-w-0 flex-1"
-        inputClassName="text-xs"
       />
-      <button
+      <Button
         type="button"
         onClick={onAdd}
         disabled={disabled || loading}
-        className="apple-pill-btn cursor-pointer bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60"
+        variant="solid"
+        tone="accent"
+        className="font-bold"
       >
         {adding ? 'Adding…' : 'Add Watch'}
-      </button>
+      </Button>
     </div>
     {error && (
       <p className="rounded-xs border border-danger/30 bg-danger-soft px-3 py-2 text-xs text-danger">

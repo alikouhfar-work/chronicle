@@ -2,6 +2,7 @@
 
 import { IconSearchOff } from '@tabler/icons-react';
 import type { NotesEmptyResultProps } from '@/features/notes/types/notesFilter';
+import { Button } from '@/shared/ui/Button';
 
 /**
  * What a filter with no matches shows.
@@ -25,12 +26,15 @@ export const NotesEmptyResult = ({ query, onClear }: NotesEmptyResultProps) => (
         ? 'Check the spelling, or clear the search to see every note.'
         : 'Try a shorter phrase — the search looks at both the note text and the title it belongs to.'}
     </p>
-    <button
+    <Button
       type="button"
       onClick={onClear}
-      className="border-line bg-surface-soft text-ink-secondary hover:bg-surface-soft-hover mt-1 inline-flex min-h-11 cursor-pointer items-center justify-center rounded-pill border px-4 text-xs font-semibold"
+      variant="outline"
+      tone="neutral"
+      size="lg"
+      className="mt-1"
     >
       Clear search
-    </button>
+    </Button>
   </div>
 );

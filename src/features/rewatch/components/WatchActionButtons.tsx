@@ -1,21 +1,28 @@
-import { IconCircleX, IconLoader2, IconRotateClockwise } from '@tabler/icons-react';
+import { IconCircleX, IconHistory, IconLoader2, IconRotateClockwise } from '@tabler/icons-react';
 import type { WatchActionButtonsProps } from '@/features/rewatch/types/watchActionButtons';
+import { Button } from '@/shared/ui/Button';
 
-/** The two choices a watched item offers: log another watch, or clear them. */
+/**
+ * The choices a watched item offers: log another watch, review the history, or clear
+ * them. The destructive row sits last; the history row only appears when the caller can
+ * actually open it.
+ */
 export const WatchActionButtons = ({
   noun,
   pendingAction,
   busy,
   onRewatch,
   onUnwatch,
+  onOpenHistory,
 }: WatchActionButtonsProps) => (
   <div className="flex flex-col gap-2.5">
-    <button
+    <Button
       type="button"
       onClick={onRewatch}
       disabled={busy}
-      aria-busy={pendingAction === 'rewatch'}
-      className="group flex w-full cursor-pointer items-center gap-3 rounded-card border border-accent-line bg-accent-bright/15 px-4 py-3 text-left transition-colors hover:bg-accent-bright/25 disabled:cursor-wait disabled:opacity-60"
+      variant="soft"
+      tone="accent"
+      className="group w-full items-center justify-start gap-3 rounded-card px-4 py-3 text-left disabled:cursor-wait"
     >
       <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-accent-bright/20 text-accent-ink">
         {pendingAction === 'rewatch' ? (
@@ -35,14 +42,36 @@ export const WatchActionButtons = ({
           Log another watch of this {noun} with the current timestamp.
         </span>
       </span>
-    </button>
+    </Button>
 
-    <button
+    {onOpenHistory && (
+      <Button
+        type="button"
+        onClick={onOpenHistory}
+        disabled={busy}
+        variant="soft"
+        tone="neutral"
+        className="group w-full items-center justify-start gap-3 rounded-card px-4 py-3 text-left disabled:cursor-wait"
+      >
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-surface-soft-hover text-ink-secondary">
+          <IconHistory size={16} />
+        </span>
+        <span className="min-w-0">
+          <span className="block text-xs font-bold text-ink">Watch history</span>
+          <span className="block text-micro text-ink-muted">
+            Every logged watch of this {noun}, with dates.
+          </span>
+        </span>
+      </Button>
+    )}
+
+    <Button
       type="button"
       onClick={onUnwatch}
       disabled={busy}
-      aria-busy={pendingAction === 'unwatch'}
-      className="group flex w-full cursor-pointer items-center gap-3 rounded-card border border-danger/30 bg-danger-soft px-4 py-3 text-left transition-colors hover:bg-danger-soft disabled:cursor-wait disabled:opacity-60"
+      variant="soft"
+      tone="danger"
+      className="group w-full items-center justify-start gap-3 rounded-card px-4 py-3 text-left disabled:cursor-wait"
     >
       <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-danger-soft text-danger">
         {pendingAction === 'unwatch' ? (
@@ -59,6 +88,6 @@ export const WatchActionButtons = ({
           Clear the watched status and watch history of this {noun}. Ratings are kept.
         </span>
       </span>
-    </button>
+    </Button>
   </div>
 );

@@ -35,11 +35,13 @@ describe('Textarea', () => {
   });
 
   it('keeps the height with the content, not the scale', () => {
-    // A fixed height class would clip a composer; only padding comes from `size`.
+    // A fixed height class would clip a composer; only padding and the shared type
+    // register come from `size`.
     render(<Textarea aria-label="Note" size="lg" rows={4} />);
 
     const box = screen.getByRole('textbox').parentElement as HTMLElement;
     expect(box.className).not.toMatch(/input-box--(sm|md|lg)\b/);
+    expect(box).toHaveClass('input-type--lg');
   });
 
   it('lets the caller style the box and the textarea separately', () => {

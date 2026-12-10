@@ -6,7 +6,7 @@ import { deleteShowFromLibrary } from '@/features/show';
 import type { LibraryMediaDeleteButtonProps } from '@/features/library/types/libraryMediaDeleteButton';
 import { deleteMovieFromLibrary } from '@/features/movie';
 import { useServerAction } from '@/shared/hooks/useServerAction';
-import { ActionButton } from '@/shared/ui/ActionButton';
+import { IconButton } from '@/shared/ui/IconButton';
 import { ConfirmDialog, CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/ui/ConfirmDialog';
 
 /**
@@ -51,7 +51,7 @@ export const LibraryMediaDeleteButton = ({
 
   return (
     <>
-      <ActionButton
+      <IconButton
         onClick={(event) => {
           // The card is a link: the trigger must not navigate, and the dialog's
           // portal events still bubble through the React tree, which is why the
@@ -60,12 +60,15 @@ export const LibraryMediaDeleteButton = ({
           event.stopPropagation();
           setConfirmOpen(true);
         }}
-        isPending={isPending}
+        loading={isPending}
         icon={<IconTrash size={12} strokeWidth={2.6} />}
         aria-label="Remove from library"
         aria-haspopup="dialog"
         title="Remove from library"
-        className="rounded-pill border-line bg-scrim text-ink-muted hover:bg-danger/90/30 hover:text-danger aria-busy:cursor-wait aria-busy:opacity-80 border p-2 backdrop-blur-md transition-all duration-200"
+        variant="outline"
+        tone="danger"
+        size="sm"
+        className="bg-scrim backdrop-blur-md"
       />
 
       <ConfirmDialog

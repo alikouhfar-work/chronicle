@@ -1,6 +1,7 @@
 'use client';
 
 import { IconSearch } from '@tabler/icons-react';
+import { Button } from '@/shared/ui/Button';
 import type { SearchPaletteTriggerProps } from '@/app/_components/types/palette';
 
 /**
@@ -15,18 +16,25 @@ import type { SearchPaletteTriggerProps } from '@/app/_components/types/palette'
  * 39px pill beside two 36px squares read as a misalignment rather than as emphasis.
  * From `md` the label and the shortcut appear and it becomes the wide pill the design
  * sheet shows.
+ *
+ * It stays a `Button` rather than an `IconButton` because the label and the `<kbd>`
+ * are children: the icon-only shape is a below-`md` layout, not a different control.
+ * `after:-inset-1` is the touch target, which the 36px box alone does not meet.
  */
 export const SearchPaletteTrigger = ({ onOpen }: SearchPaletteTriggerProps) => (
-  <button
+  <Button
     type="button"
+    variant="soft"
+    tone="neutral"
+    size="sm"
     onClick={onOpen}
     aria-label="Search (Command K)"
-    className="relative flex size-9 items-center justify-center gap-2 rounded-pill border border-line-control bg-surface-sunken text-xs font-medium text-ink-subtle transition-colors after:absolute after:-inset-1 after:content-[''] hover:border-accent-ink hover:text-ink-secondary md:h-9 md:w-auto md:min-w-[188px] md:justify-start md:pr-2.5 md:pl-3"
+    className="relative size-9 gap-2 p-0 text-ink-subtle after:absolute after:-inset-1 after:content-[''] md:h-9 md:w-auto md:min-w-[188px] md:justify-start md:pr-2.5 md:pl-3"
   >
     <IconSearch size={15} aria-hidden />
     <span className="hidden flex-1 text-left md:inline">Search</span>
     <kbd className="hidden rounded-xs border border-line bg-surface-soft px-1.5 py-0.5 font-mono text-micro md:inline">
       ⌘K
     </kbd>
-  </button>
+  </Button>
 );

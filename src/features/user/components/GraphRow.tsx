@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { IconChevronRight } from '@tabler/icons-react';
 import { AvatarStack } from '@/features/user/components/AvatarStack';
 import type { GraphRowProps } from '@/features/user/types/profileRail';
+import { Button } from '@/shared/ui/Button';
 
 /**
  * One Community row: the faces, the count and a chevron, opening a list.
@@ -34,14 +35,17 @@ export const GraphRow = ({ tab, href, faces, count, noun, onOpen }: GraphRowProp
   }
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      tone="neutral"
+      size="sm"
       onClick={() => onOpen(tab)}
       aria-haspopup="dialog"
       aria-label={`${count} ${noun}`}
-      className={`${className} cursor-pointer`}
+      className="min-h-10 w-full gap-2.5 rounded-xs pr-2 text-micro text-ink-muted"
     >
       {body}
-    </button>
+    </Button>
   );
 };

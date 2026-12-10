@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { IconUserCheck } from '@tabler/icons-react';
 import { Avatar } from '@/shared/ui/Avatar';
+import { Button } from '@/shared/ui/Button';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { FOLLOW_LIST_COLLAPSED_ROWS, FOLLOW_LIST_COPY } from '@/features/user/constants';
 import type { FollowListProps } from '@/features/user/types/followList';
@@ -71,13 +72,16 @@ export const FollowList = ({ kind, entries, isOwner = false }: FollowListProps) 
           </ul>
 
           {hidden > 0 && (
-            <button
+            <Button
               type="button"
+              variant="soft"
+              tone="neutral"
+              size="md"
+              fullWidth
               onClick={() => setExpanded(true)}
-              className="min-h-11 w-full cursor-pointer rounded-control border border-line bg-surface-soft px-4 text-xs font-semibold text-ink-secondary transition-colors hover:border-line-strong hover:bg-surface-soft-hover hover:text-ink"
             >
               Show all {entries.length}
-            </button>
+            </Button>
           )}
         </>
       )}

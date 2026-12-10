@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { redirect } from 'next/navigation';
 import { IconNotes } from '@tabler/icons-react';
 import { auth } from '@/infra/auth/auth';
@@ -49,12 +49,15 @@ const NotesIndexPage = async () => {
           title="No notes yet"
           description="Open a film or episode, go to Personal Notes, and write the first one. Every note you write shows up here."
           action={
-            <Link
+            <ButtonLink
               href="/library"
-              className="apple-pill-btn mt-1 cursor-pointer border border-line bg-surface-soft px-4 py-2 text-xs font-semibold text-ink-secondary hover:bg-surface-soft-hover"
+              variant="soft"
+              tone="neutral"
+              size="md"
+              className="mt-1"
             >
               Browse your library
-            </Link>
+            </ButtonLink>
           }
           className="mx-auto max-w-xl"
         />

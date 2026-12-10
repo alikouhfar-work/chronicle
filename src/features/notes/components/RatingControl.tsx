@@ -6,27 +6,22 @@ import { setMediaRating } from '@/features/media';
 import { RATING_STARS } from '@/features/notes/constants';
 import type { RatingControlProps } from '@/features/notes/types/ratingControl';
 import { toastError } from '@/shared/lib/toast';
+import { IconButton } from '@/shared/ui/IconButton';
 
 /**
  * Rating lives on its own: clicking a star writes the tracking rating and
  * never creates, edits, or deletes a note. Shows have no rating — episode and
  * film only (decision D1) — so the callers label the scope explicitly.
  */
-export const RatingControl = ({
-  mediaType,
-  targetId,
-  value,
-  label,
-  variant = 'panel',
-}: RatingControlProps) => {
+export const RatingControl = ({ mediaType, targetId, value, label }: RatingControlProps) => {
   const [rating, setRating] = useState<number | null>(value);
   const [saving, setSaving] = useState(false);
 
-  // A rating can be written from two places (header and notes tab) and the
-  // server revalidates the page, so follow the prop once it lands. The scoped
-  // disable is deliberate: `react-hooks/set-state-in-effect` wants a render
-  // phase derivation, which cannot express "adopt a prop that arrives later"
-  // without remounting or losing the optimistic value mid-save.
+  // The write revalidates the page, so the control follows its prop once the
+  // server sends it. The scoped disable is deliberate:
+  // `react-hooks/set-state-in-effect` wants a render-phase derivation, which
+  // cannot express "adopt a prop that arrives later" without remounting or
+  // losing the optimistic value mid-save.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setRating(value), [value]);
 
@@ -48,11 +43,7 @@ export const RatingControl = ({
 
   const stars = (
     <div
-      className={
-        variant === 'compact'
-          ? 'flex w-fit items-center gap-1 rounded-pill border border-line bg-surface-raised px-2 py-1'
-          : 'flex w-fit items-center gap-1.5 rounded-pill border border-line bg-surface-raised p-1.5'
-      }
+      className="flex w-fit items-center gap-1.5 rounded-pill border border-line bg-surface-raised p-1.5"
       role="group"
       aria-label={label}
       aria-busy={saving || undefined}
@@ -60,7 +51,7 @@ export const RatingControl = ({
       {RATING_STARS.map((star) => {
         const filled = rating !== null && star <= rating;
         return (
-          <button
+          <IconButton
             key={star}
             type="button"
             disabled={saving}
@@ -69,16 +60,20 @@ export const RatingControl = ({
             }
             aria-pressed={filled}
             onClick={() => void apply(rating === star ? null : star)}
-            className="cursor-pointer rounded-pill p-0.5 transition-transform hover:scale-110 disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none motion-reduce:hover:scale-100"
-          >
-            <IconStar
-              aria-hidden
-              size={variant === 'compact' ? 16 : 18}
-              className={
-                filled ? 'fill-rating text-rating' : 'text-ink-disabled hover:text-ink-subtle'
-              }
-            />
-          </button>
+            variant="ghost"
+            tone="neutral"
+            size="sm"
+            className="transition-transform hover:scale-110 motion-reduce:transition-none motion-reduce:hover:scale-100"
+            icon={
+              <IconStar
+                aria-hidden
+                size={18}
+                className={
+                  filled ? 'fill-rating text-rating' : 'text-ink-disabled hover:text-ink-subtle'
+                }
+              />
+            }
+          />
         );
       })}
       {saving && (
@@ -90,20 +85,6 @@ export const RatingControl = ({
       )}
     </div>
   );
-
-  if (variant === 'compact') {
-    return (
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-micro font-semibold tracking-wider text-ink-muted uppercase">
-          {label}
-        </span>
-        {stars}
-        <span className="text-micro font-bold text-rating">
-          {rating ? `${rating} / 5` : 'Not rated'}
-        </span>
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-2">

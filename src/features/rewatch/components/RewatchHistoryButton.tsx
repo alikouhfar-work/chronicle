@@ -2,9 +2,9 @@
 
 import { useState } from 'react';
 import { IconHistory } from '@tabler/icons-react';
-import { clsx } from 'clsx';
 import dynamic from 'next/dynamic';
 import type { RewatchHistoryButtonProps } from '@/features/rewatch/types/rewatch';
+import { IconButton } from '@/shared/ui/IconButton';
 
 const RewatchHistoryModal = dynamic(
   () => import('@/features/rewatch/components/RewatchHistoryModal').then((m) => m.RewatchHistoryModal),
@@ -32,18 +32,17 @@ export const RewatchHistoryButton = ({
         />
       )}
 
-      <button
+      <IconButton
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`Open watch history for ${title}`}
         title="Watch history"
-        className={clsx(
-          'flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-xs bg-surface-soft text-ink-secondary hover:bg-surface-soft-hover',
-          className,
-        )}
-      >
-        <IconHistory size={12} />
-      </button>
+        icon={<IconHistory size={12} />}
+        variant="soft"
+        tone="neutral"
+        size="md"
+        className={className}
+      />
     </>
   );
 };

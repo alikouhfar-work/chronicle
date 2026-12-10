@@ -1,9 +1,13 @@
 'use client';
 
-import { IconArrowsUpDown, IconSearch, IconX } from '@tabler/icons-react';
+import { IconArrowsUpDown, IconCheck, IconChevronDown, IconSearch, IconX } from '@tabler/icons-react';
 import { useOptimistic, useEffect, useState, useTransition } from 'react';
 import { statusFilters } from '@/features/library/lib/statusFilters';
+import { LIBRARY_SORT_OPTIONS } from '@/features/library/constants';
 import { Input } from '@/shared/ui/Input';
+import { Button } from '@/shared/ui/Button';
+import { Dropdown } from '@/shared/ui/Dropdown';
+import { IconButton } from '@/shared/ui/IconButton';
 import { StatusChange } from '@/shared/ui/StatusChange';
 import { useQueryString } from '@/shared/hooks/useQueryString';
 
@@ -21,6 +25,9 @@ export const LibraryFilters = () => {
   const typeFilter = searchParams.get('type') || 'tv';
   const sortFilter = searchParams.get('sort') || 'recent';
   const statusFilter = searchParams.get('status') || 'all';
+  const currentSort =
+    LIBRARY_SORT_OPTIONS.find((option) => option.id === sortFilter) ??
+    LIBRARY_SORT_OPTIONS[0];
 
   // Optimistic status selection: the URL update via router.replace can lag
   // on slow networks, so reflect the tapped filter immediately and sync
@@ -77,17 +84,17 @@ export const LibraryFilters = () => {
           variant="soft"
           size="md"
           prefix={<IconSearch size={15} aria-hidden />}
-          inputClassName="font-medium sm:text-xs"
+          inputClassName="font-medium"
           suffix={
             searchQuery ? (
-              <button
+              <IconButton
                 type="button"
+                icon={<IconX size={13} />}
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
-                className="rounded-xs p-1 text-ink-muted transition-colors hover:text-ink"
-              >
-                <IconX size={13} />
-              </button>
+                size="sm"
+                className="text-ink-muted"
+              />
             ) : undefined
           }
           className="md:flex-1"
@@ -98,27 +105,26 @@ export const LibraryFilters = () => {
             <IconArrowsUpDown size={13} className="text-accent-ink" />
             Sort by:
           </span>
-          <div className="relative">
-            <select
-              value={sortFilter}
-              onChange={(e) => createQueryString('sort', e.target.value)}
-              aria-label="Sort library"
-              className="cursor-pointer appearance-none rounded-control border border-line-control bg-surface-soft px-3.5 py-2 pr-7 text-base font-medium text-ink-secondary transition-colors hover:border-ink-subtle sm:text-xs"
-            >
-              <option value="recent" className="bg-surface-raised text-ink">
-                Recently Added
-              </option>
-              <option value="title" className="bg-surface-raised text-ink">
-                Title A-Z
-              </option>
-              <option value="year" className="bg-surface-raised text-ink">
-                Release Year
-              </option>
-            </select>
-            <div className="pointer-events-none absolute top-3 right-2.5 text-micro text-ink-muted">
-              ▼
-            </div>
-          </div>
+          {/* The shared Dropdown owns the menu behaviour; the trigger is the chip
+              that used to be a native <select> stretched over a label. */}
+          <Dropdown
+            label="Sort library"
+            triggerLabel={`Sort library: ${currentSort.label}`}
+            align="end"
+            triggerClassName="h-8 px-3 font-medium"
+            trigger={
+              <>
+                {currentSort.label}
+                <IconChevronDown size={13} className="text-ink-muted" aria-hidden />
+              </>
+            }
+            items={LIBRARY_SORT_OPTIONS.map((option) => ({
+              id: option.id,
+              label: option.label,
+              icon: option.id === sortFilter ? IconCheck : undefined,
+              onSelect: () => createQueryString('sort', option.id),
+            }))}
+          />
         </div>
       </div>
 
@@ -128,13 +134,14 @@ export const LibraryFilters = () => {
           one control with two jobs. */}
       <div className="flex flex-col-reverse justify-between gap-3 border-t border-line pt-3 sm:flex-row sm:items-center">
         {searchQuery || statusFilter !== 'all' ? (
-          <button
+          <Button
+            variant="link"
             onClick={clearFilters}
-            className="text-accent-ink hover:text-accent-ink flex cursor-pointer items-center gap-1.5 self-start text-xs font-medium hover:underline sm:self-auto"
+            icon={<IconX size={13} />}
+            className="self-start text-xs font-medium sm:self-auto"
           >
-            <IconX size={13} />
             <span>Reset Filters</span>
-          </button>
+          </Button>
         ) : (
           <div />
         )}

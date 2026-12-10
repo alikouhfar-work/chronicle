@@ -1,8 +1,8 @@
 'use client';
 
 import { clsx } from 'clsx';
-import { IconLoader2 } from '@tabler/icons-react';
 import type { StatusChangeProps } from '@/shared/types/statusChange';
+import { Button } from '@/shared/ui/Button';
 
 /**
  * The one state switcher: a segmented bar, not a pill row.
@@ -43,31 +43,29 @@ export const StatusChange = <T extends string>({
       const Icon = option.icon;
 
       return (
-        <button
+        <Button
           key={option.id}
           type="button"
+          variant="ghost"
+          tone="neutral"
+          size="sm"
           aria-pressed={isActive}
           disabled={isDisabled}
-          aria-busy={isPending}
+          loading={isPending}
           onClick={() => onChange(option.id)}
           className={clsx(
-            'inline-flex h-control-sm items-center gap-1.5 rounded-xs px-2.5 text-xs transition-colors motion-reduce:transition-none',
+            'h-control-sm items-center gap-1.5 rounded-xs px-2.5',
             isActive
-              ? 'bg-selected font-bold text-on-selected shadow-card'
+              ? 'bg-selected font-bold text-on-selected shadow-card hover:bg-selected'
               : // A disabled state is dimmed and inert: no hover fill, no hover ink.
                 // The current state keeps its selected contrast even when derived
                 // (a show is Watching because the episodes were watched).
                 isDisabled
-                ? 'font-semibold text-ink-disabled opacity-60'
+                ? 'font-semibold text-ink-disabled'
                 : 'font-semibold text-ink-muted hover:bg-surface-soft hover:text-ink',
-            isDisabled && 'cursor-not-allowed',
-            isPending && 'cursor-wait opacity-80',
-            !isDisabled && !isPending && 'cursor-pointer',
           )}
         >
-          {isPending ? (
-            <IconLoader2 size={11} className="animate-spin motion-reduce:animate-none" aria-hidden />
-          ) : option.dotClassName ? (
+          {option.dotClassName ? (
             <span
               aria-hidden
               className={clsx(
@@ -79,7 +77,7 @@ export const StatusChange = <T extends string>({
             <Icon size={12} aria-hidden />
           ) : null}
           <span className="truncate">{option.label}</span>
-        </button>
+        </Button>
       );
     })}
   </div>

@@ -150,6 +150,11 @@ title, so a rating no longer requires finishing the film or opening the notes ta
 The episode page keeps its rating in the Personal Notes tab — no header control
 (decided after shipping: an episode's rating lives with its notes).
 
+**Revised 2026-12-10.** The header copy is gone for movies too: the title header now
+carries only the tracking set and the watch/Share controls, and the rating lives in the
+Personal Notes tab — one rating surface per title, matching the episode page. The
+`compact` variant was deleted with its only mount.
+
 ### B3. Notes have no home outside their media page (P2)
 
 `MediaNote` is many-per-media, soft-deleted and private, but there is no "my

@@ -22,6 +22,8 @@ import { describe, expect, it } from 'vitest';
  *   7. Elevation comes from the scale (card / panel / popover / glow).
  *   8. No deprecated `primary`/`secondary` aliases — they were removed.
  *   9. A control boundary uses `border-line-control`, never a decorative hairline.
+ *  10. One menu implementation: no native `<select>`/`<option>`, and no hand-rolled
+ *      `role="menu"` outside `shared/ui/Dropdown`.
  */
 
 const SRC_ROOT = join(process.cwd(), 'src');
@@ -218,6 +220,39 @@ describe('design tokens', () => {
     });
 
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('menus', () => {
+  it('never uses a native select', () => {
+    const offenders = componentFiles
+      .filter((file) => file.endsWith('.tsx'))
+      .filter((file) => {
+        const source = stripComments(read(file));
+        return /<select\b/.test(source) || /<option\b/.test(source);
+      })
+      .map(toRepoPath);
+
+    // A native select cannot carry the product's menu panel, its danger tone or its
+    // row focus ring; every choice menu is `shared/ui/Dropdown`.
+    expect(offenders, `use shared/ui/Dropdown instead of <select>: ${offenders.join(', ')}`).toEqual(
+      [],
+    );
+  });
+
+  it('keeps one menu implementation', () => {
+    const allowed = new Set(['src/shared/ui/Dropdown.tsx']);
+    const offenders = componentFiles
+      .filter((file) => {
+        const source = stripComments(read(file));
+        return /role="menu"/.test(source);
+      })
+      .map(toRepoPath)
+      .filter((file) => !allowed.has(file));
+
+    // A bespoke `role="menu"` re-implements arrows, Home/End, Escape and focus
+    // return — usually slightly differently. Compose `Dropdown` instead.
+    expect(offenders, `hand-rolled menus: ${offenders.join(', ')}`).toEqual([]);
   });
 });
 

@@ -9,11 +9,10 @@ import { DropdownItem } from '@/shared/ui/Dropdown';
 /**
  * The whole-show bulk write, as a row in the title's overflow menu.
  *
- * It used to sit in the tracking row as a secondary button, competing with the
- * status control for the same line and reading like a fourth state. It is a
- * one-off shortcut, so it belongs with the other one-off actions; once the show is
- * watched it disappears, because the status set already says `Completed` and
- * rewatch/unwatch are `Watch (n)`.
+ * It is a one-off shortcut, not a fourth tracking state, so it belongs with the
+ * other one-off action (Share) rather than competing with the status set for the
+ * tracking line. Once the show is watched it disappears, because the status set
+ * already says `Completed` and rewatch/unwatch are per episode.
  */
 export const LibraryDetailsShowWatchToggle = ({
   showId,

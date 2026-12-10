@@ -1,10 +1,11 @@
 'use client';
 
 import { useActionState, useState } from 'react';
-import { IconAlertCircle, IconCheck, IconLoader2 } from '@tabler/icons-react';
+import { IconAlertCircle, IconCheck } from '@tabler/icons-react';
 import { updateUsername } from '@/features/user/actions/updateUsername';
 import type { UsernameState } from '@/features/user/types';
 import { isValidUsername, USERNAME_MAX_LENGTH } from '@/shared/lib/username';
+import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Input';
 
 import type { UsernameFormProps } from '@/features/user/types/usernameForm';
@@ -50,21 +51,19 @@ export const UsernameForm = ({ initialUsername }: UsernameFormProps) => {
             size="lg"
             className="sm:flex-1"
             prefix={<span aria-hidden className="text-sm text-ink-muted">@</span>}
-            inputClassName="text-sm"
           />
 
-          <button
+          <Button
             type="submit"
+            variant="solid"
+            tone="accent"
+            size="md"
             disabled={!isValid || isPending}
-            className="inline-flex h-control-lg shrink-0 items-center justify-center gap-2 rounded-control bg-accent px-4 text-sm font-semibold text-on-accent shadow-glow transition-colors hover:bg-accent-bright disabled:cursor-not-allowed disabled:opacity-50 sm:h-control"
+            loading={isPending}
+            icon={<IconCheck size={15} />}
           >
-            {isPending ? (
-              <IconLoader2 size={15} className="animate-spin motion-reduce:animate-none" />
-            ) : (
-              <IconCheck size={15} />
-            )}
             {isPending ? 'Saving…' : 'Save handle'}
-          </button>
+          </Button>
         </div>
 
         {/* Says only what the card description does not: the live value, as you

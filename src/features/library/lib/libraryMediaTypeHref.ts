@@ -1,4 +1,4 @@
-import type { LibraryMediaTypeSwitchProps } from '@/features/library/types/libraryMediaTypeSwitch';
+import type { LibraryMediaTypeFilterState } from '@/features/library/types/libraryMediaTypeHref';
 
 /**
  * The switch's href for one media type, carrying the current filter state across so
@@ -6,7 +6,7 @@ import type { LibraryMediaTypeSwitchProps } from '@/features/library/types/libra
  */
 export const buildHref = (
   type: 'tv' | 'movie',
-  { status, sort, search }: Pick<LibraryMediaTypeSwitchProps, 'status' | 'sort' | 'search'>,
+  { status, sort, search }: LibraryMediaTypeFilterState,
 ): string => {
   const params = new URLSearchParams({ type });
   if (status && status !== 'all') params.set('status', status);

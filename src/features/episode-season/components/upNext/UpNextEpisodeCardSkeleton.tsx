@@ -23,8 +23,10 @@ export const UpNextEpisodeCardSkeleton = () => {
       </div>
 
       <div className="flex w-full shrink-0 items-center justify-end gap-2.5 border-t border-line pt-3 md:w-auto md:border-t-0 md:pt-0">
-        <div className="h-8 w-24 animate-pulse rounded-pill border border-line bg-surface-soft" />
-        <div className="h-8 w-24 animate-pulse rounded-pill bg-accent-bright/30" />
+        {/* The live pair is `ButtonLink variant="soft"` (93×32) and `Button
+            variant="solid"` (95×32): same height, `rounded-control`, no pill. */}
+        <div className="h-8 w-[93px] animate-pulse rounded-control border border-line bg-surface-soft" />
+        <div className="h-8 w-[95px] animate-pulse rounded-control bg-accent-bright/30" />
       </div>
     </li>
   );

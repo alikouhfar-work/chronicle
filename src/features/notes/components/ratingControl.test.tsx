@@ -25,7 +25,7 @@ describe('RatingControl', () => {
     setMediaRating.mockResolvedValue({ success: true });
   });
 
-  it('writes the rating through setMediaRating in the panel variant', async () => {
+  it('writes the rating through setMediaRating', async () => {
     render(
       <RatingControl mediaType="movie" targetId="movie-1" value={null} label="Your rating" />,
     );
@@ -58,23 +58,7 @@ describe('RatingControl', () => {
     });
   });
 
-  it('labels the compact header variant without the panel copy', () => {
-    render(
-      <RatingControl
-        mediaType="movie"
-        targetId="movie-1"
-        value={2}
-        label="Rate this movie"
-        variant="compact"
-      />,
-    );
-
-    expect(screen.getByRole('group', { name: 'Rate this movie' })).toBeTruthy();
-    expect(screen.getByText('2 / 5')).toBeTruthy();
-    expect(screen.queryByText(/notes stay independent/)).toBeNull();
-  });
-
-  it('adopts a rating written from the other control once the prop changes', () => {
+  it('adopts a value from the server once the prop changes', () => {
     const { rerender } = render(
       <RatingControl mediaType="movie" targetId="movie-1" value={null} label="Your rating" />,
     );

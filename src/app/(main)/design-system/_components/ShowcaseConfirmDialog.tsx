@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { IconTrash } from '@tabler/icons-react';
-import { ActionButton } from '@/shared/ui/ActionButton';
+import { Button } from '@/shared/ui/Button';
 import { ConfirmDialog, CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/ui/ConfirmDialog';
 
 /**
@@ -12,7 +12,11 @@ import { ConfirmDialog, CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/ui/ConfirmDi
  * to document; the trigger is the specimen and the panel is the real component on
  * top of it. Confirm runs a short fake action so the pending state is visible.
  */
-export const ShowcaseConfirmDialogSpecimen = () => {
+export const ShowcaseConfirmDialogSpecimen = ({
+  variant = 'destructive',
+}: {
+  variant?: 'destructive' | 'detail';
+}) => {
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [pending, setPending] = useState(false);
@@ -34,23 +38,30 @@ export const ShowcaseConfirmDialogSpecimen = () => {
     [],
   );
 
+  const detail = variant === 'detail';
+
   return (
     <>
-      <ActionButton
+      <Button
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
+        variant="outline"
+        tone="danger"
         icon={<IconTrash size={13} aria-hidden />}
-        className="text-danger hover:bg-danger-soft inline-flex h-control items-center gap-1.5 rounded-control border border-danger/40 px-3.5 text-xs font-semibold transition-colors"
       >
-        Delete something
-      </ActionButton>
+        {detail ? 'Delete a title with detail' : 'Delete something'}
+      </Button>
 
       <ConfirmDialog
         open={open}
         leaving={leaving}
         pending={pending}
-        title="Delete this review?"
-        description="The review and its replies are removed from the title. This cannot be undone."
+        title={detail ? 'Delete this title?' : 'Delete this review?'}
+        description={
+          detail
+            ? 'This removes the title and everything tracked under it.'
+            : 'The review and its replies are removed from the title. This cannot be undone.'
+        }
         confirmLabel="Delete"
         cancelLabel="Keep it"
         icon={IconTrash}
@@ -59,7 +70,14 @@ export const ShowcaseConfirmDialogSpecimen = () => {
           setPending(true);
           timer.current = window.setTimeout(close, 900);
         }}
-      />
+      >
+        {detail ? (
+          <p className="rounded-xs border border-line bg-surface-soft px-2.5 py-2 text-micro text-ink-muted">
+            Also removes <span className="font-semibold text-ink">2 reviews</span>, 8 watched
+            episodes and the rating. The rewatch history is deleted too.
+          </p>
+        ) : null}
+      </ConfirmDialog>
     </>
   );
 };

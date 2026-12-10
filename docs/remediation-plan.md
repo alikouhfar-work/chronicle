@@ -381,6 +381,11 @@ set); the suite documents the intended UX, not the current quirks.
   write reverts); the Playwright rating journey clicks the header group, which also
   proves the placement, and had to be scoped because "Rate 4 of 5" now matches twice.
 
+**Revised 2026-12-10:** the header copy was removed — a rating now has exactly one
+surface, the Personal Notes tab's `Your rating` group (the same as an episode). The
+`compact` variant went with its only mount, and the Playwright journey clicks the panel
+group.
+
 **Effort:** 0.5 day.
 
 ## WP-18 · `/notes` index — **done**

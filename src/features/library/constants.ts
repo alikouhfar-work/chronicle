@@ -19,3 +19,15 @@ export const LIBRARY_PAGE_COPY = {
   description:
     'Organize, filter, and review all your tracked television series and feature films.',
 } as const;
+
+/**
+ * The shelf's ordering, in the order the menu shows it.
+ *
+ * A runtime list, not `<option>`s: the sort control is the shared `Dropdown`, so
+ * these are its rows. The ids are what the URL carries in `?sort=`.
+ */
+export const LIBRARY_SORT_OPTIONS = [
+  { id: 'recent', label: 'Recently Added' },
+  { id: 'title', label: 'Title A-Z' },
+  { id: 'year', label: 'Release Year' },
+] as const;

@@ -16,6 +16,7 @@ import type {
   RewatchHistoryModalProps,
 } from '@/features/rewatch/types/rewatch';
 import { toastError, toastSuccess } from '@/shared/lib/toast';
+import { Button } from '@/shared/ui/Button';
 
 export const RewatchHistoryModal = ({
   mediaType,
@@ -252,14 +253,17 @@ export const RewatchHistoryModal = ({
                 {title} • {count} {count === 1 ? 'watch' : 'watches'}
               </p>
             </div>
-            <button
+            <Button
               type="button"
               onClick={() => dialogRef.current?.close()}
               disabled={isPending}
-              className="apple-pill-btn cursor-pointer bg-surface-soft px-3 py-1.5 text-xs text-ink-secondary hover:bg-surface-soft-hover disabled:opacity-60"
+              variant="outline"
+              tone="neutral"
+              size="sm"
+              className="px-3"
             >
               Close
-            </button>
+            </Button>
           </div>
 
           <div className="min-h-0 flex-1 overflow-y-auto rounded-card border border-line bg-surface-soft">

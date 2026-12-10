@@ -1,6 +1,5 @@
 import {
   IconCheck,
-  IconLoader2,
   IconPencil,
   IconRotateClockwise,
   IconTrash,
@@ -9,6 +8,7 @@ import {
 import { formatRewatchedAt } from '@/features/rewatch/lib/rewatchDate';
 import type { RewatchHistoryRowProps } from '@/features/rewatch/types/rewatchHistoryRow';
 import { Input } from '@/shared/ui/Input';
+import { IconButton } from '@/shared/ui/IconButton';
 
 /** One logged watch: its date, inline date editing, and the delete control. */
 export const RewatchHistoryRow = ({
@@ -37,7 +37,6 @@ export const RewatchHistoryRow = ({
             onChange={(event) => onEditValueChange(event.target.value)}
             aria-label="Watch date and time"
             size="sm"
-            inputClassName="text-xs"
           />
         ) : (
           <p className="text-xs font-semibold text-ink-secondary">
@@ -51,49 +50,55 @@ export const RewatchHistoryRow = ({
     <div className="flex items-center gap-1.5">
       {editing ? (
         <>
-          <button
+          <IconButton
             type="button"
             onClick={() => onSaveEdit(entry.id)}
             disabled={pending}
+            loading={saving}
             aria-label="Save watch date"
             title="Save watch date"
-            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface-soft text-ink-muted transition-colors hover:bg-accent-bright/20 hover:text-accent-tint disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {saving ? <IconLoader2 size={14} className="animate-spin" /> : <IconCheck size={14} />}
-          </button>
-          <button
+            icon={<IconCheck size={14} />}
+            variant="soft"
+            tone="neutral"
+            size="md"
+          />
+          <IconButton
             type="button"
             onClick={onCancelEdit}
             disabled={pending}
             aria-label="Cancel date edit"
             title="Cancel date edit"
-            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface-soft text-ink-muted transition-colors hover:bg-surface-soft-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <IconX size={14} />
-          </button>
+            icon={<IconX size={14} />}
+            variant="soft"
+            tone="neutral"
+            size="md"
+          />
         </>
       ) : (
         <>
-          <button
+          <IconButton
             type="button"
             onClick={() => onBeginEdit(entry)}
             disabled={pending}
             aria-label="Edit watch date"
             title="Edit watch date"
-            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface-soft text-ink-muted transition-colors hover:bg-surface-soft-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <IconPencil size={14} />
-          </button>
-          <button
+            icon={<IconPencil size={14} />}
+            variant="soft"
+            tone="neutral"
+            size="md"
+          />
+          <IconButton
             type="button"
             onClick={() => onDelete(entry.id)}
             disabled={pending}
+            loading={deleting}
             aria-label="Delete watch entry"
             title="Delete watch entry"
-            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-surface-soft text-ink-muted transition-colors hover:bg-danger-soft hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {deleting ? <IconLoader2 size={14} className="animate-spin" /> : <IconTrash size={14} />}
-          </button>
+            icon={<IconTrash size={14} />}
+            variant="soft"
+            tone="danger"
+            size="md"
+          />
         </>
       )}
     </div>

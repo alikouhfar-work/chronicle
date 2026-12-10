@@ -270,4 +270,15 @@ describe('page contract', () => {
       'src/app/(main)/user/[username]/page.tsx',
     ]);
   });
+
+  it('renders the library media-type switch with the shared TabNav', () => {
+    // Series and films are two addresses, so the page renders the shared link strip
+    // itself. A feature wrapper here was a second drawing of a tab strip, and a
+    // client leaf that existed only to hand icon components to a client prop.
+    const source = read(join(APP, '(main)/library/page.tsx'));
+
+    expect(source).toMatch(/from '@\/shared\/ui\/Tabs'/);
+    expect(source).toMatch(/<TabNav\b/);
+    expect(source).not.toMatch(/LibraryMediaTypeSwitch/);
+  });
 });

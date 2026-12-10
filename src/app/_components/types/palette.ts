@@ -34,6 +34,21 @@ export type SearchPaletteRowProps = {
   active: boolean;
   onHover: () => void;
   onSelect: () => void;
+  /** Writes the row's title to the library without leaving the palette. */
+  onAdd: () => void;
+  /** True while this row's write is in flight. */
+  adding: boolean;
+  /** True once this run of the palette has added the title. */
+  added: boolean;
+};
+
+/** What `usePaletteAdd` exposes to the palette. */
+export type UsePaletteAddResult = {
+  /** Adds a catalogue row; resolves false when the write failed and was toasted. */
+  add: (entry: PaletteEntry) => Promise<boolean>;
+  /** Id of the row whose write is in flight, if any. */
+  addingId: string | null;
+  isAdded: (id: string) => boolean;
 };
 
 export type SearchPaletteTriggerProps = {

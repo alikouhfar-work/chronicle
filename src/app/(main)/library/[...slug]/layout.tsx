@@ -5,8 +5,8 @@ const LibraryDetailsLayout = ({
 }: Readonly<{
   children: ReactNode;
 }>) => {
-  // The back navigation (with the mobile actions menu at its end) is
-  // rendered by LibraryDetails itself, which owns the media data.
+  // The page renders its own `PageShell` (back control included) inside this
+  // article; the layout only owns the type and the vertical rhythm.
   return (
     <article className="animate-fade-in space-y-8 font-sans">
       {children}

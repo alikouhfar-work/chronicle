@@ -1,7 +1,8 @@
-import Link from 'next/link';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { IconAlertCircle, IconMessage } from '@tabler/icons-react';
 import { CommentSkeleton } from '@/features/comments/components/CommentSkeleton';
 import type { ReviewFeedStateProps } from '@/features/comments/types/reviewFeedState';
+import { Button } from '@/shared/ui/Button';
 
 /**
  * The three non-list faces of the review feed: loading, failed, and empty.
@@ -32,13 +33,9 @@ export const ReviewFeedState = ({
         <p role="alert" className="max-w-sm text-sm text-ink-muted">
           {errorMessage ?? 'Could not load reviews.'}
         </p>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="apple-pill-btn cursor-pointer border border-line bg-surface-soft px-4 py-2 text-xs font-semibold text-ink-secondary hover:bg-surface-soft-hover"
-        >
+        <Button type="button" onClick={onRetry} variant="outline" tone="neutral" size="sm">
           Retry
-        </button>
+        </Button>
       </div>
     );
   }
@@ -50,12 +47,9 @@ export const ReviewFeedState = ({
       <IconMessage size={20} className="text-ink-subtle" />
       <p className="text-sm text-ink-muted">No public reviews yet. Be the first to share yours.</p>
       {!viewerSignedIn && (
-        <Link
-          href={signInHref}
-          className="apple-pill-btn bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong"
-        >
+        <ButtonLink href={signInHref} variant="solid" tone="accent" size="md">
           Sign in to review
-        </Link>
+        </ButtonLink>
       )}
     </div>
   );

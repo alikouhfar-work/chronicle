@@ -11,11 +11,12 @@ import {
   IconCheck,
   IconEye,
   IconEyeOff,
-  IconLoader2,
   IconLock,
   IconMail,
 } from '@tabler/icons-react';
 import { register } from '@/infra/auth/actions';
+import { Button } from '@/shared/ui/Button';
+import { IconButton } from '@/shared/ui/IconButton';
 import { Input } from '@/shared/ui/Input';
 
 export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
@@ -88,7 +89,6 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
             placeholder="you@example.com"
             variant="raised"
             size="md"
-            inputClassName="text-base"
             prefix={<IconMail size={15} aria-hidden />}
           />
         </div>
@@ -110,17 +110,16 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
             placeholder="At least 8 characters"
             variant="raised"
             size="md"
-            inputClassName="text-base"
             prefix={<IconLock size={15} aria-hidden />}
             suffix={
-              <button
+              <IconButton
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="rounded-xs p-1 text-ink-subtle transition-colors hover:text-ink-secondary"
-              >
-                {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
-              </button>
+                size="sm"
+                className="-mr-1"
+                icon={showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+              />
             }
           />
         </div>
@@ -141,7 +140,6 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
             placeholder="Repeat your password"
             variant="raised"
             size="md"
-            inputClassName="text-base"
             invalid={mismatch}
             prefix={<IconLock size={15} aria-hidden />}
           />
@@ -159,18 +157,18 @@ export const SignupForm = ({ callbackUrl }: SignupFormProps) => {
             </p>
           )}
         </div>
-        <button
+        <Button
           type="submit"
+          variant="solid"
+          tone="accent"
+          size="lg"
+          fullWidth
           disabled={!canSubmit}
-          className="apple-pill-btn w-full bg-accent px-5 py-2.5 text-sm text-on-accent shadow-glow hover:bg-accent-strong disabled:cursor-wait disabled:opacity-60"
+          loading={pending}
+          icon={<IconArrowRight size={16} />}
         >
-          {pending ? (
-            <IconLoader2 size={16} className="animate-spin" />
-          ) : (
-            <IconArrowRight size={16} />
-          )}
           Create account
-        </button>
+        </Button>
       </form>
 
       <p className="text-center text-xs text-ink-muted">

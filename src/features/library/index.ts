@@ -1,7 +1,7 @@
 export { LIBRARY_PAGE_COPY } from './constants';
 export { LibraryFilters } from './components/LibraryFilters';
+export { buildHref } from './lib/libraryMediaTypeHref';
 export { LibraryMediaSectionLoading } from './components/LibraryMediaSectionLoading';
-export { LibraryMediaTypeSwitch } from './components/LibraryMediaTypeSwitch';
 export { LibraryDetailsSkeleton } from './components/details/LibraryDetailsSkeleton';
 export { LibraryDetailsCastSkeleton } from './components/details/LibraryDetailsCastSkeleton';
 export { LibraryDetailsHeaderSkeleton } from './components/details/LibraryDetailsHeaderSkeleton';

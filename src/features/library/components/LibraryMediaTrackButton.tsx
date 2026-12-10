@@ -5,7 +5,7 @@ import { addMediaAction } from '@/features/library/actions/addMediaAction';
 import { IconPlus } from '@tabler/icons-react';
 import { clsx } from 'clsx';
 import { useServerAction } from '@/shared/hooks/useServerAction';
-import { ActionButton } from '@/shared/ui/ActionButton';
+import { Button } from '@/shared/ui/Button';
 
 export const LibraryMediaTrackButton = ({
   tmdbId,
@@ -23,20 +23,17 @@ export const LibraryMediaTrackButton = ({
   );
 
   return (
-    <ActionButton
+    <Button
+      variant={unstyled ? 'ghost' : 'solid'}
+      tone="accent"
+      size="sm"
       onClick={addMedia}
-      isPending={isPending}
+      loading={isPending}
       icon={<IconPlus size={12} strokeWidth={2.6} />}
       aria-label="Add to your library"
-      className={clsx(
-        'hover:scale-[1.03] aria-busy:cursor-wait aria-busy:opacity-80',
-        'flex cursor-pointer items-center justify-center gap-1 rounded-pill',
-        !unstyled &&
-          'cursor-pointer rounded-pill border border-accent-line bg-accent px-3.5 py-1.5 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong',
-        className,
-      )}
+      className={clsx('gap-1', !unstyled && 'font-bold', className)}
     >
       <span>{label}</span>
-    </ActionButton>
+    </Button>
   );
 };

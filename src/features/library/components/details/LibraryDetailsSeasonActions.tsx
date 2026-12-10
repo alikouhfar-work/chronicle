@@ -1,10 +1,10 @@
 'use client';
 
-import { IconChecks, IconLoader2 } from '@tabler/icons-react';
+import { IconChecks } from '@tabler/icons-react';
 import { markSeasonWatched } from '@/features/episode-season';
 import type { LibraryDetailsSeasonActionsProps } from '@/features/library/types/libraryDetailsSeasonActions';
 import { useServerAction } from '@/shared/hooks/useServerAction';
-import { ActionButton } from '@/shared/ui/ActionButton';
+import { IconButton } from '@/shared/ui/IconButton';
 import { StatusBadge } from '@/shared/ui/StatusBadge';
 
 /**
@@ -34,14 +34,16 @@ export const LibraryDetailsSeasonActions = ({
           Watched
         </StatusBadge>
       ) : (
-        <ActionButton
+        <IconButton
           onClick={() => void execute()}
-          isPending={isPending}
+          loading={isPending}
           aria-label={`Mark ${seasonName} as watched`}
           title={`Mark ${seasonName} as watched`}
-          pendingIcon={<IconLoader2 size={14} className="animate-spin motion-reduce:animate-none" />}
           icon={<IconChecks size={16} aria-hidden />}
-          className="text-ink-muted hover:text-ink inline-flex size-8 items-center justify-center rounded-control border border-line-control bg-surface-soft transition-colors hover:border-line-strong hover:bg-surface-soft-hover aria-busy:cursor-wait aria-busy:opacity-80"
+          variant="soft"
+          tone="neutral"
+          size="md"
+          className="text-ink-muted hover:text-ink"
         />
       )}
     </div>

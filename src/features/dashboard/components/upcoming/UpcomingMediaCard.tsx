@@ -94,8 +94,7 @@ export const UpcomingMediaCard = <T extends MappedUpcomingEpisode | MappedUpcomi
                 aria-label={`Show all ${episodes.length} episodes`}
                 title={`Show all ${episodes.length} episodes`}
                 className={clsx(
-                  'apple-pill-btn flex cursor-pointer items-center px-2.5 py-1 text-xs transition-colors',
-                  'bg-surface-soft text-ink-secondary hover:bg-surface-soft-hover hover:text-ink',
+                  'btn btn--soft btn--neutral btn--sm cursor-pointer',
                   'peer-checked:bg-accent-bright/20 peer-checked:text-accent-tint',
                 )}
               >
@@ -108,7 +107,7 @@ export const UpcomingMediaCard = <T extends MappedUpcomingEpisode | MappedUpcomi
 
             <Link
               href={`/library/${mediaType}/${mediaTmdbId}`}
-              className="apple-pill-btn flex shrink-0 cursor-pointer items-center gap-1 bg-surface-soft px-3 py-1 text-xs text-accent-ink hover:bg-surface-soft-hover"
+              className="btn btn--soft btn--neutral btn--sm shrink-0 gap-1"
             >
               View <IconChevronRight size={12} />
             </Link>

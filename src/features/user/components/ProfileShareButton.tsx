@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { IconCheck, IconShare } from '@tabler/icons-react';
 import { toastError } from '@/shared/lib/toast';
 import type { ProfileShareButtonProps } from '@/features/user/types/profileShareButton';
+import { IconButton } from '@/shared/ui/IconButton';
 
 /**
  * Share, on a profile.
@@ -52,17 +53,21 @@ export const ProfileShareButton = ({ username, displayName }: ProfileShareButton
   };
 
   return (
-    <button
+    <IconButton
       type="button"
+      variant="soft"
+      tone="neutral"
+      size="lg"
       onClick={share}
       aria-label={copied ? 'Profile link copied' : 'Share profile'}
-      className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-control border border-line-control bg-surface-soft text-ink-secondary transition-colors hover:border-line-strong hover:text-ink lg:h-10 lg:w-10"
-    >
-      {copied ? (
-        <IconCheck size={15} className="text-success" aria-hidden />
-      ) : (
-        <IconShare size={15} aria-hidden />
-      )}
-    </button>
+      className="size-11 lg:size-10"
+      icon={
+        copied ? (
+          <IconCheck size={15} className="text-success" aria-hidden />
+        ) : (
+          <IconShare size={15} aria-hidden />
+        )
+      }
+    />
   );
 };

@@ -48,9 +48,10 @@ const ProfileLoading = () => (
     aria-label="Loading profile"
     className="animate-fade-in space-y-6 font-sans select-none md:space-y-8"
   >
-    {/* The back link: a 32px pill. PageShell renders no title block here — the
-        route owns its heading, and that heading lives in the rail. */}
-    <Skeleton className="h-8 w-32 rounded-pill" />
+    {/* The back link: the `BackButton` measures 158×40 at `rounded-control` (its label
+        is "Back to dashboard"). PageShell renders no title block here — the route owns
+        its heading, and that heading lives in the rail. */}
+    <Skeleton className="h-10 w-[158px]" radius="control" />
 
     <div className="grid gap-6 lg:grid-cols-[296px_minmax(0,1fr)] lg:items-start lg:gap-[26px]">
       {/* Rail — one card, five regions. */}
@@ -66,8 +67,8 @@ const ProfileLoading = () => (
         </div>
 
         <div className="mt-4 flex gap-2">
-          <Skeleton className="h-11 flex-1 rounded-control lg:h-10" />
-          <Skeleton className="h-11 w-11 shrink-0 rounded-control lg:h-10 lg:w-10" />
+          <Skeleton className="h-11 flex-1 lg:h-10" radius="control" />
+          <Skeleton className="h-11 w-11 shrink-0 lg:h-10 lg:w-10" radius="control" />
         </div>
 
         {/* A 2×2 counted grid: 55px cells. A short label over a taller value, the
@@ -122,14 +123,18 @@ const ProfileLoading = () => (
           </div>
 
           <div className="space-y-[18px]">
-            {/* Toolbar: 43px of tabs on a hairline, with the sort chip beside. */}
+            {/* Toolbar: 44px of tabs on a hairline, with the sort chip beside. The
+                live `Tabs` strip is 44px with no radius and no box border; its two
+                labels measure 85 and 79. */}
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line">
               <div className="flex items-center gap-[22px]">
-                <Skeleton className="h-[43px] w-24 rounded-xs" />
-                <Skeleton className="h-[43px] w-20 rounded-xs" />
+                <Skeleton className="h-11 w-[85px]" radius="none" />
+                <Skeleton className="h-11 w-[79px]" radius="none" />
               </div>
               <div className="pb-1">
-                <Skeleton className="h-[34px] w-[118px] rounded-control" />
+                {/* The shelf's sort chip is the shared `Dropdown` trigger: 32px at
+                    the measured 128px for "Recently added". */}
+                <Skeleton className="h-8 w-[128px]" radius="control" />
               </div>
             </div>
 

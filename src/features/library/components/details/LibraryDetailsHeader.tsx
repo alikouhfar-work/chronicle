@@ -7,7 +7,6 @@ import { TrackingStatusSwitch } from '@/features/library/components/details/Trac
 import { ShowLifecycleBadge } from '@/features/library/components/details/ShowLifecycleBadge';
 import { LibraryDetailsShareButton } from '@/features/library/components/details/LibraryDetailsShareButton';
 import { LibraryDetailsActionsMenu } from '@/features/library/components/details/LibraryDetailsActionsMenu';
-import { RatingControl } from '@/features/notes';
 
 export const LibraryDetailsHeader = ({
   media,
@@ -21,7 +20,8 @@ export const LibraryDetailsHeader = ({
 
   const runtime = show ? getAverageEpisodeRuntime(show) : movie?.runtime;
 
-  // overflow-visible so the actions-menu dropdown can extend past the panel
+  // The panel keeps its glows unclipped; the poster and the ambient light are the
+  // only things that deliberately overflow the card's rounding.
   return (
     <div className="glass-panel relative flex flex-col gap-7 overflow-visible rounded-card border border-line p-6 md:flex-row md:p-8">
       {/* Decorative ambient glows inside hero */}
@@ -110,39 +110,38 @@ export const LibraryDetailsHeader = ({
 
         {/* Controls Panel */}
         <div className="flex w-full min-w-0 flex-col items-start justify-between gap-5 border-t border-line pt-4 sm:flex-row sm:items-end">
-          <div className="flex w-full min-w-0 flex-col gap-3 sm:gap-4">
-            {/* The watch group rides the tracking label row: marking a show or
-                season watched is the action that produces two of the four states,
-                and the set below needs the full width to stay on one line. */}
+          {/* The status column takes the remaining width (`sm:flex-1`), so the
+              actions keep their natural width instead of being squeezed into a
+              second line beside a `w-full` sibling. */}
+          <div className="flex w-full min-w-0 flex-col gap-3 sm:flex-1 sm:gap-4">
+            {/* The state set needs the full width to stay on one line, so it keeps
+                its own column; the actions below sit in the row beside it. */}
             <TrackingStatusSwitch media={media} />
           </div>
 
-          <div className="flex w-full min-w-0 flex-wrap items-center gap-3 sm:w-auto">
-            {movie && (
-              <div className="glass-card rounded-card border border-line p-3 shadow-card">
-                {/* Rating is episode/film only (D1) and belongs in the header,
-                    not behind the notes tab — same action, no new endpoint. */}
-                <RatingControl
-                  mediaType="movie"
-                  targetId={movie.id}
-                  value={movie.tracking?.rating ?? null}
-                  label="Rate this movie"
-                  variant="compact"
-                />
-              </div>
-            )}
-            {/* Desktop: actions stay in the header controls. On mobile the
-                menu lives at the top-right end of the back row (see
-                LibraryDetails), where its dropdown fits the viewport. */}
-            <div className="hidden sm:block">
+          <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-3 sm:w-auto">
+            {/* Movies: the watch control (only once the film has been watched) and a
+                plain Share control. TV: Share joins the show-wide "mark all watched"
+                menu row, and that menu only exists while the show still has that bulk
+                write left — a completed show has one action, so it gets the plain
+                control like a movie. */}
+            {extraActions}
+            {mediaType === 'tv' && bulkAction ? (
               <LibraryDetailsActionsMenu
-                bulkAction={bulkAction}
-                extraActions={extraActions}
-                shareButton={
-                  <LibraryDetailsShareButton media={media} mediaType={mediaType} credits={credits} />
-                }
+                actions={[
+                  bulkAction,
+                  <LibraryDetailsShareButton
+                    key="share"
+                    media={media}
+                    mediaType={mediaType}
+                    credits={credits}
+                    variant="menu"
+                  />,
+                ]}
               />
-            </div>
+            ) : (
+              <LibraryDetailsShareButton media={media} mediaType={mediaType} credits={credits} />
+            )}
           </div>
         </div>
       </div>

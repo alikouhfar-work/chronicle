@@ -10,8 +10,9 @@ import type { InputSize, InputVariant } from '@/shared/types/input';
  * the height left to the content (`rows` / `resize`). The radius is the control
  * step, not a pill.
  *
- * `size` only sets the horizontal padding and type register: a textarea cannot take
- * a fixed height, which is exactly why it does not reuse `Input`'s height classes.
+ * `size` only sets the horizontal padding and the shared type register: a textarea
+ * cannot take a fixed height, which is exactly why it does not reuse `Input`'s
+ * height classes.
  * Width, rows and resize stay the caller's, because a composer and a report note
  * genuinely differ.
  */
@@ -31,6 +32,13 @@ const VARIANT_CLASS: Record<InputVariant, string> = {
   default: 'input-box--default',
   raised: 'input-box--raised',
   soft: 'input-box--soft',
+};
+
+/** The value's type register — the same classes `Input` applies for its size. */
+const TYPE_CLASS: Record<InputSize, string> = {
+  sm: 'input-type--sm',
+  md: 'input-type--md',
+  lg: 'input-type--lg',
 };
 
 const PADDING: Record<InputSize, string> = {
@@ -54,6 +62,7 @@ export const Textarea = ({
     className={clsx(
       'input-box block',
       VARIANT_CLASS[variant],
+      TYPE_CLASS[size],
       invalid && 'input-box--invalid',
       className,
     )}

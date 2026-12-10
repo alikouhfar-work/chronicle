@@ -9,7 +9,7 @@ import type { EpisodeWatchScope } from '@/features/episode-season/types/episodeW
 import { addEpisodeRangeRewatch, addRewatch } from '@/features/rewatch';
 import type { AddRewatchActionResult } from '@/features/rewatch';
 import { toastError } from '@/shared/lib/toast';
-import { ActionButton } from '@/shared/ui/ActionButton';
+import { IconButton } from '@/shared/ui/IconButton';
 
 const WatchActionModal = dynamic(
   () => import('@/features/rewatch/components/WatchActionModal').then((m) => m.WatchActionModal),
@@ -137,13 +137,10 @@ export const ShowDetailsEpisodeCardToggleButton = ({
         />
       )}
 
-      <ActionButton
+      <IconButton
         onClick={handleWatch}
-        isPending={isPending}
+        loading={isPending}
         aria-haspopup={watched || count >= 1 || previousUnwatchedCount > 0 ? 'dialog' : undefined}
-        pendingIcon={
-          <span className="block size-4 animate-spin rounded-pill border-2 border-current border-t-transparent" />
-        }
         icon={
           watched ? (
             <span className="text-micro leading-none font-bold">{displayCount}</span>
@@ -160,9 +157,12 @@ export const ShowDetailsEpisodeCardToggleButton = ({
             : `Mark ${episodeName} as watched`
         }
         title={watched ? 'Episode options' : 'Mark as watched'}
-        className={`mt-0.5 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-pill transition-transform duration-150 active:scale-90 ${
+        variant="ghost"
+        tone="neutral"
+        size="sm"
+        className={`mt-0.5 rounded-pill transition-transform duration-150 active:scale-90 ${
           watched
-            ? 'bg-accent-bright/15 text-accent-ink'
+            ? 'bg-accent-bright/15 text-accent-ink hover:bg-accent-bright/25'
             : 'bg-surface-strong text-ink-subtle hover:text-ink-secondary'
         }`}
       />

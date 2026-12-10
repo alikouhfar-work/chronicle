@@ -69,7 +69,9 @@ export const LibraryDetailsSkeleton = () => {
                 </div>
               </div>
 
-              <div className="size-8 shrink-0 animate-pulse self-center rounded-xs bg-surface-soft" />
+              {/* The episode card's right-hand control is `RewatchHistoryButton`, an
+                  `IconButton size="md"`: 32px square at `rounded-control`. */}
+              <div className="size-8 shrink-0 animate-pulse self-center rounded-control bg-surface-soft" />
             </div>
           ))}
         </div>

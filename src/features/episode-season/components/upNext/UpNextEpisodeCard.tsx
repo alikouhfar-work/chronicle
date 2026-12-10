@@ -3,7 +3,7 @@ import type { UpNextEpisodeCardProps } from '@/features/episode-season/types/upN
 import { format } from 'date-fns';
 import { getTmdbImageUrl } from '@/infra/tmdb/images';
 import Image from 'next/image';
-import Link from 'next/link';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { UpNextEpisodeCardWatchButton } from '@/features/episode-season/components/upNext/UpNextEpisodeCardWatchButton';
 
 export const UpNextEpisodeCard = ({ episode }: UpNextEpisodeCardProps) => {
@@ -54,12 +54,14 @@ export const UpNextEpisodeCard = ({ episode }: UpNextEpisodeCardProps) => {
       </div>
 
       <div className="flex w-full shrink-0 items-center justify-end gap-2.5 border-t border-line pt-3 md:w-auto md:border-t-0 md:pt-0">
-        <Link
+        <ButtonLink
           href={`/library/tv/${episode.showTmdbId}`}
-          className="apple-pill-btn cursor-pointer border border-line bg-surface-soft px-4 py-2 text-xs text-ink-secondary hover:bg-surface-soft-hover"
+          variant="soft"
+          tone="neutral"
+          size="sm"
         >
           View Details
-        </Link>
+        </ButtonLink>
         <UpNextEpisodeCardWatchButton showId={episode.showId} episodeId={episode.id} />
       </div>
     </li>

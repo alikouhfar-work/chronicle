@@ -2,13 +2,16 @@
 
 import {
   IconBookmark,
+  IconCheck,
   IconDeviceTv,
   IconMovie,
   IconNotes,
+  IconPlus,
   IconUser,
 } from '@tabler/icons-react';
 import type { PaletteEntryKind } from '@/features/search';
 import type { SearchPaletteRowProps } from '@/app/_components/types/palette';
+import { Button } from '@/shared/ui/Button';
 import { MediaPosterImage } from '@/shared/ui/MediaPosterImage';
 import { getMonogram } from '@/shared/lib/monogram';
 import { getGradientForTitle } from '@/shared/lib/getGradientForTitle';
@@ -40,7 +43,15 @@ const ICON_BY_KIND: Record<PaletteEntryKind, typeof IconMovie> = {
  * People and accounts keep a glyph: their artwork is 2:3 as well, but a 27px portrait
  * is smaller than the monogram it would replace, which reads better at this size.
  */
-export const SearchPaletteRow = ({ entry, active, onHover, onSelect }: SearchPaletteRowProps) => {
+export const SearchPaletteRow = ({
+  entry,
+  active,
+  onHover,
+  onSelect,
+  onAdd,
+  adding,
+  added,
+}: SearchPaletteRowProps) => {
   const Icon = ICON_BY_KIND[entry.kind];
   const isMedia = entry.kind === 'tracked' || entry.kind === 'catalogue';
 
@@ -102,11 +113,37 @@ export const SearchPaletteRow = ({ entry, active, onHover, onSelect }: SearchPal
       </span>
 
       <span className="flex shrink-0 items-center gap-2">
-        {entry.kind === 'catalogue' && (
-          <span className="rounded-pill border border-accent-line bg-accent-soft px-1.5 py-px text-micro font-bold text-accent-tint">
-            Add
-          </span>
-        )}
+        {entry.kind === 'catalogue' &&
+          (added ? (
+            <span className="inline-flex items-center gap-1 rounded-pill border border-line bg-surface-soft px-1.5 py-px text-micro font-semibold text-ink-muted">
+              <IconCheck size={10} aria-hidden />
+              Added
+            </span>
+          ) : (
+            /* A real control, not a badge: it used to be a `<span>`, so the click
+               fell through to the row and navigated to a details page the title was
+               not in yet. `tabIndex={-1}` keeps the dialog's single tab stop intact —
+               the row itself is reached with the arrow keys. */
+            <Button
+              type="button"
+              variant="soft"
+              tone="accent"
+              size="sm"
+              tabIndex={-1}
+              onClick={(event) => {
+                event.stopPropagation();
+                onAdd();
+              }}
+              disabled={adding}
+              loading={adding}
+              aria-label={`Add ${entry.title} to your library`}
+              title="Add to your library"
+              icon={<IconPlus size={10} strokeWidth={2.6} aria-hidden />}
+              className="min-h-0 gap-1 px-1.5 py-px text-micro"
+            >
+              {adding ? 'Adding…' : 'Add'}
+            </Button>
+          ))}
         {entry.kind === 'tracked' && (
           <span className="rounded-pill border border-line bg-surface-soft px-1.5 py-px text-micro font-semibold text-ink-muted">
             Tracked

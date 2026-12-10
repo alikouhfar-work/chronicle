@@ -5,6 +5,14 @@ export type TabItem<T extends string = string> = {
   id: T;
   label: ReactNode;
   icon?: ComponentType<{ size?: number | string; className?: string }>;
+  /**
+   * An already-rendered glyph, for a caller that cannot pass a component
+   * reference — a Server Component rendering `TabNav` directly. `TabDecoration`
+   * colours it by wrapping it in the active/inactive ink class, so the glyph must
+   * paint with `currentColor` (every Tabler icon does). Takes precedence over
+   * `icon`; use one or the other.
+   */
+  iconNode?: ReactNode;
   /** A count known at render time, so a tab can label itself before the read. */
   count?: number;
   /** A tone dot drawn before the label, for a tab that filters by state. */

@@ -8,6 +8,8 @@ import type { ProfileSettingsAvatarFormProps } from '@/features/user/types/profi
 import { ProfileSettingsAvatarCrop } from '@/features/user/components/ProfileSettingsAvatarCrop';
 import { Avatar } from '@/shared/ui/Avatar';
 import { ConfirmDialog, CONFIRM_CLOSE_ANIMATION_MS } from '@/shared/ui/ConfirmDialog';
+import { Dropdown } from '@/shared/ui/Dropdown';
+import type { DropdownItem as DropdownItemData } from '@/shared/types/dropdown';
 import { toastError, toastSuccess } from '@/shared/lib/toast';
 
 const MAX_SOURCE_BYTES = 4 * 1024 * 1024;
@@ -39,40 +41,14 @@ const readError = async (response: Response): Promise<string> => {
 export const ProfileSettingsAvatarForm = ({ name, image }: ProfileSettingsAvatarFormProps) => {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<number | null>(null);
 
-  const [menuOpen, setMenuOpen] = useState(false);
   const [cropFile, setCropFile] = useState<File | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [pending, setPending] = useState<'upload' | 'remove' | null>(null);
 
   const hasImage = Boolean(image);
-
-  // A menu is dismissible the three ways people expect: outside, Escape, or a
-  // choice. Escape returns focus to the portrait that opened it.
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    const onPointerDown = (event: PointerEvent): void => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setMenuOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') return;
-      setMenuOpen(false);
-      triggerRef.current?.focus();
-    };
-
-    document.addEventListener('pointerdown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      document.removeEventListener('pointerdown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [menuOpen]);
 
   useEffect(
     () => () => {
@@ -126,8 +102,30 @@ export const ProfileSettingsAvatarForm = ({ name, image }: ProfileSettingsAvatar
     }
   }, [closeConfirm, router]);
 
+  const menuItems: DropdownItemData[] = [
+    {
+      id: 'upload',
+      label: hasImage ? PROFILE_SETTINGS_COPY.avatar.replace : PROFILE_SETTINGS_COPY.avatar.add,
+      icon: IconUpload,
+      disabled: pending !== null,
+      onSelect: () => inputRef.current?.click(),
+    },
+    ...(hasImage
+      ? [
+          {
+            id: 'remove',
+            label: PROFILE_SETTINGS_COPY.avatar.remove,
+            icon: IconTrash,
+            tone: 'danger' as const,
+            disabled: pending !== null,
+            onSelect: () => setConfirmOpen(true),
+          },
+        ]
+      : []),
+  ];
+
   return (
-    <div ref={rootRef} className="relative shrink-0">
+    <>
       <input
         ref={inputRef}
         type="file"
@@ -146,86 +144,51 @@ export const ProfileSettingsAvatarForm = ({ name, image }: ProfileSettingsAvatar
         }}
       />
 
-      <button
-        ref={triggerRef}
-        type="button"
-        onClick={() => {
-          if (hasImage) setMenuOpen((open) => !open);
-          else inputRef.current?.click();
-        }}
-        aria-haspopup={hasImage ? 'menu' : undefined}
-        aria-expanded={hasImage ? menuOpen : undefined}
-        aria-label={hasImage ? PROFILE_SETTINGS_COPY.avatar.change : PROFILE_SETTINGS_COPY.avatar.add}
-        className="group/portrait relative block cursor-pointer rounded-pill disabled:cursor-wait"
-        disabled={pending !== null}
-      >
-        <Avatar name={name} image={image} hero px={56} />
+      {/* The portrait is the trigger of the shared menu. It used to be a button
+          with a hand-rolled `role="menu"` panel beside it, which is how two menus
+          on one page ended up with different dismiss and focus rules. */}
+      <Dropdown
+        label={PROFILE_SETTINGS_COPY.avatar.menuLabel}
+        triggerLabel={
+          hasImage ? PROFILE_SETTINGS_COPY.avatar.change : PROFILE_SETTINGS_COPY.avatar.add
+        }
+        align="start"
+        triggerClassName="group/portrait relative block h-auto w-auto rounded-pill p-0 hover:bg-transparent"
+        trigger={
+          <>
+            <Avatar name={name} image={image} hero px={56} />
 
-        {/* Hover and focus dim the portrait and name the action; on touch the
-            camera badge alone carries it. */}
-        <span
-          aria-hidden
-          className="bg-scrim-strong absolute inset-0 grid place-items-center rounded-pill opacity-0 transition-opacity group-hover/portrait:opacity-100 group-focus-visible/portrait:opacity-100"
-        >
-          {pending === 'upload' ? (
-            <IconLoader2
-              size={18}
-              className="text-ink animate-spin motion-reduce:animate-none"
+            {/* Hover and focus dim the portrait and name the action; on touch the
+                camera badge alone carries it. */}
+            <span
               aria-hidden
-            />
-          ) : (
-            <IconCamera size={18} className="text-ink" aria-hidden />
-          )}
-        </span>
-
-        <span
-          aria-hidden
-          className="text-ink-secondary border-line-control bg-surface-raised shadow-card absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-pill border"
-        >
-          {pending === 'remove' ? (
-            <IconLoader2 size={11} className="animate-spin motion-reduce:animate-none" />
-          ) : (
-            <IconCamera size={12} />
-          )}
-        </span>
-      </button>
-
-      {menuOpen ? (
-        <div
-          role="menu"
-          aria-label={PROFILE_SETTINGS_COPY.avatar.menuLabel}
-          className="border-line bg-surface-raised shadow-popover absolute top-full left-0 z-30 mt-2 w-52 rounded-control border p-1"
-        >
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setMenuOpen(false);
-              inputRef.current?.click();
-            }}
-            className="text-ink-secondary hover:text-ink flex w-full cursor-pointer items-center gap-2 rounded-xs px-2.5 py-2 text-left text-xs font-semibold transition-colors hover:bg-surface-soft"
-          >
-            <IconUpload size={14} aria-hidden />
-            {hasImage
-              ? PROFILE_SETTINGS_COPY.avatar.replace
-              : PROFILE_SETTINGS_COPY.avatar.add}
-          </button>
-          {hasImage ? (
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setMenuOpen(false);
-                setConfirmOpen(true);
-              }}
-              className="text-danger hover:bg-danger-soft flex w-full cursor-pointer items-center gap-2 rounded-xs px-2.5 py-2 text-left text-xs font-semibold transition-colors"
+              className="bg-scrim-strong absolute inset-0 grid place-items-center rounded-pill opacity-0 transition-opacity group-hover/portrait:opacity-100 group-focus-visible/portrait:opacity-100"
             >
-              <IconTrash size={14} aria-hidden />
-              {PROFILE_SETTINGS_COPY.avatar.remove}
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+              {pending === 'upload' ? (
+                <IconLoader2
+                  size={18}
+                  className="text-ink animate-spin motion-reduce:animate-none"
+                  aria-hidden
+                />
+              ) : (
+                <IconCamera size={18} className="text-ink" aria-hidden />
+              )}
+            </span>
+
+            <span
+              aria-hidden
+              className="text-ink-secondary border-line-control bg-surface-raised shadow-card absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-pill border"
+            >
+              {pending === 'remove' ? (
+                <IconLoader2 size={11} className="animate-spin motion-reduce:animate-none" />
+              ) : (
+                <IconCamera size={12} />
+              )}
+            </span>
+          </>
+        }
+        items={menuItems}
+      />
 
       {cropFile ? (
         <ProfileSettingsAvatarCrop
@@ -248,6 +211,6 @@ export const ProfileSettingsAvatarForm = ({ name, image }: ProfileSettingsAvatar
         onCancel={closeConfirm}
         onConfirm={() => void remove()}
       />
-    </div>
+    </>
   );
 };

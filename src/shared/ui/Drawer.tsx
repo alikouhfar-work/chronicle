@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { IconX } from '@tabler/icons-react';
 import { useHasHydrated } from '@/shared/hooks/useHasHydrated';
 import { Avatar } from '@/shared/ui/Avatar';
+import { IconButton } from '@/shared/ui/IconButton';
 import type { DrawerProps, DrawerSide } from '@/shared/types/drawer';
 
 const FOCUSABLE =
@@ -206,15 +207,16 @@ export const Drawer = ({
               <p className="m-0 mt-0.5 text-micro leading-[1.5] text-ink-subtle">{description}</p>
             )}
           </div>
-          <button
+          <IconButton
             type="button"
+            variant="outline"
+            tone="neutral"
+            size="md"
             onClick={onClose}
             aria-label="Close"
             tabIndex={open ? undefined : -1}
-            className="grid size-8 shrink-0 place-items-center rounded-pill border border-line text-ink-muted transition-colors hover:border-line-strong hover:text-ink"
-          >
-            <IconX size={15} />
-          </button>
+            icon={<IconX size={15} />}
+          />
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>

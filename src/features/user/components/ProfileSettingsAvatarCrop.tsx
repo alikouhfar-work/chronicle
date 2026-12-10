@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { IconLoader2 } from '@tabler/icons-react';
 import { PROFILE_SETTINGS_COPY } from '@/features/user/constants';
 import type { ProfileSettingsAvatarCropProps } from '@/features/user/types/profileSettings';
+import { Button } from '@/shared/ui/Button';
 
 /** The visible square, in CSS pixels. */
 const VIEW = 256;
@@ -134,14 +134,16 @@ export const ProfileSettingsAvatarCrop = ({
       aria-label="Position your photo"
       className="fixed inset-0 z-[110] overflow-y-auto animate-fade-in"
     >
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        tone="neutral"
         aria-label="Close the crop dialog"
         tabIndex={-1}
         onClick={() => {
           if (!pending) onCancel();
         }}
-        className="absolute inset-0 cursor-default bg-scrim-strong backdrop-blur-sm"
+        className="absolute inset-0 rounded-none bg-scrim-strong backdrop-blur-sm hover:bg-scrim-strong"
       />
 
       <div className="relative flex min-h-full flex-col p-4">
@@ -249,26 +251,27 @@ export const ProfileSettingsAvatarCrop = ({
         </div>
 
         <div className="grid grid-cols-2 gap-2 border-t border-line bg-surface-sunken/60 px-5 py-4">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            tone="neutral"
+            size="md"
             onClick={onCancel}
             disabled={pending}
-            className="h-control text-ink-secondary hover:text-ink cursor-pointer rounded-control border border-line-control bg-transparent px-4 text-xs font-semibold transition-colors hover:bg-surface-soft disabled:cursor-wait disabled:opacity-60"
           >
             Cancel
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="solid"
+            tone="accent"
+            size="md"
             onClick={crop}
             disabled={!source || pending}
-            aria-busy={pending}
-            className="h-control inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-control bg-accent px-4 text-xs font-bold text-on-accent shadow-glow transition-colors hover:bg-accent-bright disabled:cursor-wait disabled:opacity-60"
+            loading={pending}
           >
-            {pending && (
-              <IconLoader2 size={13} className="animate-spin motion-reduce:animate-none" aria-hidden />
-            )}
             {PROFILE_SETTINGS_COPY.avatar.usePhoto}
-          </button>
+          </Button>
         </div>
         </div>
       </div>

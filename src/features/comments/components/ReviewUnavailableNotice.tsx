@@ -1,5 +1,6 @@
 import { IconAlertCircle, IconX } from '@tabler/icons-react';
 import type { ReviewUnavailableNoticeProps } from '@/features/comments/types/reviewUnavailableNotice';
+import { IconButton } from '@/shared/ui/IconButton';
 
 /** Shown when a notification deep link points at a comment that is gone. */
 export const ReviewUnavailableNotice = ({ onDismiss }: ReviewUnavailableNoticeProps) => (
@@ -11,13 +12,14 @@ export const ReviewUnavailableNotice = ({ onDismiss }: ReviewUnavailableNoticePr
     <p className="flex-1 text-xs leading-relaxed text-ink-secondary">
       That comment is unavailable — it may have been deleted. Showing the latest reviews instead.
     </p>
-    <button
+    <IconButton
       type="button"
       onClick={onDismiss}
       aria-label="Dismiss notice"
-      className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-pill text-ink-subtle transition-colors hover:bg-surface-soft hover:text-ink"
-    >
-      <IconX size={13} />
-    </button>
+      variant="ghost"
+      size="sm"
+      className="shrink-0"
+      icon={<IconX size={13} />}
+    />
   </div>
 );

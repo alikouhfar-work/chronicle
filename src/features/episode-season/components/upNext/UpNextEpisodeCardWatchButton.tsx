@@ -5,7 +5,7 @@ import type { MouseEventHandler } from 'react';
 import type { UpNextEpisodeCardWatchButtonProps } from '@/features/episode-season/types/upNextEpisodeCardWatchButton';
 import { toggleEpisodeWatched } from '@/features/episode-season/actions/toggleEpisodeWatched';
 import { useServerAction } from '@/shared/hooks/useServerAction';
-import { ActionButton } from '@/shared/ui/ActionButton';
+import { Button } from '@/shared/ui/Button';
 
 export const UpNextEpisodeCardWatchButton = ({
   showId,
@@ -22,15 +22,18 @@ export const UpNextEpisodeCardWatchButton = ({
   };
 
   return (
-    <ActionButton
+    <Button
       onClick={handleWatchEpisode}
-      isPending={isPending}
+      loading={isPending}
       icon={<IconCircleCheck size={14} />}
       title="Mark Episode as Watched"
       aria-label="Mark episode as watched"
-      className="apple-pill-btn flex cursor-pointer items-center gap-1.5 bg-accent px-4 py-2 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong aria-busy:cursor-wait aria-busy:opacity-80"
+      variant="solid"
+      tone="accent"
+      size="sm"
+      className="font-bold"
     >
       <span>Watched</span>
-    </ActionButton>
+    </Button>
   );
 };

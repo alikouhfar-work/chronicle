@@ -2,10 +2,9 @@ import { IconMessage } from '@tabler/icons-react';
 
 /**
  * Stable-size fallback for the Suspense boundary around MediaCommentTabs.
- * The strip is drawn the way `Tabs` draws it — labels on a hairline, 44px tall —
- * rather than the pill pair it used to be, so the loaded tabs land on the same
- * baseline, and the panel keeps its reserved height so hydration does not shift
- * the page.
+ * The strip is drawn the way `Tabs` draws it — labels over a 2px rule on a hairline,
+ * 43px of label inside a 44px strip — so the loaded tabs land on the same baseline,
+ * and the panel keeps its reserved height so hydration does not shift the page.
  */
 export const MediaCommentTabsSkeleton = () => (
   <section className="w-full" aria-label="Loading comments" aria-busy="true">

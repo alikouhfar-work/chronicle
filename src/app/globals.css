@@ -253,23 +253,6 @@
   box-shadow: var(--shadow-card);
 }
 
-.apple-pill-btn {
-  border-radius: var(--radius-pill);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  transition: all var(--duration-fast) var(--ease-out-expo);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-}
-.apple-pill-btn:hover {
-  transform: scale(1.03);
-}
-.apple-pill-btn:active {
-  transform: scale(0.97);
-}
-
 .apple-badge {
   border-radius: var(--radius-pill);
   font-weight: 600;
@@ -349,6 +332,29 @@
    Colours and radii still come from tokens; `@apply` is resolved at build time, so
    an unregistered token fails here exactly as it does inline. */
 @layer components {
+  /* The field's type register, shared by the one-line and the multi-line control.
+     Below `sm` it stays 16px because iOS zooms a focused field smaller than that;
+     from `sm` up it steps onto the UI scale, so a 40px field carries a label-sized
+     value instead of the 16px body register it used to inherit.
+     The media query is written out because `@apply sm:text-sm` inside a components
+     layer rule compiles to the base declaration only — the variant is silently
+     dropped, and the field measured 16px with the class present. */
+  .input-type--sm {
+    @apply text-xs;
+  }
+  .input-type--md {
+    @apply text-base;
+  }
+  .input-type--lg {
+    @apply text-base;
+  }
+  @media (min-width: 40rem) {
+    .input-type--md,
+    .input-type--lg {
+      @apply text-sm;
+    }
+  }
+
   .input-box {
     @apply relative flex w-full items-center rounded-control border transition-colors;
   }
@@ -390,6 +396,103 @@
   .input-box:has(:disabled) {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+
+  /* The button, as a component-layer default.
+     ---------------------------------------------------------------------------
+     Same reason as `.input-box`: a caller's `className` must be able to win, so
+     the primitive's own recipe lives below the utilities layer.
+
+     The axes are variant (how it is filled) × tone (what it is about) × size.
+     Radius is `rounded-control` for every button — a pill is a badge/avatar shape;
+     the old `.apple-pill-btn` class was the last place a button wore one. */
+  .btn {
+    @apply inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control border font-semibold transition-colors;
+  }
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+  .btn[aria-busy='true'] {
+    @apply cursor-wait opacity-80;
+  }
+
+  .btn--sm {
+    @apply min-h-8 px-2.5 text-xs;
+  }
+  .btn--md {
+    @apply min-h-10 px-4 text-xs max-sm:min-h-11;
+  }
+  .btn--lg {
+    @apply min-h-11 px-5 text-sm;
+  }
+
+  /* Filled: the one primary action on a surface. */
+  .btn--solid {
+    @apply font-bold;
+  }
+  .btn--solid.btn--accent {
+    @apply border-accent bg-accent text-on-accent shadow-glow hover:bg-accent-strong;
+  }
+  .btn--solid.btn--neutral {
+    @apply border-line-strong bg-surface-strong text-ink hover:bg-surface-soft-hover;
+  }
+  .btn--solid.btn--danger {
+    @apply border-danger bg-danger text-canvas hover:bg-danger/90;
+  }
+
+  /* Outlined: the label carries the weight, the edge carries the affordance. */
+  .btn--outline.btn--accent {
+    @apply border-accent-line bg-transparent text-accent-ink hover:border-accent-ink hover:bg-accent-soft;
+  }
+  .btn--outline.btn--neutral {
+    @apply border-line-control bg-transparent text-ink-secondary hover:border-line-strong hover:bg-surface-soft;
+  }
+  .btn--outline.btn--danger {
+    @apply border-danger/40 bg-transparent text-danger hover:bg-danger-soft;
+  }
+
+  /* Soft: a translucent fill for toolbars and secondary rows. */
+  .btn--soft.btn--accent {
+    @apply border-accent-line bg-accent-bright/15 text-accent-tint hover:bg-accent-bright/25;
+  }
+  .btn--soft.btn--neutral {
+    @apply border-line bg-surface-soft text-ink-secondary hover:bg-surface-soft-hover;
+  }
+  .btn--soft.btn--danger {
+    @apply border-danger/30 bg-danger-soft text-danger hover:bg-danger-soft;
+  }
+
+  /* Ghost: no resting surface; it appears on hover. */
+  .btn--ghost.btn--accent {
+    @apply border-transparent bg-transparent text-accent-ink hover:bg-accent-soft;
+  }
+  .btn--ghost.btn--neutral {
+    @apply border-transparent bg-transparent text-ink-secondary hover:bg-surface-soft hover:text-ink;
+  }
+  .btn--ghost.btn--danger {
+    @apply border-transparent bg-transparent text-danger hover:bg-danger-soft;
+  }
+
+  /* Link: inline text, no box. */
+  .btn--link {
+    @apply min-h-0 justify-start border-transparent bg-transparent px-0 py-0 text-accent-ink underline-offset-4 hover:underline;
+  }
+  .btn--link.btn--neutral {
+    @apply text-ink-secondary hover:text-ink;
+  }
+  .btn--link.btn--danger {
+    @apply text-danger;
+  }
+
+  /* Square, icon-only controls: the size IS the shape. */
+  .btn--icon-sm {
+    @apply size-7 p-0;
+  }
+  .btn--icon-md {
+    @apply size-8 p-0;
+  }
+  .btn--icon-lg {
+    @apply size-10 p-0;
   }
 }
 
@@ -592,9 +695,7 @@ article[id^='comment-']:target {
   }
 
   .glass-card-interactive:hover,
-  .glass-card-interactive:active,
-  .apple-pill-btn:hover,
-  .apple-pill-btn:active {
+  .glass-card-interactive:active {
     transform: none;
   }
 }

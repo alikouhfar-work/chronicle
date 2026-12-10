@@ -12,7 +12,7 @@ const ProfileGraphLoading = () => (
     aria-label="Loading follow lists"
     className="animate-fade-in space-y-6 font-sans select-none md:space-y-8"
   >
-    <Skeleton className="h-8 w-40 rounded-pill" />
+    <Skeleton className="h-10 w-[157px]" radius="control" />
 
     <div className="space-y-2">
       <Skeleton className="h-7 w-56 rounded-xs" />
@@ -21,8 +21,9 @@ const ProfileGraphLoading = () => (
 
     <div className="space-y-5">
       <div className="flex items-center gap-5 border-b border-line pb-2">
-        <Skeleton className="h-8 w-24 rounded-xs" />
-        <Skeleton className="h-8 w-20 rounded-xs" />
+        {/* `TabNav` draws 44px labels on the hairline with no radius. */}
+        <Skeleton className="h-11 w-[86px]" radius="none" />
+        <Skeleton className="h-11 w-[85px]" radius="none" />
       </div>
       <div className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">
         {[0, 1, 2, 3, 4, 5].map((row) => (

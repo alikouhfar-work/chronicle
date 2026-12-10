@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { signOut } from 'next-auth/react';
-import { IconLoader2, IconLogout } from '@tabler/icons-react';
+import { IconLogout } from '@tabler/icons-react';
+import { Button } from '@/shared/ui/Button';
 
 /** Client leaf: the app's only sign-out trigger, hosted on the profile page. */
 export const SignOutButton = () => {
@@ -15,18 +16,18 @@ export const SignOutButton = () => {
   };
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      tone="danger"
+      size="md"
       onClick={handleSignOut}
       disabled={signingOut}
-      className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-control border border-danger/40 bg-transparent px-3 text-micro font-bold text-danger transition-colors hover:bg-danger-soft disabled:cursor-wait disabled:opacity-50 sm:w-auto sm:flex-none lg:h-8"
+      loading={signingOut}
+      icon={<IconLogout size={14} aria-hidden />}
+      className="w-full sm:w-auto sm:flex-none"
     >
-      {signingOut ? (
-        <IconLoader2 size={14} className="animate-spin motion-reduce:animate-none" />
-      ) : (
-        <IconLogout size={14} />
-      )}
       {signingOut ? 'Signing out…' : 'Sign out'}
-    </button>
+    </Button>
   );
 };

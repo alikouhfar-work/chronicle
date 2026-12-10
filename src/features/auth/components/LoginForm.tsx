@@ -10,13 +10,14 @@ import {
   IconArrowRight,
   IconEye,
   IconEyeOff,
-  IconLoader2,
   IconLock,
   IconMail,
   IconSparkles,
 } from '@tabler/icons-react';
 import type { AuthProviderId } from '@/infra/auth/types';
 import { providerIcon } from '@/features/auth/lib/providerIcon';
+import { Button } from '@/shared/ui/Button';
+import { IconButton } from '@/shared/ui/IconButton';
 import { Input } from '@/shared/ui/Input';
 
 export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: LoginFormProps) => {
@@ -77,16 +78,20 @@ export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: Logi
         const Icon = providerIcon(provider.id);
         const pending = pendingProvider === provider.id;
         return (
-          <button
+          <Button
             key={provider.id}
             type="button"
+            variant="outline"
+            tone="neutral"
+            size="md"
+            fullWidth
             disabled={busy}
+            loading={pending}
             onClick={() => handleOAuth(provider.id)}
-            className="apple-pill-btn w-full border border-line bg-surface-soft px-5 py-2.5 text-sm text-ink hover:border-line-strong hover:bg-surface-soft-hover disabled:cursor-wait disabled:opacity-60"
+            icon={<Icon size={16} />}
           >
-            {pending ? <IconLoader2 size={16} className="animate-spin" /> : <Icon size={16} />}
             Continue with {provider.name}
-          </button>
+          </Button>
         );
       })}
 
@@ -117,7 +122,6 @@ export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: Logi
                 placeholder="you@example.com"
                 variant="raised"
                 size="md"
-                inputClassName="text-base"
                 prefix={<IconMail size={15} aria-hidden />}
               />
             </div>
@@ -139,32 +143,31 @@ export const LoginForm = ({ providers, callbackUrl, authError, demoLogin }: Logi
                 placeholder="••••••••"
                 variant="raised"
                 size="md"
-                inputClassName="text-base"
                 prefix={<IconLock size={15} aria-hidden />}
                 suffix={
-                  <button
+                  <IconButton
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="rounded-xs p-1 text-ink-subtle transition-colors hover:text-ink-secondary"
-                  >
-                    {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
-                  </button>
+                    size="sm"
+                    className="-mr-1"
+                    icon={showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                  />
                 }
               />
             </div>
-            <button
+            <Button
               type="submit"
+              variant="solid"
+              tone="accent"
+              size="lg"
+              fullWidth
               disabled={busy || email.trim().length === 0 || password.length === 0}
-              className="apple-pill-btn w-full bg-accent px-5 py-2.5 text-sm text-on-accent shadow-glow hover:bg-accent-strong disabled:cursor-wait disabled:opacity-60"
+              loading={pendingProvider === 'credentials'}
+              icon={<IconArrowRight size={16} />}
             >
-              {pendingProvider === 'credentials' ? (
-                <IconLoader2 size={16} className="animate-spin" />
-              ) : (
-                <IconArrowRight size={16} />
-              )}
               Sign in
-            </button>
+            </Button>
           </form>
           <p className="text-center text-xs text-ink-muted">
             New to Chronicle?{' '}

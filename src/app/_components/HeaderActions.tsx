@@ -7,6 +7,7 @@ import { IconBell, IconUser } from '@tabler/icons-react';
 import type { HeaderActionsProps } from '@/app/_components/types/header';
 import { SearchCommandPalette } from '@/app/_components/SearchCommandPalette';
 import { SearchPaletteTrigger } from '@/app/_components/SearchPaletteTrigger';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
 
 /**
  * Interactive account actions.
@@ -72,12 +73,14 @@ export const HeaderActions = ({ isAuthenticated }: HeaderActionsProps) => {
           </Link>
         </>
       ) : (
-        <Link
+        <ButtonLink
           href="/login"
-          className="apple-pill-btn border border-accent-ink bg-accent-bright/15 px-4 py-2 text-xs font-bold text-accent-tint hover:bg-accent-bright/25"
+          variant="soft"
+          tone="accent"
+          size="md"
         >
           Sign in
-        </Link>
+        </ButtonLink>
       )}
 
       <SearchCommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />

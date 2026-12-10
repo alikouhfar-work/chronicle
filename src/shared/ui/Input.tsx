@@ -46,6 +46,13 @@ const SIZE_CLASS: Record<InputSize, string> = {
   lg: 'input-box--lg',
 };
 
+/** The value's type register — the same one `Textarea` reads (`.input-type--*`). */
+const TYPE_CLASS: Record<InputSize, string> = {
+  sm: 'input-type--sm',
+  md: 'input-type--md',
+  lg: 'input-type--lg',
+};
+
 /** Box inset, and the padding a slot's own width needs cleared on its side. */
 const SLOTS: Record<InputSize, { inset: string; left: string; right: string }> = {
   sm: { inset: 'px-2.5', left: 'pl-8', right: 'pr-8' },
@@ -79,6 +86,7 @@ export const Input = ({
         'input-box group',
         VARIANT_CLASS[variant],
         SIZE_CLASS[size],
+        TYPE_CLASS[size],
         invalid && 'input-box--invalid',
         className,
       )}

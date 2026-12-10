@@ -13,8 +13,15 @@ type ShowcaseStatus = (typeof SHOWCASE_STATUSES)[number]['id'];
  * gallery exercises the same segmented bar the library uses rather than a drawing
  * of it. The dots come from the status palette, so a chip and a switcher never
  * disagree about what "dropped" looks like.
+ *
+ * `derived` shows the two states that are not a value change: a segment that is
+ * disabled because something else owns it, and one that is writing.
  */
-export const ShowcaseStatusChangeSpecimen = () => {
+export const ShowcaseStatusChangeSpecimen = ({
+  variant = 'default',
+}: {
+  variant?: 'default' | 'derived' | 'locked';
+}) => {
   const [value, setValue] = useState<ShowcaseStatus>('WATCHING');
 
   const options: StatusChangeOption<ShowcaseStatus>[] = SHOWCASE_STATUSES.map((status) => ({
@@ -25,10 +32,19 @@ export const ShowcaseStatusChangeSpecimen = () => {
 
   return (
     <StatusChange
-      ariaLabel="Tracking status"
+      ariaLabel={
+        variant === 'default'
+          ? 'Tracking status'
+          : variant === 'derived'
+            ? 'Tracking status (derived)'
+            : 'Tracking status (locked)'
+      }
       options={options}
       value={value}
       onChange={setValue}
+      disabledIds={variant === 'derived' ? ['DROPPED'] : undefined}
+      pendingId={variant === 'derived' ? 'COMPLETED' : null}
+      disabled={variant === 'locked'}
     />
   );
 };

@@ -2,6 +2,7 @@
 
 import { IconSearch, IconX } from '@tabler/icons-react';
 import { Input } from '@/shared/ui/Input';
+import { IconButton } from '@/shared/ui/IconButton';
 import type { NotesToolbarProps } from '@/features/notes/types/notesFilter';
 
 /**
@@ -49,7 +50,7 @@ export const NotesToolbar = ({
         spellCheck={false}
         size="md"
         prefix={<IconSearch size={15} aria-hidden />}
-        inputClassName="text-sm font-medium"
+        inputClassName="font-medium"
         suffix={
           <>
             {/* The `/` hint retires itself once the field is focused or has text —
@@ -63,14 +64,14 @@ export const NotesToolbar = ({
               /
             </kbd>
             {hasValue && (
-              <button
+              <IconButton
                 type="button"
                 onClick={onClear}
                 aria-label="Clear search"
-                className="grid size-7.5 shrink-0 cursor-pointer place-items-center rounded-xs bg-surface-soft text-ink-muted transition-colors hover:bg-surface-soft-hover hover:text-ink"
-              >
-                <IconX size={12} aria-hidden />
-              </button>
+                variant="soft"
+                size="sm"
+                icon={<IconX size={12} aria-hidden />}
+              />
             )}
           </>
         }

@@ -12,6 +12,7 @@ import type {
   WatchActionPending,
 } from '@/features/rewatch/types/watchActionModal';
 import { toastError, toastSuccess } from '@/shared/lib/toast';
+import { Button } from '@/shared/ui/Button';
 
 const HEADINGS: Record<WatchActionModalProps['mediaType'], string> = {
   episode: 'Episode Options',
@@ -41,6 +42,7 @@ export const WatchActionModal = ({
   watchCount,
   onRewatch,
   onUnwatch,
+  onOpenHistory,
   onClose,
 }: WatchActionModalProps) => {
   const router = useRouter();
@@ -140,6 +142,15 @@ export const WatchActionModal = ({
 
   const noun = NOUNS[mediaType];
 
+  // The caller swaps which dialog is open (`onOpenHistory` closes this one and opens
+  // the history). Calling `dialog.close()` here as well would fire `onClose` and
+  // unmount this tree in the middle of the click handler, which is the one ordering
+  // that makes the swap racy: one state update closes, the other opens.
+  const handleOpenHistory = () => {
+    if (isBusy) return;
+    onOpenHistory?.();
+  };
+
   return (
     <dialog
       ref={dialogRef}
@@ -195,6 +206,7 @@ export const WatchActionModal = ({
             busy={isBusy}
             onRewatch={handleRewatch}
             onUnwatch={handleUnwatch}
+            onOpenHistory={onOpenHistory ? handleOpenHistory : undefined}
           />
 
           {error && (
@@ -207,14 +219,16 @@ export const WatchActionModal = ({
           )}
 
           <div className="flex justify-end">
-            <button
+            <Button
               type="button"
+              variant="soft"
+              tone="neutral"
+              size="sm"
               onClick={() => dialogRef.current?.close()}
               disabled={isBusy}
-              className="apple-pill-btn cursor-pointer border border-line bg-surface-soft px-4 py-2 text-xs font-semibold text-ink-secondary hover:bg-surface-soft-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       </div>

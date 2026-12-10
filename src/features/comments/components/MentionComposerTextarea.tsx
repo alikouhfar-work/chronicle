@@ -9,6 +9,7 @@ import type {
   MentionSuggestion,
 } from '@/features/comments/types/mentionComposerTextarea';
 import { mentionAtCaret } from '@/features/comments/lib/mentionAtCaret';
+import { Button } from '@/shared/ui/Button';
 import { Textarea } from '@/shared/ui/Textarea';
 
 export const MentionComposerTextarea = ({
@@ -122,7 +123,7 @@ export const MentionComposerTextarea = ({
         aria-activedescendant={users.length ? `mention-option-${activeIndex}` : undefined}
         size="md"
         variant="soft"
-        textareaClassName="text-base leading-relaxed sm:text-xs"
+        textareaClassName="leading-relaxed"
       />
       <input type="hidden" name="mentionIds" value={JSON.stringify([...mentionIds])} readOnly />
 
@@ -141,17 +142,19 @@ export const MentionComposerTextarea = ({
             <p className="px-3 py-2 text-xs text-ink-muted">No users found.</p>
           ) : (
             users.map((user, index) => (
-              <button
+              <Button
                 id={`mention-option-${index}`}
                 key={user.id}
                 type="button"
                 role="option"
+                variant="ghost"
+                tone="neutral"
                 aria-selected={index === activeIndex}
                 data-followed={user.isFollowed ? 'true' : undefined}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => selectUser(user)}
                 className={clsx(
-                  'flex w-full cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-left hover:bg-surface-soft-hover focus:bg-surface-soft-hover',
+                  'min-h-0 w-full justify-start gap-2 rounded-control px-3 py-2 text-left focus:bg-surface-soft-hover',
                   index === activeIndex && 'bg-surface-soft-hover',
                   user.isFollowed && 'border-l-2 border-accent-ink pl-2.5',
                 )}
@@ -173,7 +176,7 @@ export const MentionComposerTextarea = ({
                     Following
                   </span>
                 )}
-              </button>
+              </Button>
             ))
           )}
         </div>

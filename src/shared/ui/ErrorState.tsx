@@ -1,6 +1,7 @@
-import Link from 'next/link';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { IconAlertTriangle, IconRefresh, IconArrowLeft } from '@tabler/icons-react';
 import { clsx } from 'clsx';
+import { Button } from '@/shared/ui/Button';
 import type { ErrorStateProps } from '@/shared/types/errorState';
 
 /**
@@ -42,24 +43,28 @@ export const ErrorState = ({
 
       <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
         {onRetry ? (
-          <button
+          <Button
             id="error-try-again-btn"
             type="button"
+            variant="solid"
+            tone="accent"
+            size="lg"
             onClick={onRetry}
-            className="apple-pill-btn cursor-pointer bg-accent px-5 py-2.5 text-sm font-bold text-on-accent shadow-glow hover:bg-accent-bright"
+            icon={<IconRefresh size={16} />}
           >
-            <IconRefresh size={16} />
             <span>Try again</span>
-          </button>
+          </Button>
         ) : null}
 
-        <Link
+        <ButtonLink
           href={backHref}
-          className="apple-pill-btn cursor-pointer border border-line bg-surface-soft px-5 py-2.5 text-sm font-semibold text-ink-secondary hover:bg-surface-soft-hover"
+          variant="soft"
+          tone="neutral"
+          size="lg"
+          icon={<IconArrowLeft size={16} />}
         >
-          <IconArrowLeft size={16} />
-          <span>{backLabel}</span>
-        </Link>
+          {backLabel}
+        </ButtonLink>
       </div>
 
       {digest ? (

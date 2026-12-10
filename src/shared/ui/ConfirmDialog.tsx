@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { IconAlertTriangle, IconLoader2 } from '@tabler/icons-react';
+import { IconAlertTriangle } from '@tabler/icons-react';
+import { Button } from '@/shared/ui/Button';
 import type { ConfirmDialogProps } from '@/shared/types/confirmDialog';
 
 /**
@@ -127,27 +128,26 @@ export const ConfirmDialog = ({
         {children ? <div className="px-5 pb-5 sm:px-6">{children}</div> : null}
 
         <div className="grid grid-cols-2 gap-2 border-t border-line bg-surface-sunken/60 px-5 py-4 sm:px-6">
-          <button
+          <Button
             ref={cancelRef}
             type="button"
+            variant="outline"
+            tone="neutral"
             onClick={onCancel}
             disabled={pending}
-            className="h-control cursor-pointer rounded-control border border-line-control bg-transparent px-4 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-soft hover:text-ink disabled:cursor-wait disabled:opacity-60"
           >
             {cancelLabel}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant="solid"
+            tone="danger"
             onClick={onConfirm}
             disabled={pending}
-            aria-busy={pending}
-            className="h-control inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-control bg-danger px-4 text-xs font-bold text-canvas transition-colors hover:bg-danger/90 disabled:cursor-wait disabled:opacity-60"
+            loading={pending}
           >
-            {pending && (
-              <IconLoader2 size={13} className="animate-spin motion-reduce:animate-none" aria-hidden />
-            )}
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>,

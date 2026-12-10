@@ -154,6 +154,11 @@ describe('control box is a component-layer default', () => {
       '.input-box--sm',
       '.input-box--md',
       '.input-box--lg',
+      // The value register lives beside the box so `Textarea` can share it without
+      // inheriting the control heights.
+      '.input-type--sm',
+      '.input-type--md',
+      '.input-type--lg',
     ]) {
       expect(layer?.[1]).toContain(selector);
     }

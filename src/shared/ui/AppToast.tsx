@@ -2,6 +2,7 @@
 
 import { IconAlertCircle, IconCheck, IconInfoCircle } from '@tabler/icons-react';
 import { clsx } from 'clsx';
+import { Button } from '@/shared/ui/Button';
 import type { AppToastProps, AppToastTone } from '@/shared/types/appToast';
 
 /**
@@ -60,13 +61,16 @@ export const AppToast = ({ tone, title, message, action }: AppToastProps) => {
       </div>
 
       {action && (
-        <button
+        <Button
           type="button"
+          variant="soft"
+          tone="neutral"
+          size="sm"
           onClick={action.onClick}
-          className="h-control-sm shrink-0 cursor-pointer rounded-control border border-line-control bg-surface-soft px-3 text-micro font-semibold text-ink transition-colors hover:border-line-strong hover:bg-surface-soft-hover"
+          className="text-micro"
         >
           {action.label}
-        </button>
+        </Button>
       )}
     </div>
   );

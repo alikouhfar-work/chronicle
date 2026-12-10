@@ -6,7 +6,9 @@ export const LibraryCardSkeleton = () => {
         <div className="flex flex-wrap items-center gap-1.5">
           <div className="h-5 w-20 animate-pulse rounded-pill border border-accent-line bg-accent-bright/15" />
         </div>
-        <div className="h-7 w-7 shrink-0 animate-pulse rounded-pill border border-line bg-scrim" />
+        {/* The card's destructive control is an `IconButton size="sm"`: 28px square at
+            `rounded-control`. A pill stub would morph into the square on hydration. */}
+        <div className="h-7 w-7 shrink-0 animate-pulse rounded-control border border-line bg-scrim" />
       </div>
 
       {/* Bottom Content Skeleton */}

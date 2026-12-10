@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import { clsx } from 'clsx';
+import { Button } from '@/shared/ui/Button';
 import type { DropdownItem as DropdownItemData, DropdownProps } from '@/shared/types/dropdown';
 
 /**
@@ -10,17 +11,6 @@ import type { DropdownItem as DropdownItemData, DropdownProps } from '@/shared/t
  * (`DropdownItem` used inside `<Dropdown>` for a row that owns its own action).
  */
 const DropdownCloseContext = createContext<(() => void) | null>(null);
-
-const itemClass = (tone: 'default' | 'danger', disabled: boolean): string =>
-  clsx(
-    'flex w-full items-center gap-2 rounded-xs px-2.5 py-2 text-left text-xs font-semibold transition-colors',
-    tone === 'danger'
-      ? 'text-danger hover:bg-danger-soft'
-      : 'text-ink-secondary hover:bg-surface-soft hover:text-ink',
-    disabled
-      ? 'text-ink-disabled hover:bg-transparent hover:text-ink-disabled cursor-not-allowed'
-      : 'cursor-pointer',
-  );
 
 /** One menu row, exported so a row that owns its own state can still look native. */
 export const DropdownItem = ({
@@ -39,19 +29,21 @@ export const DropdownItem = ({
   const closeMenu = useContext(DropdownCloseContext);
 
   return (
-    <button
+    <Button
       type="button"
       role="menuitem"
+      variant="ghost"
+      tone={tone === 'danger' ? 'danger' : 'neutral'}
       disabled={disabled}
       onClick={() => {
         closeMenu?.();
         onSelect();
       }}
-      className={itemClass(tone, disabled)}
+      icon={Icon ? <Icon size={14} className="shrink-0" aria-hidden /> : undefined}
+      className="w-full justify-start gap-2 rounded-xs px-2.5 py-2 text-left"
     >
-      {Icon ? <Icon size={14} className="shrink-0" aria-hidden /> : null}
       <span className="truncate">{children}</span>
-    </button>
+    </Button>
   );
 };
 
@@ -139,20 +131,20 @@ export const Dropdown = ({
 
   return (
     <div ref={rootRef} className="relative inline-block shrink-0">
-      <button
+      <Button
         ref={triggerRef}
         type="button"
+        variant="soft"
+        tone="neutral"
+        size="sm"
         onClick={() => setOpen((current) => !current)}
         aria-label={triggerLabel}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={clsx(
-          'h-control-sm text-ink-secondary hover:text-ink inline-flex cursor-pointer items-center gap-1.5 rounded-control border border-line-control bg-surface-soft px-2.5 text-xs font-semibold transition-colors hover:border-line-strong hover:bg-surface-soft-hover',
-          triggerClassName,
-        )}
+        className={triggerClassName}
       >
         {trigger}
-      </button>
+      </Button>
 
       {open ? (
         <div

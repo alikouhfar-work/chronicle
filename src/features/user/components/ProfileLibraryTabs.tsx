@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { ProfileLibraryCard } from '@/features/user/components/ProfileLibraryCard';
-import { ProfileLibrarySortSelect } from '@/features/user/components/ProfileLibrarySortSelect';
+import { ProfileLibrarySortDropdown } from '@/features/user/components/ProfileLibrarySortDropdown';
 import { EmptyState } from '@/shared/ui/EmptyState';
 import { Tabs } from '@/shared/ui/Tabs';
 import { PROFILE_LIBRARY_EMPTY_COPY, PROFILE_TAB_ICONS } from '@/features/user/constants';
@@ -18,7 +18,7 @@ import type {
  * The shelf: which list is on screen, in what order, and nothing else. The page
  * fetched both lists once; this owns two pieces of view state and no data.
  *
- * The toolbar is the sheet's: `shared/ui/Tabs` draws the underline on a hairline
+ * The toolbar is the sheet's: `shared/ui/Tabs` draws borderless labels on a hairline
  * that runs the full width of the row, and the sort control is a compact chip
  * sitting on that same line — not a native `<select>` in a separate column, which
  * is what made the old header read as a form rather than as a section head.
@@ -50,7 +50,7 @@ export const ProfileLibraryTabs = ({ movies, shows }: ProfileLibraryTabsProps) =
         />
 
         <div className="pb-1">
-          <ProfileLibrarySortSelect value={sort} onChange={setSort} />
+          <ProfileLibrarySortDropdown value={sort} onChange={setSort} />
         </div>
       </div>
 

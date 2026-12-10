@@ -6,6 +6,7 @@ import { IconUserCheck, IconUserMinus, IconUserPlus } from '@tabler/icons-react'
 import { toggleFollow } from '@/features/user/actions/toggleFollow';
 import type { ProfileFollowButtonProps } from '@/features/user/types/profileFollowButton';
 import { toastError } from '@/shared/lib/toast';
+import { Button } from '@/shared/ui/Button';
 
 /**
  * One follow control. The button reflects the result the server returned rather
@@ -42,23 +43,21 @@ export const ProfileFollowButton = ({
   };
 
   return (
-    <button
+    <Button
       type="button"
       onClick={toggle}
       disabled={pending}
       aria-busy={pending}
       aria-pressed={following}
-      className={`inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-control px-4 text-xs font-bold transition-colors disabled:cursor-wait disabled:opacity-60 lg:h-10 ${
+      variant={following ? 'outline' : 'solid'}
+      tone={following ? 'neutral' : 'accent'}
+      icon={following ? <IconUserCheck size={14} aria-hidden /> : <IconUserPlus size={14} aria-hidden />}
+      className={`h-11 w-full lg:h-10 ${
         following
-          ? 'border border-line-control bg-transparent text-ink-secondary hover:border-danger/40 hover:bg-danger-soft hover:text-danger'
-          : 'bg-accent text-on-accent shadow-glow hover:bg-accent-bright'
+          ? 'hover:border-danger/40 hover:bg-danger-soft hover:text-danger'
+          : ''
       }`}
     >
-      {following ? (
-        <IconUserCheck size={14} aria-hidden />
-      ) : (
-        <IconUserPlus size={14} aria-hidden />
-      )}
       {following ? 'Following' : 'Follow'}
       {following && (
         <span className="hidden items-center gap-1 border-l border-line pl-2 text-micro font-medium opacity-70 sm:inline-flex">
@@ -66,6 +65,6 @@ export const ProfileFollowButton = ({
           Unfollow
         </span>
       )}
-    </button>
+    </Button>
   );
 };

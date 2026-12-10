@@ -11,6 +11,7 @@ import {
 import type { ProfileLibraryVisibility } from '@/features/user/types/profileLibrary';
 import type { ProfileVisibilityFormProps } from '@/features/user/types/profileVisibilityForm';
 import { toastError, toastSuccess } from '@/shared/lib/toast';
+import { Button } from '@/shared/ui/Button';
 
 /** One glyph per option, matching the sheet's icon-beside-label treatment. */
 /**
@@ -56,22 +57,25 @@ export const ProfileVisibilityForm = ({ value, variant = 'cards' }: ProfileVisib
           {PROFILE_VISIBILITY_OPTIONS.map((option) => {
             const isActive = selected === option;
             return (
-              <button
+              <Button
                 key={option}
                 type="button"
+                variant="ghost"
+                tone="neutral"
+                size="sm"
                 onClick={() => void choose(option)}
                 disabled={saving !== null}
                 aria-pressed={isActive}
                 title={VISIBILITY_COPY[option].description}
-                className={`flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xs px-3 text-micro font-semibold transition-colors disabled:cursor-wait disabled:opacity-60 ${
+                className={`min-h-11 items-center gap-1.5 rounded-xs px-3 text-micro ${
                   isActive
-                    ? 'bg-surface-raised text-ink shadow-card'
+                    ? 'bg-surface-raised text-ink shadow-card hover:bg-surface-raised'
                     : 'text-ink-muted hover:bg-surface-soft hover:text-ink-secondary'
                 }`}
               >
                 {indicator(option)}
                 {VISIBILITY_COPY[option].label}
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -89,15 +93,17 @@ export const ProfileVisibilityForm = ({ value, variant = 'cards' }: ProfileVisib
           const Icon = PROFILE_VISIBILITY_ICONS[option];
 
           return (
-            <button
+            <Button
               key={option}
               type="button"
+              variant="ghost"
+              tone="neutral"
               onClick={() => void choose(option)}
               disabled={saving !== null}
               aria-pressed={isActive}
-              className={`flex min-h-[62px] cursor-pointer items-start gap-[11px] rounded-control border px-[14px] py-[13px] text-left transition-colors disabled:cursor-wait disabled:opacity-60 ${
+              className={`min-h-[62px] w-full items-start gap-[11px] rounded-control border px-[14px] py-[13px] text-left ${
                 isActive
-                  ? 'border-accent-line bg-accent-soft'
+                  ? 'border-accent-line bg-accent-soft hover:bg-accent-soft'
                   : 'border-line bg-surface-soft hover:border-line-control'
               }`}
             >
@@ -121,7 +127,7 @@ export const ProfileVisibilityForm = ({ value, variant = 'cards' }: ProfileVisib
                   {copy.option}
                 </span>
               </span>
-            </button>
+            </Button>
           );
         })}
       </div>

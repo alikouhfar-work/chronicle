@@ -4,8 +4,6 @@ import type { LibraryShowDetailsProps } from '@/features/library/types/libraryDe
 import { LibraryDetailsSeasons } from '@/features/library/components/details/LibraryDetailsSeasons';
 import { LibraryDetailsFooter } from '@/features/library/components/details/LibraryDetailsFooter';
 import { LibraryDetailsShowWatchToggle } from '@/features/library/components/details/LibraryDetailsShowWatchToggle';
-import { LibraryDetailsActionsMenu } from '@/features/library/components/details/LibraryDetailsActionsMenu';
-import { LibraryDetailsShareButton } from '@/features/library/components/details/LibraryDetailsShareButton';
 import { RewatchButton } from '@/features/rewatch';
 import { MediaCommentTabs } from '@/features/comments';
 import { MediaCommentTabsSkeleton } from '@/features/comments';
@@ -19,33 +17,33 @@ export const LibraryDetails = ({
   initialNotes,
   initialReviews,
 }: LibraryShowDetailsProps) => {
-  // The bulk write is a menu row, not a header control: it is used once per show,
-  // and in the tracking row it read like a fourth state beside the status set.
+  // The bulk write is a one-off shortcut, so it rides the header's actions menu
+  // rather than competing with the status set for the tracking line. A completed
+  // show has no bulk write left, and a menu for a single action is not a menu —
+  // `bulkAction` is null then, which is how the header knows to show Share alone.
+  const showWatched = mediaType === 'tv' && media.tracking?.status === 'COMPLETED';
   const bulkWatch =
-    mediaType === 'tv' ? (
-      <LibraryDetailsShowWatchToggle
-        showId={media.id}
-        showWatched={media.tracking?.status === 'COMPLETED'}
-      />
+    mediaType === 'tv' && !showWatched ? (
+      <LibraryDetailsShowWatchToggle showId={media.id} showWatched={showWatched} />
     ) : null;
 
-  const shareButton = (
-    <LibraryDetailsShareButton media={media} mediaType={mediaType} credits={credits} />
-  );
-
-  // Movies keep their watch control in the overflow menu; for a show the group
-  // lives in the header beside tracking status, so the menu is share-only.
-  const menuActions =
-    mediaType === 'movie' ? (
-      <RewatchButton
-        mediaType="movie"
-        mediaId={media.id}
-        initialCount={media.rewatchCount}
-        watched={media.tracking?.status === 'COMPLETED'}
-        historyTitle={media.name}
-        fullWidth
-      />
-    ) : null;
+  // Movies show their watch control only once they have been watched — a logged
+  // watch, or a completed tracking row (completion counts as one watch even with no
+  // log). On an untouched title the tracking switch is the control that matters, and
+  // a "Watch" button beside it read like a second way to pick a state.
+  const movieWatched =
+    mediaType === 'movie' &&
+    (media.rewatchCount >= 1 || media.tracking?.status === 'COMPLETED');
+  const movieWatchAction = movieWatched ? (
+    <RewatchButton
+      mediaType="movie"
+      mediaId={media.id}
+      initialCount={media.rewatchCount}
+      watched={media.tracking?.status === 'COMPLETED'}
+      historyTitle={media.name}
+      className="h-control-sm"
+    />
+  ) : null;
 
   // Ratings are owned by the Movie/Episode tracking row and are rendered
   // inside the Personal tab, next to (not merged with) the note list.
@@ -64,24 +62,12 @@ export const LibraryDetails = ({
 
   return (
     <section className="flex w-full min-w-0 flex-1 flex-col gap-y-6 font-sans md:gap-y-8">
-      {/*
-        Mobile only: the actions menu keeps the top-right end of the page where
-        its right-aligned dropdown fits the viewport on a narrow screen. The back
-        link that used to share this row now comes from `PageShell`.
-      */}
-      <div className="flex justify-end sm:hidden">
-        <LibraryDetailsActionsMenu
-          bulkAction={bulkWatch}
-          extraActions={menuActions}
-          shareButton={shareButton}
-        />
-      </div>
       <LibraryDetailsHeader
         media={media}
         mediaType={mediaType}
         credits={credits}
         bulkAction={bulkWatch}
-        extraActions={menuActions}
+        extraActions={movieWatchAction}
       />
       {mediaType === 'tv' && <LibraryDetailsSeasons show={media} />}
       <Suspense fallback={<MediaCommentTabsSkeleton />}>

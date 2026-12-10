@@ -2,6 +2,7 @@ import { IconLoader2, IconPencil, IconTrash, IconX } from '@tabler/icons-react';
 import { NoteComposer } from '@/features/notes/components/NoteComposer';
 import type { NoteRowProps } from '@/features/notes/types/noteRow';
 import { relativeTime } from '@/features/notes/lib/noteRelativeTime';
+import { IconButton } from '@/shared/ui/IconButton';
 
 /** One private note: reading, inline editing, and a two-step delete. */
 export const NoteRow = ({
@@ -36,35 +37,35 @@ export const NoteRow = ({
             {note.content}
           </p>
           <div className="flex shrink-0 items-center gap-1">
-            <button
+            <IconButton
               type="button"
               onClick={onBeginEdit}
               aria-label="Edit note"
               title="Edit note"
-              className="flex size-7 cursor-pointer items-center justify-center rounded-xs bg-surface-soft text-ink-secondary hover:bg-surface-soft-hover"
-            >
-              <IconPencil size={12} />
-            </button>
-            <button
+              variant="soft"
+              size="sm"
+              icon={<IconPencil size={12} />}
+            />
+            <IconButton
               type="button"
               onClick={confirming ? onDelete : onRequestConfirm}
               disabled={deleting}
               aria-label={confirming ? 'Confirm delete note' : 'Delete note'}
               title={confirming ? 'Confirm delete' : 'Delete note'}
-              className={`flex size-7 cursor-pointer items-center justify-center rounded-xs text-ink-secondary disabled:cursor-wait disabled:opacity-60 ${
-                confirming
-                  ? 'bg-danger/80 text-canvas hover:bg-danger'
-                  : 'bg-surface-soft hover:bg-danger-soft hover:text-danger'
-              }`}
-            >
-              {deleting ? (
-                <IconLoader2 size={12} className="animate-spin motion-reduce:animate-none" />
-              ) : confirming ? (
-                <IconTrash size={12} />
-              ) : (
-                <IconX size={12} />
-              )}
-            </button>
+              variant={confirming ? 'solid' : 'soft'}
+              tone={confirming ? 'danger' : 'neutral'}
+              size="sm"
+              className={confirming ? undefined : 'hover:bg-danger-soft hover:text-danger'}
+              icon={
+                deleting ? (
+                  <IconLoader2 size={12} className="animate-spin motion-reduce:animate-none" />
+                ) : confirming ? (
+                  <IconTrash size={12} />
+                ) : (
+                  <IconX size={12} />
+                )
+              }
+            />
           </div>
         </div>
         <p className="mt-1.5 text-micro text-ink-muted">

@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { IconChecks, IconCircleDot, IconHistory, IconRotateClockwise } from '@tabler/icons-react';
 import type { EpisodeWatchScopeDialogProps } from '@/features/episode-season/types/episodeWatchScopeDialog';
 import { toastError } from '@/shared/lib/toast';
+import { Button } from '@/shared/ui/Button';
 
 /**
  * The question behind one episode click: should the earlier episodes of the
@@ -91,11 +92,13 @@ export const EpisodeWatchScopeDialog = ({
           </div>
 
           <div className="flex flex-col gap-2.5">
-            <button
+            <Button
               type="button"
               autoFocus
+              variant="soft"
+              tone="accent"
               onClick={() => onChoose(true)}
-              className="group flex w-full cursor-pointer items-center gap-3 rounded-card border border-accent-line bg-accent-bright/15 px-4 py-3 text-left transition-colors hover:bg-accent-bright/25"
+              className="group w-full items-center gap-3 rounded-card px-4 py-3 text-left"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-accent-bright/20 text-accent-ink">
                 {isWatch ? <IconChecks size={16} /> : <IconRotateClockwise size={16} />}
@@ -112,12 +115,14 @@ export const EpisodeWatchScopeDialog = ({
                     : `Episode ${episodeNumber} and the ${previousCount} earlier ${earlierNoun} get a new watch each.`}
                 </span>
               </span>
-            </button>
+            </Button>
 
-            <button
+            <Button
               type="button"
+              variant="soft"
+              tone="neutral"
               onClick={() => onChoose(false)}
-              className="group flex w-full cursor-pointer items-center gap-3 rounded-card border border-line bg-surface-soft px-4 py-3 text-left transition-colors hover:border-line-strong hover:bg-surface-soft-hover"
+              className="group w-full items-center gap-3 rounded-card px-4 py-3 text-left"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-surface-strong text-ink-secondary">
                 <IconCircleDot size={16} />
@@ -130,28 +135,33 @@ export const EpisodeWatchScopeDialog = ({
                   Leave the earlier episodes untouched.
                 </span>
               </span>
-            </button>
+            </Button>
 
             {!isWatch && (
-              <button
+              <Button
                 type="button"
+                variant="link"
+                tone="neutral"
                 onClick={onMoreOptions}
-                className="inline-flex cursor-pointer items-center gap-1.5 self-start text-micro font-semibold text-ink-muted transition-colors hover:text-ink"
+                icon={<IconHistory size={12} aria-hidden />}
+                className="self-start text-micro"
               >
-                <IconHistory size={12} aria-hidden />
                 Unwatch or open the watch history
-              </button>
+              </Button>
             )}
           </div>
 
           <div className="flex justify-end">
-            <button
+            <Button
               type="button"
+              size="sm"
+              variant="soft"
+              tone="neutral"
+              className="px-3"
               onClick={() => dialogRef.current?.close()}
-              className="h-8 cursor-pointer rounded-control border border-line-control bg-surface-soft px-3 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-soft-hover"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       </div>

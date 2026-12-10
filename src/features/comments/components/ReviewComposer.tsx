@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import Link from 'next/link';
+import { ButtonLink } from '@/shared/ui/ButtonLink';
 import { IconAlertCircle, IconLoader2, IconLock, IconMessage, IconPhoto, IconSend, IconX } from '@tabler/icons-react';
 import { MentionComposerTextarea } from '@/features/comments/components/MentionComposerTextarea';
 import {
@@ -10,6 +10,8 @@ import {
   MAX_ATTACHMENTS,
 } from '@/features/comments/constants';
 import type { ReviewComposerProps } from '@/features/comments/types/reviewComposer';
+import { Button } from '@/shared/ui/Button';
+import { IconButton } from '@/shared/ui/IconButton';
 
 /** The review composer: textarea, attachment tray, and the submit/sign-in pair. */
 export const ReviewComposer = ({
@@ -62,15 +64,17 @@ export const ReviewComposer = ({
                 alt="Attachment preview"
                 className="size-20 rounded-control border border-line object-cover"
               />
-              <button
+              <IconButton
                 type="button"
                 onClick={() => onRemoveAttachment(attachment.id)}
                 disabled={submitting}
                 aria-label="Remove attachment"
-                className="absolute -top-1.5 -right-1.5 flex size-5 cursor-pointer items-center justify-center rounded-pill bg-danger text-canvas shadow-card hover:bg-danger/90 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <IconX size={12} />
-              </button>
+                variant="soft"
+                tone="danger"
+                size="sm"
+                className="absolute -top-1.5 -right-1.5 shadow-card"
+                icon={<IconX size={12} />}
+              />
             </li>
           ))}
         </ul>
@@ -87,45 +91,55 @@ export const ReviewComposer = ({
 
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2">
-          <button
+          <Button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={!viewer || uploading || submitting || attachments.length >= MAX_ATTACHMENTS}
-            className="apple-pill-btn cursor-pointer border border-line bg-surface-soft px-3.5 py-2 text-xs font-semibold text-ink-secondary hover:bg-surface-soft-hover disabled:cursor-not-allowed disabled:opacity-50"
+            variant="outline"
+            tone="neutral"
+            size="sm"
+            icon={
+              uploading ? (
+                <IconLoader2 size={14} className="animate-spin motion-reduce:animate-none" />
+              ) : (
+                <IconPhoto size={14} />
+              )
+            }
           >
-            {uploading ? (
-              <IconLoader2 size={14} className="animate-spin motion-reduce:animate-none" />
-            ) : (
-              <IconPhoto size={14} />
-            )}
             {uploading ? 'Uploading…' : 'Attach image'}
-          </button>
+          </Button>
           <span className="text-micro text-ink-muted">
             {attachments.length}/{MAX_ATTACHMENTS}
           </span>
         </div>
 
         {viewer ? (
-          <button
+          <Button
             type="submit"
             disabled={!canSubmit}
-            className="apple-pill-btn cursor-pointer bg-accent px-5 py-2.5 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+            variant="solid"
+            tone="accent"
+            size="md"
+            icon={
+              submitting ? (
+                <IconLoader2 size={15} className="animate-spin motion-reduce:animate-none" />
+              ) : (
+                <IconSend size={15} />
+              )
+            }
           >
-            {submitting ? (
-              <IconLoader2 size={15} className="animate-spin motion-reduce:animate-none" />
-            ) : (
-              <IconSend size={15} />
-            )}
             {submitting ? 'Posting…' : 'Post review'}
-          </button>
+          </Button>
         ) : (
-          <Link
+          <ButtonLink
             href={signInHref}
-            className="apple-pill-btn bg-accent px-5 py-2.5 text-xs font-bold text-on-accent shadow-glow hover:bg-accent-strong sm:text-sm"
+            variant="solid"
+            tone="accent"
+            size="md"
+            icon={<IconLock size={14} />}
           >
-            <IconLock size={14} />
             Sign in to post
-          </Link>
+          </ButtonLink>
         )}
       </div>
 

@@ -149,7 +149,6 @@ export const FollowDrawer = ({
             variant="soft"
             size="sm"
             prefix={<IconSearch size={13} aria-hidden />}
-            inputClassName="text-xs"
           />
         </div>
       )}

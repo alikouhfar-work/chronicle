@@ -59,7 +59,7 @@ const ProfileSettingsLoading = () => (
           (the two-row figures), 112 from 420, 76 from `sm`. The portrait is its
           own control, so nothing else sits in this band. */}
       <div className="grid h-[134px] grid-cols-[auto_minmax(0,1fr)] content-start items-center gap-x-4 gap-y-3 overflow-hidden pb-5 min-[420px]:h-[112px] sm:flex sm:h-[76px] sm:flex-wrap">
-        <Skeleton className="size-14 shrink-0 rounded-pill" />
+        <Skeleton className="size-[58px] shrink-0" radius="pill" />
         <div className="min-w-0">
           <Skeleton className="h-[25px] w-40 rounded-xs" />
           <Skeleton className="mt-1 h-[13px] w-56 rounded-xs" />

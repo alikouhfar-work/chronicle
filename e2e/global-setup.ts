@@ -31,7 +31,7 @@ const databaseUrl = (): string => {
   return url;
 };
 
-export default async function globalSetup(): Promise<void> {
+const globalSetup = async (): Promise<void> => {
   const url = databaseUrl();
 
   // A child process, not an import: the generated Prisma client is ESM and
@@ -40,4 +40,7 @@ export default async function globalSetup(): Promise<void> {
     stdio: 'inherit',
     env: { ...process.env, DATABASE_URL: url },
   });
-}
+};
+
+export default globalSetup;
+

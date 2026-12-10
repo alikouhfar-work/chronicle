@@ -10,7 +10,9 @@
  * with the constants and not in a component.
  */
 import type { AvatarSize } from '@/shared/types/avatar';
+import type { ButtonSize, ButtonTone, ButtonVariant, IconButtonSize } from '@/shared/types/button';
 import type { InputSize, InputVariant } from '@/shared/types/input';
+import type { SkeletonRadius } from '@/shared/types/skeleton';
 import type { ShowcaseToast } from '@/app/(main)/design-system/types';
 
 /** Every status a tracking chip can carry, and the soft fill that reads with it. */
@@ -39,6 +41,49 @@ export const SHOWCASE_AVATAR_SIZES = [
   { id: 'lg', label: 'lg' },
   { id: 'xl', label: 'xl' },
 ] as const satisfies readonly { id: AvatarSize; label: string }[];
+
+/** The button's three axes, each mirroring the component's own union. */
+export const SHOWCASE_BUTTON_VARIANTS = [
+  { id: 'solid', label: 'solid', note: 'the one primary action on a surface' },
+  { id: 'outline', label: 'outline', note: 'hairline edge, label carries the weight' },
+  { id: 'soft', label: 'soft', note: 'translucent fill for toolbars' },
+  { id: 'ghost', label: 'ghost', note: 'no resting surface; appears on hover' },
+  { id: 'link', label: 'link', note: 'inline text, no box' },
+] as const satisfies readonly { id: ButtonVariant; label: string; note: string }[];
+
+export const SHOWCASE_BUTTON_TONES = [
+  { id: 'accent', label: 'Accent', note: 'the product action colour' },
+  { id: 'neutral', label: 'Neutral', note: 'ink on surface' },
+  { id: 'danger', label: 'Danger', note: 'destructive' },
+] as const satisfies readonly { id: ButtonTone; label: string; note: string }[];
+
+export const SHOWCASE_BUTTON_SIZES = [
+  { id: 'sm', label: 'sm', note: '32px — dense rows' },
+  { id: 'md', label: 'md', note: '40 → 44px — the default' },
+  { id: 'lg', label: 'lg', note: '44px — the touch floor' },
+] as const satisfies readonly { id: ButtonSize; label: string; note: string }[];
+
+/** `link` is not an icon-button shape: an inline text button has no box to square. */
+export const SHOWCASE_ICON_BUTTON_VARIANTS = [
+  { id: 'solid', label: 'solid' },
+  { id: 'outline', label: 'outline' },
+  { id: 'soft', label: 'soft' },
+  { id: 'ghost', label: 'ghost' },
+] as const satisfies readonly { id: Exclude<ButtonVariant, 'link'>; label: string }[];
+
+export const SHOWCASE_ICON_BUTTON_SIZES = [
+  { id: 'sm', label: 'sm', note: '28px — inside a row' },
+  { id: 'md', label: 'md', note: '32px — page toolbar' },
+  { id: 'lg', label: 'lg', note: '40px — standalone control' },
+] as const satisfies readonly { id: IconButtonSize; label: string; note: string }[];
+
+/** Mirrors `SKELETON_RADII`: the stub's corner must be the corner it replaces. */
+export const SHOWCASE_SKELETON_RADII = [
+  { id: 'xs', label: 'xs — a text line' },
+  { id: 'control', label: 'control — a button or field' },
+  { id: 'pill', label: 'pill — an avatar or counter' },
+  { id: 'none', label: 'none — a tab or a rule' },
+] as const satisfies readonly { id: SkeletonRadius; label: string }[];
 
 /** Copy for the toast specimens; the tone is what varies, not the words. */
 export const SHOWCASE_TOASTS: readonly ShowcaseToast[] = [

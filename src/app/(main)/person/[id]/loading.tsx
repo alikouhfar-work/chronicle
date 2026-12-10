@@ -4,9 +4,10 @@ const PersonDetailsPageLoading = () => {
       id="actor-details-skeleton"
       className="animate-fade-in space-y-8 pb-12 font-sans select-none"
     >
-      {/* Navigation Header Skeleton */}
+      {/* Navigation Header Skeleton — the back control is the `BackButton` (40px,
+          `rounded-control`), not the pill it used to be. */}
       <div className="flex items-center justify-between border-b border-line pb-3">
-        <div className="h-8 w-32 animate-pulse rounded-pill border border-line bg-surface-soft" />
+        <div className="h-10 w-40 animate-pulse rounded-control border border-line bg-surface-soft" />
         <div className="h-6 w-24 animate-pulse rounded-pill border border-line bg-surface-soft" />
       </div>
 

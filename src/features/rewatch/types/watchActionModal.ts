@@ -13,6 +13,8 @@ export type WatchActionModalProps = {
   watchCount: number;
   onRewatch: (count: number) => void;
   onUnwatch: (count: number) => void;
+  /** Present when the caller can open the watch-history dialog (closes this one first). */
+  onOpenHistory?: () => void;
   onClose: () => void;
 };
 

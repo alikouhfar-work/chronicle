@@ -58,16 +58,16 @@ test.describe('engagement', () => {
     await ensureOwnedMovie(await userIdFor(account.email));
     await page.goto(`/library/movie/${TMDB_MOVIE}`);
 
-    // The header carries the rating control (WP-17) and the notes tab keeps
-    // its own copy, so the click is scoped to the header group rather than
-    // "the button named Rate 4 of 5", which now matches twice.
-    const headerRating = page.getByRole('group', { name: 'Rate this movie' });
+    // The rating has one surface: the Personal Notes tab's `Your rating` group.
+    // The title header no longer carries a copy (removed 2026-12-10), so the
+    // locator is unambiguous again.
+    const rating = page.getByRole('group', { name: 'Your rating' });
 
-    await headerRating.getByRole('button', { name: 'Rate 4 of 5' }).click();
-    await expect(headerRating.getByRole('button', { name: 'Clear rating (4 of 5)' })).toBeVisible();
+    await rating.getByRole('button', { name: 'Rate 4 of 5' }).click();
+    await expect(rating.getByRole('button', { name: 'Clear rating (4 of 5)' })).toBeVisible();
 
     await page.reload();
-    await expect(headerRating.getByRole('button', { name: 'Clear rating (4 of 5)' })).toBeVisible();
+    await expect(rating.getByRole('button', { name: 'Clear rating (4 of 5)' })).toBeVisible();
   });
 
   test('posts a review that mentions a neighbour and notifies them', async ({ page, browser }) => {
